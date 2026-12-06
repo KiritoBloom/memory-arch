@@ -492,6 +492,8 @@ pub struct LivingPersonaPacket {
     pub recent_thoughts: Vec<RecallCard>,
     pub shared_bond: Vec<RecallCard>,
     pub proactive_cues: Vec<String>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub learned_lessons: Vec<String>,
 }
 
 impl LivingPersonaPacket {
@@ -510,7 +512,14 @@ impl LivingPersonaPacket {
             recent_thoughts: snapshot.recent_thoughts,
             shared_bond: snapshot.shared_bond,
             proactive_cues,
+            learned_lessons: Vec::new(),
         }
+    }
+
+    /// Attach the active distilled sleep lessons rendered into the persona block.
+    pub fn with_learned_lessons(mut self, lessons: Vec<String>) -> Self {
+        self.learned_lessons = lessons;
+        self
     }
 
     /// Render a clean, ready-to-paste LLM system prompt section.
@@ -579,6 +588,13 @@ impl LivingPersonaPacket {
             out.push_str("Proactive Cues:\n");
             for cue in &self.proactive_cues {
                 out.push_str(&format!("- {cue}\n"));
+            }
+        }
+
+        if !self.learned_lessons.is_empty() {
+            out.push_str("[LEARNED SLEEP LESSONS]\n");
+            for lesson in &self.learned_lessons {
+                out.push_str(&format!("- {lesson}\n"));
             }
         }
 
@@ -806,6 +822,7 @@ mod tests {
                 String::from("Offer to run the criterion benchmark after patching."),
                 String::from("Check whether WAL mode is enabled on the SQLite store."),
             ],
+            learned_lessons: Vec::new(),
         };
 
         let rendered = packet.render_system_block();

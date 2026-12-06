@@ -426,6 +426,14 @@ fn mcp_v4_persona_intentions_proactive_attachments_and_recall() {
         "memory_add_intention",
         "memory_ingest_document",
         "memory_ingest_conversation",
+        "memory_sleep_run",
+        "memory_sleep_history",
+        "memory_sleep_lessons",
+        "memory_sleep_rollback",
+        "memory_sleep_schedule_get",
+        "memory_sleep_schedule_set",
+        "memory_sleep_briefing",
+        "memory_sleep_insights",
     ] {
         assert!(
             names.contains(&expected),
@@ -434,8 +442,8 @@ fn mcp_v4_persona_intentions_proactive_attachments_and_recall() {
     }
     assert_eq!(
         names.len(),
-        17,
-        "expected 17 MCP tools after v5.1 ingress: {names:?}"
+        25,
+        "expected 25 MCP tools after v6 sleep surface: {names:?}"
     );
 
     // 1. Persona set + get round-trip with a rendered system prompt.
@@ -664,6 +672,140 @@ fn mcp_v4_persona_intentions_proactive_attachments_and_recall() {
         }),
     );
     assert_eq!(conv_turns["turns_processed"], 1, "{conv_turns}");
+
+    // --- v6 sleep surface over stdio JSON-RPC ---
+    let sched_set = call_tool(
+        &mut stdin,
+        &mut stdout,
+        30,
+        "memory_sleep_schedule_set",
+        json!({
+            "namespace": "mcp_v6",
+            "idle_minutes": 20,
+            "preferred_quiet_start_hour": 1,
+            "preferred_quiet_end_hour": 6
+        }),
+    );
+    assert_eq!(sched_set["config"]["idle_minutes"], 20, "{sched_set}");
+
+    let sched_get = call_tool(
+        &mut stdin,
+        &mut stdout,
+        31,
+        "memory_sleep_schedule_get",
+        json!({ "namespace": "mcp_v6" }),
+    );
+    assert_eq!(sched_get["config"]["idle_minutes"], 20, "{sched_get}");
+    assert!(sched_get.get("profile").is_some(), "{sched_get}");
+
+    // Two cross-shelf schedule commitments on the same date.
+    let _ = call_tool(
+        &mut stdin,
+        &mut stdout,
+        32,
+        "memory_ingest",
+        json!({
+            "text": "Board meeting on 2026-08-20 at the Berlin office",
+            "role": "user",
+            "speaker": "alex",
+            "session_id": "mcp-v6-a",
+            "namespace": "mcp_v6",
+            "at": "2026-08-06T09:00:00Z",
+            "shelf_hint": "work/projects"
+        }),
+    );
+    let _ = call_tool(
+        &mut stdin,
+        &mut stdout,
+        33,
+        "memory_ingest",
+        json!({
+            "text": "Flight booked for 2026-08-20 to Lisbon",
+            "role": "user",
+            "speaker": "alex",
+            "session_id": "mcp-v6-b",
+            "namespace": "mcp_v6",
+            "at": "2026-08-06T09:01:00Z",
+            "shelf_hint": "plans/trips"
+        }),
+    );
+
+    let sleep_run = call_tool(
+        &mut stdin,
+        &mut stdout,
+        34,
+        "memory_sleep_run",
+        json!({
+            "namespace": "mcp_v6",
+            "horizon": "daily",
+            "trigger": "manual",
+            "force": true,
+            "use_llm": false,
+            "now": "2026-08-06T10:00:00Z"
+        }),
+    );
+    assert_eq!(sleep_run["status"], "completed", "{sleep_run}");
+    let cycle_id = sleep_run["cycle_id"].as_str().expect("cycle id").to_string();
+    assert!(
+        sleep_run["insights_discovered"]
+            .as_array()
+            .map(|a| a.iter().any(|i| i["kind"] == "schedule_conflict"))
+            .unwrap_or(false),
+        "expected a schedule conflict insight: {sleep_run}"
+    );
+
+    let hist = call_tool(
+        &mut stdin,
+        &mut stdout,
+        35,
+        "memory_sleep_history",
+        json!({ "namespace": "mcp_v6", "limit": 5 }),
+    );
+    assert!(
+        hist.as_array()
+            .map(|a| a.iter().any(|c| c["cycle_id"] == cycle_id.as_str()))
+            .unwrap_or(false),
+        "history must include the cycle: {hist}"
+    );
+
+    let lessons = call_tool(
+        &mut stdin,
+        &mut stdout,
+        36,
+        "memory_sleep_lessons",
+        json!({ "namespace": "mcp_v6", "limit": 10 }),
+    );
+    assert!(lessons.is_array(), "{lessons}");
+
+    let briefing = call_tool(
+        &mut stdin,
+        &mut stdout,
+        37,
+        "memory_sleep_briefing",
+        json!({ "namespace": "mcp_v6" }),
+    );
+    assert!(briefing["briefing"].is_object(), "{briefing}");
+
+    let insights = call_tool(
+        &mut stdin,
+        &mut stdout,
+        38,
+        "memory_sleep_insights",
+        json!({ "namespace": "mcp_v6", "limit": 20 }),
+    );
+    assert!(
+        insights.as_array().map(|a| !a.is_empty()).unwrap_or(false),
+        "insights must be persisted: {insights}"
+    );
+
+    let rollback = call_tool(
+        &mut stdin,
+        &mut stdout,
+        39,
+        "memory_sleep_rollback",
+        json!({ "cycle_id": cycle_id }),
+    );
+    assert_eq!(rollback["rolled_back"], true, "{rollback}");
 
     drop(stdin);
     let status = child.wait().expect("wait for mcp-serve child");

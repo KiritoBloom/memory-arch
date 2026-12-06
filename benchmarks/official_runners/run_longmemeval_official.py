@@ -56,6 +56,11 @@ TASK_TYPES = [
 ]
 METRIC_KS = (1, 5, 10)
 
+# Forced offline so a missing cache fails fast instead of waiting on network timeouts.
+# Only a caller that did NOT set these flags itself may fall back to a live Hub download.
+_HF_OFFLINE_PRESET = any(
+    os.environ.get(key) for key in ('HF_HUB_OFFLINE', 'TRANSFORMERS_OFFLINE')
+)
 os.environ.setdefault('HF_HUB_OFFLINE', '1')
 os.environ.setdefault('TRANSFORMERS_OFFLINE', '1')
 
@@ -90,6 +95,60 @@ def load_official_eval_utils():
 
 def eprint(*args) -> None:
     print(*args, file=sys.stderr, flush=True)
+
+
+_TORCH_DEVICE: str | None = None
+
+
+def resolve_torch_device() -> str:
+    """Pick the encoder device: env override, else CUDA when torch can see a GPU."""
+    global _TORCH_DEVICE
+    if _TORCH_DEVICE is not None:
+        return _TORCH_DEVICE
+    override = os.environ.get('MEMORY_ARCH_BENCH_DEVICE', '').strip()
+    if override:
+        _TORCH_DEVICE = override
+        return _TORCH_DEVICE
+    try:
+        import torch
+    except Exception:  # pragma: no cover - torch absent means CPU-only install
+        _TORCH_DEVICE = 'cpu'
+        return _TORCH_DEVICE
+    try:
+        _TORCH_DEVICE = 'cuda' if torch.cuda.is_available() else 'cpu'
+    except Exception:  # pragma: no cover - broken driver/CUDA runtime
+        _TORCH_DEVICE = 'cpu'
+    return _TORCH_DEVICE
+
+
+def device_batch_size(cpu_default):
+    """Wide batches saturate an L4/T4 GPU; CPU keeps its exact existing batch size."""
+    return 128 if resolve_torch_device() == 'cuda' else cpu_default
+
+
+def gpu_batch_kwargs():
+    """Only on CUDA, widen the batch; on CPU the caller keeps SentenceTransformer's default."""
+    return {'batch_size': 128} if resolve_torch_device() == 'cuda' else {}
+
+
+def allow_hub_network() -> None:
+    """Lift the offline flags this module set, so a cold cache can download."""
+    if _HF_OFFLINE_PRESET:
+        return
+    for key in ('HF_HUB_OFFLINE', 'TRANSFORMERS_OFFLINE'):
+        os.environ.pop(key, None)
+    try:
+        import huggingface_hub.constants as hub_constants
+
+        hub_constants.HF_HUB_OFFLINE = False
+    except Exception:  # pragma: no cover - optional deps
+        pass
+    try:
+        import transformers.utils.hub as transformer_hub
+
+        transformer_hub.TRANSFORMERS_OFFLINE = False
+    except Exception:  # pragma: no cover - optional deps
+        pass
 
 
 # --------------------------------------------------------------------------------------------
@@ -174,13 +233,21 @@ def hf_snapshot_dir(repo_id: str):
 def load_dense_model():
     from sentence_transformers import SentenceTransformer
 
+    device = resolve_torch_device()
+    eprint(f'dense model: device={device}')
     snap, all_snaps = hf_snapshot_dir(DENSE_MODEL)
     if snap is not None:
-        return SentenceTransformer(str(snap), device='cpu'), f'snapshot:{snap}'
-    return (
-        SentenceTransformer(DENSE_MODEL, device='cpu', local_files_only=True),
-        f'hub:{DENSE_MODEL}',
-    )
+        return SentenceTransformer(str(snap), device=device), f'snapshot:{snap}'
+    try:
+        return (
+            SentenceTransformer(DENSE_MODEL, device=device, local_files_only=True),
+            f'hub:{DENSE_MODEL}',
+        )
+    except Exception as exc:
+        # Cold Colab/fresh box: no local cache at all. Download from the Hub instead of crashing.
+        eprint(f'dense model: no local cache ({exc}); resolving from HuggingFace Hub')
+        allow_hub_network()
+        return SentenceTransformer(DENSE_MODEL, device=device), f'hub-online:{DENSE_MODEL}'
 
 
 class DenseRanker:
@@ -194,7 +261,11 @@ class DenseRanker:
         key = hashlib.sha256('\x00'.join(docs).encode('utf-8', 'surrogatepass')).hexdigest()
         if key not in self._cache:
             self._cache[key] = self.model.encode(
-                docs, normalize_embeddings=True, convert_to_numpy=True, show_progress_bar=False
+                docs,
+                normalize_embeddings=True,
+                convert_to_numpy=True,
+                show_progress_bar=False,
+                **gpu_batch_kwargs(),
             )
         return self._cache[key]
 
@@ -243,7 +314,7 @@ class DenseEmbedCache:
                 normalize_embeddings=True,
                 convert_to_numpy=True,
                 show_progress_bar=False,
-                batch_size=64,
+                batch_size=device_batch_size(64),
             )
             self.encode_ms += (time.perf_counter() - started) * 1000.0
             self.n_encoded += len(miss_texts)

@@ -5,6 +5,7 @@
 *.db
 .env
 .env.*
+!.env.example
 $null
 __pycache__/
 *.pyc

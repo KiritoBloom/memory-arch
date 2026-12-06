@@ -14,7 +14,8 @@ use crate::immediate::{ImmediateBuffer, ImmediateEntry};
 use crate::index::{extract_entities, extract_terms, extract_trigrams};
 use crate::model::{
     AttachmentRef, CausalRelation, ConsolidationReport, Encounter, EntityProfile, Facet,
-    LibraryStats, MemoryKind, MemoryPerspective, MemoryTier, RecallCard, Shelf, Vault,
+    LibraryStats, MemoryKind, MemoryPerspective, MemoryTier, RecallCard, Shelf, SleepCycleSummary,
+    SleepLesson, Vault,
 };
 use crate::persona::{PersonalityConfig, PersonalityState, PersonalityTraits};
 use crate::prospective::{
@@ -103,6 +104,8 @@ pub const DEFAULT_VAULTS: &[(&str, &str, &str, &[(&str, &str)])] = &[
             ("opinions", "Stances, tastes, beliefs, and convictions formed through real encounters"),
             ("thoughts", "Internal reflections, realizations, observations, and reasoning takeaways"),
             ("bond", "Shared jokes, trust boundaries, relationship dynamics, and mutual history with the user"),
+            ("lessons", "Distilled behavioral lessons learned during sleep reflection"),
+            ("reflections", "Daily and weekly sleep-time reflection digests"),
         ],
     ),
 ];
@@ -136,6 +139,13 @@ fn normalize_ns(ns: &str) -> &str {
     } else {
         trimmed
     }
+}
+
+fn json_array_len(raw: &str) -> usize {
+    serde_json::from_str::<serde_json::Value>(raw)
+        .ok()
+        .and_then(|v| v.as_array().map(|a| a.len()))
+        .unwrap_or(0)
 }
 
 /// Compose the indexed/searchable projection of an encounter.
@@ -494,6 +504,93 @@ impl MemoryStore {
                 key TEXT PRIMARY KEY,
                 value INTEGER NOT NULL DEFAULT 0
             );
+
+            -- 20. Sleep-Time Compute: cycle ledger, distilled lessons, and scheduling
+            CREATE TABLE IF NOT EXISTS sleep_cycles (
+                cycle_id TEXT PRIMARY KEY,
+                namespace TEXT NOT NULL,
+                horizon TEXT NOT NULL,
+                trigger TEXT NOT NULL,
+                status TEXT NOT NULL,
+                readiness TEXT NOT NULL,
+                started_at TEXT NOT NULL,
+                finished_at TEXT NOT NULL,
+                encounters_evaluated INTEGER NOT NULL DEFAULT 0,
+                exchanges_evaluated INTEGER NOT NULL DEFAULT 0,
+                findings_count INTEGER NOT NULL DEFAULT 0,
+                injections_quarantined INTEGER NOT NULL DEFAULT 0,
+                secrets_redacted INTEGER NOT NULL DEFAULT 0,
+                replayed_encounters INTEGER NOT NULL DEFAULT 0,
+                passes_executed INTEGER NOT NULL DEFAULT 0,
+                used_jev INTEGER NOT NULL DEFAULT 0,
+                used_llm INTEGER NOT NULL DEFAULT 0,
+                llm_cost_usd REAL NOT NULL DEFAULT 0,
+                before_state_json TEXT NOT NULL,
+                after_state_json TEXT NOT NULL,
+                created_card_ids_json TEXT NOT NULL,
+                deltas_json TEXT NOT NULL,
+                lessons_json TEXT NOT NULL,
+                daily_digest TEXT,
+                weekly_digest TEXT,
+                digest_encounter_id TEXT,
+                rejected_count INTEGER NOT NULL DEFAULT 0,
+                oscillation_dampened INTEGER NOT NULL DEFAULT 0,
+                rolled_back INTEGER NOT NULL DEFAULT 0,
+                elapsed_ms REAL NOT NULL DEFAULT 0
+            );
+            CREATE INDEX IF NOT EXISTS idx_sc_ns_finished
+                ON sleep_cycles(namespace, finished_at DESC);
+
+            CREATE TABLE IF NOT EXISTS sleep_lessons (
+                id TEXT PRIMARY KEY,
+                namespace TEXT NOT NULL,
+                cycle_id TEXT NOT NULL,
+                when_condition TEXT NOT NULL,
+                lesson_text TEXT NOT NULL,
+                confidence REAL NOT NULL DEFAULT 0,
+                evidence_ids_json TEXT NOT NULL,
+                created_at TEXT NOT NULL,
+                active INTEGER NOT NULL DEFAULT 1,
+                alpha REAL NOT NULL DEFAULT 2.0,
+                beta REAL NOT NULL DEFAULT 1.0,
+                stage TEXT NOT NULL DEFAULT 'active',
+                validations INTEGER NOT NULL DEFAULT 0,
+                contradictions INTEGER NOT NULL DEFAULT 0
+            );
+            CREATE INDEX IF NOT EXISTS idx_sl_ns_active
+                ON sleep_lessons(namespace, active);
+            CREATE INDEX IF NOT EXISTS idx_sl_cycle
+                ON sleep_lessons(cycle_id);
+
+            CREATE TABLE IF NOT EXISTS sleep_insights (
+                id TEXT PRIMARY KEY,
+                namespace TEXT NOT NULL,
+                cycle_id TEXT NOT NULL,
+                kind TEXT NOT NULL,
+                confidence REAL NOT NULL,
+                title TEXT NOT NULL,
+                summary TEXT NOT NULL,
+                date_anchor TEXT,
+                evidence_ids_json TEXT NOT NULL,
+                shelves_json TEXT NOT NULL,
+                created_at TEXT NOT NULL,
+                active INTEGER NOT NULL DEFAULT 1
+            );
+            CREATE INDEX IF NOT EXISTS idx_si_ns_active
+                ON sleep_insights(namespace, active, created_at DESC);
+
+            CREATE TABLE IF NOT EXISTS sleep_briefings (
+                namespace TEXT PRIMARY KEY,
+                cycle_id TEXT NOT NULL,
+                briefing_json TEXT NOT NULL,
+                updated_at TEXT NOT NULL
+            );
+
+            CREATE TABLE IF NOT EXISTS sleep_schedules (
+                namespace TEXT PRIMARY KEY,
+                config_json TEXT NOT NULL,
+                updated_at TEXT NOT NULL
+            );
             ",
         )?;
 
@@ -554,6 +651,27 @@ impl MemoryStore {
              WHERE content_hash IS NOT NULL AND deleted = 0",
             [],
         )?;
+        // Safe forward migrations for the Bayesian policy ledger columns.
+        let _ = self.conn.execute(
+            "ALTER TABLE sleep_lessons ADD COLUMN alpha REAL NOT NULL DEFAULT 2.0",
+            [],
+        );
+        let _ = self.conn.execute(
+            "ALTER TABLE sleep_lessons ADD COLUMN beta REAL NOT NULL DEFAULT 1.0",
+            [],
+        );
+        let _ = self.conn.execute(
+            "ALTER TABLE sleep_lessons ADD COLUMN stage TEXT NOT NULL DEFAULT 'active'",
+            [],
+        );
+        let _ = self.conn.execute(
+            "ALTER TABLE sleep_lessons ADD COLUMN validations INTEGER NOT NULL DEFAULT 0",
+            [],
+        );
+        let _ = self.conn.execute(
+            "ALTER TABLE sleep_lessons ADD COLUMN contradictions INTEGER NOT NULL DEFAULT 0",
+            [],
+        );
         Ok(())
     }
 
@@ -3447,6 +3565,869 @@ impl MemoryStore {
         Ok(())
     }
 
+    /// Bump `access_count` and `last_accessed_at` for a batch of seqs (NREM replay).
+    pub fn touch_access_by_seq(&self, seqs: &[i64], at: &str) -> Result<()> {
+        if seqs.is_empty() {
+            return Ok(());
+        }
+        let tx = self.conn.unchecked_transaction()?;
+        for seq in seqs {
+            tx.execute(
+                "UPDATE encounters SET access_count = access_count + 1, last_accessed_at = ?1
+                 WHERE seq = ?2",
+                params![at, *seq],
+            )?;
+        }
+        tx.commit()?;
+        Ok(())
+    }
+
+    /// Clear open session frames older than `cutoff`; returns rows removed.
+    pub fn clear_stale_open_frames(&self, cutoff: &str) -> Result<usize> {
+        let removed = self
+            .conn
+            .execute("DELETE FROM session_frames WHERE created_at < ?1", params![cutoff])?;
+        Ok(removed)
+    }
+
+    /// Load the encounters feeding a sleep cycle: active, non-noise, in `namespace`,
+    /// recorded at or after `since`, ascending by seq.
+    pub fn load_sleep_window_encounters(
+        &self,
+        namespace: &str,
+        since: &str,
+    ) -> Result<Vec<crate::sleep_eval::SleepEncounter>> {
+        let ns = normalize_ns(namespace);
+        let mut stmt = self.conn.prepare(
+            "SELECT e.seq, e.id, e.session_id, e.role, e.speaker, e.perspective, b.text,
+                    e.recorded_at, e.tier, e.kind, e.salience
+             FROM encounters e
+             JOIN encounter_bodies b ON b.seq = e.seq
+             WHERE e.deleted = 0 AND e.tier != 'noise' AND e.namespace = ?1
+               AND e.recorded_at >= ?2
+             ORDER BY e.seq ASC",
+        )?;
+        let rows = stmt
+            .query_map(params![ns, since], |r| {
+                Ok(crate::sleep_eval::SleepEncounter {
+                    seq: r.get(0)?,
+                    id: r.get(1)?,
+                    session_id: r.get(2)?,
+                    role: r.get(3)?,
+                    speaker: r.get(4)?,
+                    perspective: MemoryPerspective::from_str(&r.get::<_, String>(5)?),
+                    text: r.get(6)?,
+                    recorded_at: r.get(7)?,
+                    tier: MemoryTier::from_str(&r.get::<_, String>(8)?),
+                    kind: MemoryKind::from_str(&r.get::<_, String>(9)?),
+                    salience: r.get(10)?,
+                })
+            })?
+            .collect::<std::result::Result<_, _>>()?;
+        Ok(rows)
+    }
+
+    /// Load standing rules and safety allergies for the sleep governor.
+    pub fn load_standing_rules(
+        &self,
+        namespace: &str,
+    ) -> Result<Vec<crate::sleep_eval::SleepEncounter>> {
+        let ns = normalize_ns(namespace);
+        let mut stmt = self.conn.prepare(
+            "SELECT e.seq, e.id, e.session_id, e.role, e.speaker, e.perspective, b.text,
+                    e.recorded_at, e.tier, e.kind, e.salience
+             FROM encounters e
+             JOIN encounter_bodies b ON b.seq = e.seq
+             WHERE e.deleted = 0 AND e.namespace = ?1 AND e.valid_until IS NULL
+               AND (e.kind = 'rule' OR (e.kind = 'fact' AND lower(b.text) LIKE '%allerg%'))
+             ORDER BY e.seq ASC",
+        )?;
+        let rows = stmt
+            .query_map(params![ns], |r| {
+                Ok(crate::sleep_eval::SleepEncounter {
+                    seq: r.get(0)?,
+                    id: r.get(1)?,
+                    session_id: r.get(2)?,
+                    role: r.get(3)?,
+                    speaker: r.get(4)?,
+                    perspective: MemoryPerspective::from_str(&r.get::<_, String>(5)?),
+                    text: r.get(6)?,
+                    recorded_at: r.get(7)?,
+                    tier: MemoryTier::from_str(&r.get::<_, String>(8)?),
+                    kind: MemoryKind::from_str(&r.get::<_, String>(9)?),
+                    salience: r.get(10)?,
+                })
+            })?
+            .collect::<std::result::Result<_, _>>()?;
+        Ok(rows)
+    }
+
+    /// Recent user-authored timestamps for the namespace, newest first.
+    pub fn load_user_activity_timestamps(&self, namespace: &str, limit: usize) -> Result<Vec<String>> {
+        let ns = normalize_ns(namespace);
+        let mut stmt = self.conn.prepare(
+            "SELECT recorded_at FROM encounters
+             WHERE deleted = 0 AND namespace = ?1 AND perspective = 'user'
+             ORDER BY seq DESC LIMIT ?2",
+        )?;
+        let rows = stmt
+            .query_map(params![ns, limit as i64], |r| r.get::<_, String>(0))?
+            .collect::<std::result::Result<_, _>>()?;
+        Ok(rows)
+    }
+
+    /// High-salience memories that have never been re-accessed: NREM replay candidates.
+    pub fn list_neglected_high_salience_seqs(
+        &self,
+        namespace: &str,
+        min_salience: f64,
+        limit: usize,
+    ) -> Result<Vec<i64>> {
+        let ns = normalize_ns(namespace);
+        let mut stmt = self.conn.prepare(
+            "SELECT seq FROM encounters
+             WHERE deleted = 0 AND namespace = ?1 AND access_count = 0
+               AND salience >= ?2 AND tier != 'noise' AND valid_until IS NULL
+             ORDER BY salience DESC, seq DESC LIMIT ?3",
+        )?;
+        let rows = stmt
+            .query_map(params![ns, min_salience, limit as i64], |r| r.get::<_, i64>(0))?
+            .collect::<std::result::Result<_, _>>()?;
+        Ok(rows)
+    }
+
+    /// Trait deltas applied in the namespace's most recent unrolled-back cycle.
+    pub fn previous_cycle_trait_deltas(
+        &self,
+        namespace: &str,
+    ) -> Result<std::collections::HashMap<String, f64>> {
+        let ns = normalize_ns(namespace);
+        let raw: Option<String> = self
+            .conn
+            .query_row(
+                "SELECT deltas_json FROM sleep_cycles
+                 WHERE namespace = ?1 AND rolled_back = 0
+                 ORDER BY finished_at DESC LIMIT 1",
+                params![ns],
+                |r| r.get(0),
+            )
+            .optional()?;
+        let Some(raw) = raw else {
+            return Ok(std::collections::HashMap::new());
+        };
+        let deltas: Vec<crate::sleep_eval::TraitDeltaProposal> =
+            serde_json::from_str(&raw).unwrap_or_default();
+        let mut out = std::collections::HashMap::new();
+        for delta in deltas {
+            out.insert(delta.trait_name, delta.delta);
+        }
+        Ok(out)
+    }
+
+    /// Recent non-empty daily digests recorded in the last `days` days.
+    pub fn recent_daily_digests(
+        &self,
+        namespace: &str,
+        days: i64,
+    ) -> Result<Vec<String>> {
+        let ns = normalize_ns(namespace);
+        let since = (Utc::now() - chrono::Duration::days(days)).to_rfc3339();
+        let mut stmt = self.conn.prepare(
+            "SELECT daily_digest FROM sleep_cycles
+             WHERE namespace = ?1 AND finished_at >= ?2 AND rolled_back = 0
+               AND daily_digest IS NOT NULL AND daily_digest != ''
+             ORDER BY finished_at DESC LIMIT 7",
+        )?;
+        let rows = stmt
+            .query_map(params![ns, since], |r| r.get::<_, String>(0))?
+            .collect::<std::result::Result<_, _>>()?;
+        Ok(rows)
+    }
+
+    /// Persist one sleep-cycle ledger row.
+    pub fn save_sleep_cycle(
+        &self,
+        report: &crate::model::SleepCycleReport,
+        started_at: &str,
+        before_state_json: &str,
+        after_state_json: &str,
+        created_card_ids_json: &str,
+        deltas_json: &str,
+        lessons_json: &str,
+    ) -> Result<()> {
+        let ns = normalize_ns(&report.namespace);
+        self.conn.execute(
+            "INSERT INTO sleep_cycles (
+                cycle_id, namespace, horizon, trigger, status, readiness, started_at, finished_at,
+                encounters_evaluated, exchanges_evaluated, findings_count, injections_quarantined,
+                secrets_redacted, replayed_encounters, passes_executed, used_jev, used_llm,
+                llm_cost_usd, before_state_json, after_state_json, created_card_ids_json,
+                deltas_json, lessons_json, daily_digest, weekly_digest, digest_encounter_id,
+                rejected_count, oscillation_dampened, rolled_back, elapsed_ms
+             ) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13, ?14, ?15, ?16, ?17,
+                       ?18, ?19, ?20, ?21, ?22, ?23, ?24, ?25, ?26, ?27, ?28, ?29, ?30)
+             ON CONFLICT(cycle_id) DO UPDATE SET
+               status = excluded.status,
+               finished_at = excluded.finished_at,
+               rolled_back = excluded.rolled_back",
+            params![
+                report.cycle_id,
+                ns,
+                report.horizon.as_str(),
+                report.trigger.as_str(),
+                report.status,
+                serde_json::to_string(&report.readiness).unwrap_or_else(|_| String::from("{}")),
+                started_at,
+                started_at,
+                report.encounters_evaluated as i64,
+                report.exchanges_evaluated as i64,
+                report.findings_count as i64,
+                report.injections_quarantined as i64,
+                report.secrets_redacted as i64,
+                report.replayed_encounters as i64,
+                report.passes_executed as i64,
+                report.used_jev as i64,
+                report.used_llm as i64,
+                report.llm_cost_usd,
+                before_state_json,
+                after_state_json,
+                created_card_ids_json,
+                deltas_json,
+                lessons_json,
+                report.daily_digest,
+                report.weekly_digest,
+                report.digest_encounter_id,
+                report.rejected_count as i64,
+                report.oscillation_dampened as i64,
+                report.rolled_back as i64,
+                report.elapsed_ms,
+            ],
+        )?;
+        Ok(())
+    }
+
+    /// Persist distilled lessons for a cycle (`INSERT OR REPLACE`).
+    pub fn save_sleep_lessons(&self, lessons: &[SleepLesson]) -> Result<()> {
+        let tx = self.conn.unchecked_transaction()?;
+        for lesson in lessons {
+            let ns = normalize_ns(&lesson.namespace);
+            tx.execute(
+                "INSERT OR REPLACE INTO sleep_lessons (
+                    id, namespace, cycle_id, when_condition, lesson_text, confidence,
+                    evidence_ids_json, created_at, active, alpha, beta, stage, validations,
+                    contradictions
+                 ) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13, ?14)",
+                params![
+                    lesson.id,
+                    ns,
+                    lesson.cycle_id,
+                    lesson.when_condition,
+                    lesson.lesson_text,
+                    lesson.confidence,
+                    serde_json::to_string(&lesson.evidence_ids).unwrap_or_else(|_| String::from("[]")),
+                    lesson.created_at,
+                    lesson.active as i64,
+                    lesson.alpha,
+                    lesson.beta,
+                    lesson.stage.as_str(),
+                    lesson.validations as i64,
+                    lesson.contradictions as i64,
+                ],
+            )?;
+        }
+        tx.commit()?;
+        Ok(())
+    }
+
+    /// List historical sleep cycles, newest first, optionally scoped by namespace.
+    pub fn list_sleep_cycles(
+        &self,
+        namespace: Option<&str>,
+        limit: usize,
+    ) -> Result<Vec<SleepCycleSummary>> {
+        let limit = limit.max(1) as i64;
+        let map_row = |r: &rusqlite::Row<'_>| -> rusqlite::Result<SleepCycleSummary> {
+            let deltas_raw: String = r.get(9)?;
+            let lessons_raw: String = r.get(10)?;
+            Ok(SleepCycleSummary {
+                cycle_id: r.get(0)?,
+                namespace: r.get(1)?,
+                horizon: crate::circadian::SleepHorizon::from_str(&r.get::<_, String>(2)?),
+                trigger: crate::circadian::SleepTrigger::from_str(&r.get::<_, String>(3)?),
+                status: r.get(4)?,
+                started_at: r.get(5)?,
+                finished_at: r.get(6)?,
+                encounters_evaluated: r.get::<_, i64>(7)? as usize,
+                findings_count: r.get::<_, i64>(8)? as usize,
+                deltas_applied: json_array_len(&deltas_raw),
+                lessons_added: json_array_len(&lessons_raw),
+                used_jev: r.get::<_, i64>(11)? != 0,
+                used_llm: r.get::<_, i64>(12)? != 0,
+                llm_cost_usd: r.get(13)?,
+                daily_digest: r.get(14)?,
+                weekly_digest: r.get(15)?,
+                rolled_back: r.get::<_, i64>(16)? != 0,
+            })
+        };
+        let rows = if let Some(raw_ns) = namespace {
+            let ns = normalize_ns(raw_ns);
+            let mut stmt = self.conn.prepare(
+                "SELECT cycle_id, namespace, horizon, trigger, status, started_at, finished_at,
+                        encounters_evaluated, findings_count, deltas_json,
+                        lessons_json, used_jev, used_llm, llm_cost_usd,
+                        daily_digest, weekly_digest, rolled_back
+                 FROM sleep_cycles WHERE namespace = ?1
+                 ORDER BY finished_at DESC, cycle_id DESC LIMIT ?2",
+            )?;
+            let collected = stmt
+                .query_map(params![ns, limit], |r| map_row(r))?
+                .collect::<std::result::Result<Vec<_>, _>>()?;
+            collected
+        } else {
+            let mut stmt = self.conn.prepare(
+                "SELECT cycle_id, namespace, horizon, trigger, status, started_at, finished_at,
+                        encounters_evaluated, findings_count, deltas_json,
+                        lessons_json, used_jev, used_llm, llm_cost_usd,
+                        daily_digest, weekly_digest, rolled_back
+                 FROM sleep_cycles ORDER BY finished_at DESC, cycle_id DESC LIMIT ?1",
+            )?;
+            let collected = stmt
+                .query_map(params![limit], |r| map_row(r))?
+                .collect::<std::result::Result<Vec<_>, _>>()?;
+            collected
+        };
+        Ok(rows)
+    }
+
+    /// List active distilled lessons for a namespace, highest confidence first.
+    pub fn list_active_sleep_lessons(
+        &self,
+        namespace: Option<&str>,
+        limit: usize,
+    ) -> Result<Vec<SleepLesson>> {
+        let limit = limit.max(1) as i64;
+        let map_row = |r: &rusqlite::Row<'_>| -> rusqlite::Result<SleepLesson> {
+            let evidence: String = r.get(6)?;
+            Ok(SleepLesson {
+                id: r.get(0)?,
+                namespace: r.get(1)?,
+                cycle_id: r.get(2)?,
+                when_condition: r.get(3)?,
+                lesson_text: r.get(4)?,
+                confidence: r.get(5)?,
+                evidence_ids: serde_json::from_str(&evidence).unwrap_or_default(),
+                created_at: r.get(7)?,
+                active: r.get::<_, i64>(8)? != 0,
+                alpha: r.get(9)?,
+                beta: r.get(10)?,
+                posterior: {
+                    let alpha: f64 = r.get(9)?;
+                    let beta: f64 = r.get(10)?;
+                    if alpha + beta > 0.0 {
+                        alpha / (alpha + beta)
+                    } else {
+                        0.5
+                    }
+                },
+                stage: crate::swr::LessonStage::from_str(&r.get::<_, String>(11)?),
+                validations: r.get::<_, i64>(12)? as usize,
+                contradictions: r.get::<_, i64>(13)? as usize,
+            })
+        };
+        let select_cols = "id, namespace, cycle_id, when_condition, lesson_text, confidence,
+                           evidence_ids_json, created_at, active, alpha, beta, stage,
+                           validations, contradictions";
+        let rows = if let Some(raw_ns) = namespace {
+            let ns = normalize_ns(raw_ns);
+            let mut stmt = self.conn.prepare(&format!(
+                "SELECT {select_cols}
+                 FROM sleep_lessons
+                 WHERE namespace = ?1 AND active = 1 AND stage IN ('active', 'core_habit')
+                 ORDER BY CASE WHEN stage = 'core_habit' THEN 0 ELSE 1 END ASC,
+                          (alpha / (alpha + beta)) DESC, created_at DESC
+                 LIMIT ?2"
+            ))?;
+            let collected = stmt
+                .query_map(params![ns, limit], |r| map_row(r))?
+                .collect::<std::result::Result<Vec<_>, _>>()?;
+            collected
+        } else {
+            let mut stmt = self.conn.prepare(&format!(
+                "SELECT {select_cols}
+                 FROM sleep_lessons
+                 WHERE active = 1 AND stage IN ('active', 'core_habit')
+                 ORDER BY CASE WHEN stage = 'core_habit' THEN 0 ELSE 1 END ASC,
+                          (alpha / (alpha + beta)) DESC, created_at DESC
+                 LIMIT ?1"
+            ))?;
+            let collected = stmt
+                .query_map(params![limit], |r| map_row(r))?
+                .collect::<std::result::Result<Vec<_>, _>>()?;
+            collected
+        };
+        Ok(rows)
+    }
+
+    /// Load every non-retired lesson for nightly Bayesian evaluation.
+    pub fn list_bayesian_sleep_lessons(
+        &self,
+        namespace: &str,
+    ) -> Result<Vec<crate::swr::BayesianLessonState>> {
+        let ns = normalize_ns(namespace);
+        let mut stmt = self.conn.prepare(
+            "SELECT id, when_condition, lesson_text, alpha, beta, stage, validations,
+                    contradictions
+             FROM sleep_lessons
+             WHERE namespace = ?1 AND active = 1 AND stage != 'retired'
+             ORDER BY created_at ASC, id ASC",
+        )?;
+        let rows = stmt
+            .query_map(params![ns], |r| {
+                let alpha: f64 = r.get(3)?;
+                let beta: f64 = r.get(4)?;
+                let posterior = if alpha + beta > 0.0 {
+                    alpha / (alpha + beta)
+                } else {
+                    0.5
+                };
+                Ok(crate::swr::BayesianLessonState {
+                    id: r.get(0)?,
+                    when_condition: r.get(1)?,
+                    lesson_text: r.get(2)?,
+                    alpha,
+                    beta,
+                    posterior,
+                    stage: crate::swr::LessonStage::from_str(&r.get::<_, String>(5)?),
+                    validations: r.get::<_, i64>(6)? as usize,
+                    contradictions: r.get::<_, i64>(7)? as usize,
+                })
+            })?
+            .collect::<std::result::Result<_, _>>()?;
+        Ok(rows)
+    }
+
+    /// Persist updated Bayesian belief + lifecycle stage for one lesson.
+    pub fn update_sleep_lesson_bayesian(
+        &self,
+        lesson: &crate::swr::BayesianLessonState,
+    ) -> Result<()> {
+        let retired = lesson.stage == crate::swr::LessonStage::Retired;
+        self.conn.execute(
+            "UPDATE sleep_lessons
+             SET alpha = ?1, beta = ?2, stage = ?3, validations = ?4, contradictions = ?5,
+                 active = ?6
+             WHERE id = ?7",
+            params![
+                lesson.alpha,
+                lesson.beta,
+                lesson.stage.as_str(),
+                lesson.validations as i64,
+                lesson.contradictions as i64,
+                if retired { 0i64 } else { 1i64 },
+                lesson.id,
+            ],
+        )?;
+        Ok(())
+    }
+
+    /// Load active non-noise encounters flattened for SWR discovery.
+    pub fn load_swr_encounters(
+        &self,
+        namespace: &str,
+        limit: usize,
+    ) -> Result<Vec<crate::swr::SwrEncounter>> {
+        let ns = normalize_ns(namespace);
+        let mut stmt = self.conn.prepare(
+            "SELECT e.seq, e.id, e.session_id, b.text, e.recorded_at, e.kind, e.salience
+             FROM encounters e
+             JOIN encounter_bodies b ON b.seq = e.seq
+             WHERE e.deleted = 0 AND e.valid_until IS NULL AND e.tier != 'noise'
+               AND e.namespace = ?1
+             ORDER BY e.seq DESC LIMIT ?2",
+        )?;
+        let base = stmt
+            .query_map(params![ns, limit as i64], |r| {
+                Ok((
+                    r.get::<_, i64>(0)?,
+                    r.get::<_, String>(1)?,
+                    r.get::<_, String>(2)?,
+                    r.get::<_, String>(3)?,
+                    r.get::<_, String>(4)?,
+                    r.get::<_, String>(5)?,
+                    r.get::<_, f64>(6)?,
+                ))
+            })?
+            .collect::<std::result::Result<Vec<_>, _>>()?;
+
+        let mut out: Vec<crate::swr::SwrEncounter> = Vec::with_capacity(base.len());
+        for (seq, id, session_id, text, recorded_at, kind_str, salience) in base {
+            let mut shelves_stmt = self
+                .conn
+                .prepare("SELECT shelf_path FROM encounter_shelves WHERE seq = ?1")?;
+            let shelves = shelves_stmt
+                .query_map(params![seq], |r| r.get::<_, String>(0))?
+                .collect::<std::result::Result<Vec<_>, _>>()?;
+            let mut entities_stmt = self.conn.prepare(
+                "SELECT entity FROM encounter_entities WHERE seq = ?1 ORDER BY entity ASC",
+            )?;
+            let entities = entities_stmt
+                .query_map(params![seq], |r| r.get::<_, String>(0))?
+                .collect::<std::result::Result<Vec<_>, _>>()?;
+            out.push(crate::swr::SwrEncounter {
+                seq,
+                id,
+                session_id,
+                text,
+                recorded_at,
+                shelves,
+                entities,
+                kind_str,
+                salience,
+            });
+        }
+        out.reverse();
+        Ok(out)
+    }
+
+    /// Persist discovered SWR insights for one cycle (`INSERT OR REPLACE`).
+    pub fn save_sleep_insights(
+        &self,
+        cycle_id: &str,
+        insights: &[crate::swr::DreamInsight],
+    ) -> Result<()> {
+        let tx = self.conn.unchecked_transaction()?;
+        for insight in insights {
+            let ns = normalize_ns(&insight.namespace);
+            tx.execute(
+                "INSERT OR REPLACE INTO sleep_insights (
+                    id, namespace, cycle_id, kind, confidence, title, summary, date_anchor,
+                    evidence_ids_json, shelves_json, created_at, active
+                 ) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, 1)",
+                params![
+                    insight.id,
+                    ns,
+                    cycle_id,
+                    insight.kind.as_str(),
+                    insight.confidence,
+                    insight.title,
+                    insight.summary,
+                    insight.date_anchor,
+                    serde_json::to_string(&insight.evidence_ids)
+                        .unwrap_or_else(|_| String::from("[]")),
+                    serde_json::to_string(&insight.shelves)
+                        .unwrap_or_else(|_| String::from("[]")),
+                    insight.created_at,
+                ],
+            )?;
+        }
+        tx.commit()?;
+        Ok(())
+    }
+
+    /// List active SWR insights, newest first, optionally scoped by namespace.
+    pub fn list_sleep_insights(
+        &self,
+        namespace: Option<&str>,
+        limit: usize,
+    ) -> Result<Vec<crate::swr::DreamInsight>> {
+        let limit = limit.max(1) as i64;
+        let map_row = |r: &rusqlite::Row<'_>| -> rusqlite::Result<crate::swr::DreamInsight> {
+            let evidence: String = r.get(8)?;
+            let shelves: String = r.get(9)?;
+            Ok(crate::swr::DreamInsight {
+                id: r.get(0)?,
+                namespace: r.get(1)?,
+                kind: crate::swr::DreamInsightKind::from_str(&r.get::<_, String>(2)?),
+                confidence: r.get(3)?,
+                title: r.get(4)?,
+                summary: r.get(5)?,
+                date_anchor: r.get(6)?,
+                evidence_ids: serde_json::from_str(&evidence).unwrap_or_default(),
+                shelves: serde_json::from_str(&shelves).unwrap_or_default(),
+                created_at: r.get(7)?,
+            })
+        };
+        let select_cols = "id, namespace, kind, confidence, title, summary, date_anchor,
+                           created_at, evidence_ids_json, shelves_json";
+        let rows = if let Some(raw_ns) = namespace {
+            let ns = normalize_ns(raw_ns);
+            let mut stmt = self.conn.prepare(&format!(
+                "SELECT {select_cols} FROM sleep_insights
+                 WHERE active = 1 AND namespace = ?1
+                 ORDER BY created_at DESC, id ASC LIMIT ?2"
+            ))?;
+            let collected = stmt
+                .query_map(params![ns, limit], |r| map_row(r))?
+                .collect::<std::result::Result<Vec<_>, _>>()?;
+            collected
+        } else {
+            let mut stmt = self.conn.prepare(&format!(
+                "SELECT {select_cols} FROM sleep_insights
+                 WHERE active = 1
+                 ORDER BY created_at DESC, id ASC LIMIT ?1"
+            ))?;
+            let collected = stmt
+                .query_map(params![limit], |r| map_row(r))?
+                .collect::<std::result::Result<Vec<_>, _>>()?;
+            collected
+        };
+        Ok(rows)
+    }
+
+    /// Persist the morning briefing for a namespace.
+    pub fn save_morning_briefing(
+        &self,
+        cycle_id: &str,
+        briefing: &crate::swr::MorningBriefing,
+    ) -> Result<()> {
+        let ns = normalize_ns(&briefing.namespace);
+        let json = serde_json::to_string(briefing)?;
+        self.conn.execute(
+            "INSERT INTO sleep_briefings (namespace, cycle_id, briefing_json, updated_at)
+             VALUES (?1, ?2, ?3, ?4)
+             ON CONFLICT(namespace) DO UPDATE SET
+               cycle_id = excluded.cycle_id,
+               briefing_json = excluded.briefing_json,
+               updated_at = excluded.updated_at",
+            params![ns, cycle_id, json, briefing.generated_at],
+        )?;
+        Ok(())
+    }
+
+    /// Load the most recent morning briefing for a namespace.
+    pub fn get_morning_briefing(
+        &self,
+        namespace: &str,
+    ) -> Result<Option<crate::swr::MorningBriefing>> {
+        let ns = normalize_ns(namespace);
+        let raw: Option<String> = self
+            .conn
+            .query_row(
+                "SELECT briefing_json FROM sleep_briefings WHERE namespace = ?1",
+                params![ns],
+                |r| r.get(0),
+            )
+            .optional()?;
+        Ok(raw.and_then(|s| serde_json::from_str(&s).ok()))
+    }
+
+    /// SHY synaptic homeostasis: gentle overnight downscaling that spares core memory.
+    pub fn run_synaptic_homeostasis(
+        &self,
+        namespace: &str,
+        now: &str,
+    ) -> Result<crate::swr::HomeostasisReport> {
+        let ns = normalize_ns(namespace);
+        let now_dt = DateTime::parse_from_rfc3339(now.trim())
+            .map(|d| d.with_timezone(&Utc))
+            .unwrap_or_else(|_| Utc::now());
+        let cutoff_14d = (now_dt - chrono::Duration::days(14)).to_rfc3339();
+        let cutoff_7d = (now_dt - chrono::Duration::days(7)).to_rfc3339();
+
+        let edges_downscaled = self.conn.execute(
+            "UPDATE synaptic_edges SET weight = weight * 0.90 WHERE last_seen < ?1",
+            params![cutoff_14d],
+        )?;
+        let edges_pruned = self.conn.execute(
+            "DELETE FROM synaptic_edges WHERE weight < 0.25",
+            [],
+        )?;
+        let passing_decayed = self.conn.execute(
+            "UPDATE encounters
+             SET salience = MAX(0.15, salience * 0.96)
+             WHERE deleted = 0 AND valid_until IS NULL AND tier = 'passing'
+               AND access_count = 0 AND recorded_at < ?1 AND salience > 0.15
+               AND namespace = ?2",
+            params![cutoff_7d, ns],
+        )?;
+        let core_protected: i64 = self.conn.query_row(
+            "SELECT COUNT(*) FROM encounters
+             WHERE deleted = 0 AND valid_until IS NULL AND namespace = ?1
+               AND (tier = 'core' OR access_count >= 1)",
+            params![ns],
+            |r| r.get(0),
+        )?;
+        Ok(crate::swr::HomeostasisReport {
+            edges_downscaled,
+            edges_pruned,
+            passing_decayed,
+            core_protected: core_protected as usize,
+        })
+    }
+
+    /// Load the persisted sleep schedule for a namespace (default when absent).
+    pub fn get_sleep_schedule(&self, namespace: &str) -> Result<crate::circadian::SleepScheduleConfig> {
+        let ns = normalize_ns(namespace);
+        let raw: Option<String> = self
+            .conn
+            .query_row(
+                "SELECT config_json FROM sleep_schedules WHERE namespace = ?1",
+                params![ns],
+                |r| r.get(0),
+            )
+            .optional()?;
+        if let Some(raw) = raw {
+            let mut cfg: crate::circadian::SleepScheduleConfig =
+                serde_json::from_str(&raw).unwrap_or_default();
+            cfg.namespace = ns.to_string();
+            Ok(cfg)
+        } else {
+            let mut cfg = crate::circadian::SleepScheduleConfig::default();
+            cfg.namespace = ns.to_string();
+            Ok(cfg)
+        }
+    }
+
+    /// Persist the sleep schedule for a namespace.
+    pub fn save_sleep_schedule(
+        &self,
+        config: &crate::circadian::SleepScheduleConfig,
+    ) -> Result<()> {
+        let ns = normalize_ns(&config.namespace);
+        let mut normalized = config.clone();
+        normalized.namespace = ns.to_string();
+        let json = serde_json::to_string(&normalized)?;
+        self.conn.execute(
+            "INSERT INTO sleep_schedules (namespace, config_json, updated_at)
+             VALUES (?1, ?2, ?3)
+             ON CONFLICT(namespace) DO UPDATE SET
+               config_json = excluded.config_json,
+               updated_at = excluded.updated_at",
+            params![ns, json, normalized.updated_at],
+        )?;
+        Ok(())
+    }
+
+    /// List every namespace that has stored encounters or a persisted sleep schedule.
+    pub fn list_active_namespaces(&self) -> Result<Vec<String>> {
+        let mut stmt = self.conn.prepare(
+            "SELECT DISTINCT namespace FROM encounters
+             UNION SELECT DISTINCT namespace FROM sleep_schedules
+             ORDER BY namespace ASC",
+        )?;
+        let rows = stmt.query_map([], |r| r.get::<_, String>(0))?;
+        let mut namespaces = Vec::new();
+        for row in rows {
+            let ns = row?;
+            if !ns.trim().is_empty() {
+                namespaces.push(ns);
+            }
+        }
+        if namespaces.is_empty() {
+            namespaces.push("default".to_string());
+        }
+        Ok(namespaces)
+    }
+
+    /// Fetch the raw persisted cycle ledger for rollback.
+    pub fn rollback_sleep_cycle_records(
+        &self,
+        cycle_id: &str,
+    ) -> Result<Option<(String, String, String, String)>> {
+        let row: Option<(String, String, String, String)> = self
+            .conn
+            .query_row(
+                "SELECT namespace, before_state_json, created_card_ids_json,
+                        CAST(rolled_back AS TEXT)
+                 FROM sleep_cycles WHERE cycle_id = ?1",
+                params![cycle_id],
+                |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?, r.get(3)?)),
+            )
+            .optional()?;
+        let Some(row) = row else {
+            return Ok(None);
+        };
+
+        // Deactivate insights and briefings this cycle produced.
+        let _ = self.conn.execute(
+            "UPDATE sleep_insights SET active = 0 WHERE cycle_id = ?1",
+            params![cycle_id],
+        );
+        let _ = self.conn.execute(
+            "DELETE FROM sleep_briefings WHERE cycle_id = ?1",
+            params![cycle_id],
+        );
+
+        // Drop anticipatory intentions filed by this cycle.
+        let source = format!("sleep-cycle:{cycle_id}");
+        let _ = self.conn.execute(
+            "DELETE FROM prospective_intentions WHERE source_encounter_id = ?1",
+            params![source],
+        );
+        self.prospective.borrow_mut().remove_by_source(&source);
+
+        Ok(Some(row))
+    }
+
+    /// Resolve a full `cycle_id` from an exact match or a unique prefix.
+    pub fn resolve_sleep_cycle_id(&self, id_or_prefix: &str) -> Result<Option<String>> {
+        let needle = id_or_prefix.trim();
+        if needle.is_empty() {
+            return Ok(None);
+        }
+        let exact: Option<String> = self
+            .conn
+            .query_row(
+                "SELECT cycle_id FROM sleep_cycles WHERE cycle_id = ?1",
+                params![needle],
+                |r| r.get(0),
+            )
+            .optional()?;
+        if exact.is_some() {
+            return Ok(exact);
+        }
+        let pattern = format!("{needle}%");
+        let mut stmt = self
+            .conn
+            .prepare("SELECT cycle_id FROM sleep_cycles WHERE cycle_id LIKE ?1 LIMIT 2")?;
+        let matches = stmt
+            .query_map(params![pattern], |r| r.get::<_, String>(0))?
+            .collect::<std::result::Result<Vec<_>, _>>()?;
+        if matches.len() == 1 {
+            Ok(matches.into_iter().next())
+        } else {
+            Ok(None)
+        }
+    }
+
+    /// Mark one cycle rolled back.
+    pub fn mark_sleep_cycle_rolled_back(&self, cycle_id: &str) -> Result<bool> {
+        let updated = self.conn.execute(
+            "UPDATE sleep_cycles SET rolled_back = 1 WHERE cycle_id = ?1",
+            params![cycle_id],
+        )?;
+        Ok(updated > 0)
+    }
+
+    /// Deactivate every lesson created by one cycle; returns rows touched.
+    pub fn deactivate_cycle_lessons(&self, cycle_id: &str) -> Result<usize> {
+        let updated = self.conn.execute(
+            "UPDATE sleep_lessons SET active = 0 WHERE cycle_id = ?1 AND active = 1",
+            params![cycle_id],
+        )?;
+        Ok(updated)
+    }
+
+    /// Read the last daily/weekly sleep timestamps for a namespace.
+    pub fn last_sleep_timestamps(
+        &self,
+        namespace: &str,
+    ) -> Result<(Option<String>, Option<String>)> {
+        let ns = normalize_ns(namespace);
+        let row: Option<(Option<String>, Option<String>)> = self
+            .conn
+            .query_row(
+                "SELECT
+                    MAX(CASE WHEN horizon IN ('daily','full') THEN finished_at END),
+                    MAX(CASE WHEN horizon IN ('weekly','full') THEN finished_at END)
+                 FROM sleep_cycles WHERE namespace = ?1 AND rolled_back = 0",
+                params![ns],
+                |r| Ok((r.get(0)?, r.get(1)?)),
+            )
+            .optional()?;
+        Ok(row.unwrap_or((None, None)))
+    }
+
     pub fn counts(
         &self,
     ) -> Result<(usize, usize, usize, usize, usize, usize, usize, usize, usize)> {
@@ -3531,6 +4512,19 @@ impl MemoryStore {
             offline_supersedes,
             chunks_created,
         ) = self.ingress_metrics_snapshot()?;
+        let sleep_cycles_total: i64 = self
+            .conn
+            .query_row("SELECT COUNT(*) FROM sleep_cycles", [], |r| r.get(0))?;
+        let sleep_lessons_active: i64 = self.conn.query_row(
+            "SELECT COUNT(*) FROM sleep_lessons WHERE active = 1",
+            [],
+            |r| r.get(0),
+        )?;
+        let sleep_insights_total: i64 = self.conn.query_row(
+            "SELECT COUNT(*) FROM sleep_insights WHERE active = 1",
+            [],
+            |r| r.get(0),
+        )?;
         Ok(LibraryStats {
             total_encounters: total,
             active_memories: active,
@@ -3557,6 +4551,163 @@ impl MemoryStore {
             corefs_resolved,
             offline_supersedes,
             chunks_created,
+            sleep_cycles_total: sleep_cycles_total as usize,
+            sleep_lessons_active: sleep_lessons_active as usize,
+            sleep_insights_total: sleep_insights_total as usize,
         })
+    }
+}
+
+#[cfg(test)]
+mod sleep_wiring_tests {
+    use super::*;
+    use crate::model::SleepLesson;
+    use crate::swr::{BayesianLessonState, DreamInsight, DreamInsightKind, LessonStage};
+
+    fn lesson(id: &str, stage: LessonStage, alpha: f64, beta: f64) -> SleepLesson {
+        SleepLesson {
+            id: id.to_string(),
+            namespace: "default".into(),
+            cycle_id: "c1".into(),
+            when_condition: "when coding".into(),
+            lesson_text: "be direct".into(),
+            confidence: 0.9,
+            evidence_ids: vec!["e1".into()],
+            created_at: "2026-01-01T00:00:00Z".into(),
+            active: true,
+            alpha,
+            beta,
+            posterior: alpha / (alpha + beta),
+            stage,
+            validations: 0,
+            contradictions: 0,
+        }
+    }
+
+    #[test]
+    fn lessons_persist_bayesian_columns_and_filter_stages() {
+        let store = MemoryStore::open_in_memory().unwrap();
+        store
+            .save_sleep_lessons(&[
+                lesson("core", LessonStage::CoreHabit, 5.0, 1.0),
+                lesson("act", LessonStage::Active, 2.0, 1.0),
+                lesson("hyp", LessonStage::Hypothesis, 1.5, 1.0),
+            ])
+            .unwrap();
+
+        let active = store.list_active_sleep_lessons(Some("default"), 10).unwrap();
+        // Hypothesis lessons are excluded from the active listing.
+        assert_eq!(active.len(), 2);
+        // Core habit sorts ahead of active, and preserves alpha/beta.
+        assert_eq!(active[0].stage, LessonStage::CoreHabit);
+        assert!((active[0].alpha - 5.0).abs() < 1e-9);
+
+        let bayes = store.list_bayesian_sleep_lessons("default").unwrap();
+        assert_eq!(bayes.len(), 3);
+    }
+
+    #[test]
+    fn retired_lesson_is_deactivated() {
+        let store = MemoryStore::open_in_memory().unwrap();
+        store
+            .save_sleep_lessons(&[lesson("l1", LessonStage::Active, 2.0, 1.0)])
+            .unwrap();
+        let mut state = BayesianLessonState {
+            id: "l1".into(),
+            when_condition: "when coding".into(),
+            lesson_text: "be direct".into(),
+            alpha: 1.0,
+            beta: 3.0,
+            posterior: 0.25,
+            stage: LessonStage::Retired,
+            validations: 0,
+            contradictions: 2,
+        };
+        store.update_sleep_lesson_bayesian(&state).unwrap();
+        let active = store.list_active_sleep_lessons(Some("default"), 10).unwrap();
+        assert!(active.is_empty());
+        state.stage = LessonStage::Retired;
+        assert!(store.list_bayesian_sleep_lessons("default").unwrap().is_empty());
+    }
+
+    #[test]
+    fn insights_and_briefing_round_trip_and_rollback() {
+        let store = MemoryStore::open_in_memory().unwrap();
+        let insight = DreamInsight {
+            id: "i1".into(),
+            namespace: "default".into(),
+            kind: DreamInsightKind::ScheduleConflict,
+            confidence: 0.9,
+            title: "Conflict".into(),
+            summary: "two things".into(),
+            date_anchor: Some("2026-03-14".into()),
+            evidence_ids: vec!["a".into(), "b".into()],
+            shelves: vec!["s".into()],
+            created_at: "2026-03-10T02:00:00Z".into(),
+        };
+        store.save_sleep_insights("cyc", std::slice::from_ref(&insight)).unwrap();
+        let listed = store.list_sleep_insights(Some("default"), 10).unwrap();
+        assert_eq!(listed.len(), 1);
+        assert_eq!(listed[0].kind, DreamInsightKind::ScheduleConflict);
+
+        let briefing = crate::swr::compile_morning_briefing(
+            "default",
+            "2026-03-10T02:00:00Z",
+            vec!["flight".into()],
+            std::slice::from_ref(&insight),
+            vec![],
+            vec![],
+            250,
+        );
+        store.save_morning_briefing("cyc", &briefing).unwrap();
+        assert!(store.get_morning_briefing("default").unwrap().is_some());
+
+        // Rollback requires a sleep_cycles row; insert a minimal one.
+        store
+            .conn
+            .execute(
+                "INSERT INTO sleep_cycles (
+                    cycle_id, namespace, horizon, trigger, status, readiness, started_at,
+                    finished_at, before_state_json, after_state_json, created_card_ids_json,
+                    deltas_json, lessons_json) VALUES (
+                    'cyc','default','daily','manual','completed','{}','t','t','{}','{}','[]','[]','[]')",
+                [],
+            )
+            .unwrap();
+        assert!(store.rollback_sleep_cycle_records("cyc").unwrap().is_some());
+        assert!(store.list_sleep_insights(Some("default"), 10).unwrap().is_empty());
+        assert!(store.get_morning_briefing("default").unwrap().is_none());
+    }
+
+    #[test]
+    fn homeostasis_spares_core_and_decays_only_unaccessed_passing() {
+        let store = MemoryStore::open_in_memory().unwrap();
+        // Insert a stale passing encounter, an accessed one, and a core one.
+        store
+            .conn
+            .execute(
+                "INSERT INTO encounters (id, session_id, namespace, role, speaker, perspective,
+                    recorded_at, tier, kind, salience, valid_from, access_count)
+                 VALUES ('p','s','default','user','u','user','2020-01-01T00:00:00Z','passing','fact',1.0,'2020-01-01T00:00:00Z',0),
+                        ('p2','s','default','user','u','user','2020-01-01T00:00:00Z','passing','fact',1.0,'2020-01-01T00:00:00Z',3),
+                        ('c','s','default','user','u','user','2020-01-01T00:00:00Z','core','fact',1.0,'2020-01-01T00:00:00Z',0)",
+                [],
+            )
+            .unwrap();
+        let report = store
+            .run_synaptic_homeostasis("default", "2026-01-01T00:00:00Z")
+            .unwrap();
+        assert_eq!(report.passing_decayed, 1);
+        assert!(report.core_protected >= 2);
+        let p_salience: f64 = store
+            .conn
+            .query_row("SELECT salience FROM encounters WHERE id = 'p'", [], |r| r.get(0))
+            .unwrap();
+        assert!(p_salience < 1.0);
+        let p2_salience: f64 = store
+            .conn
+            .query_row("SELECT salience FROM encounters WHERE id = 'p2'", [], |r| r.get(0))
+            .unwrap();
+        assert!((p2_salience - 1.0).abs() < 1e-9);
     }
 }

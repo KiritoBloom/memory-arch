@@ -1,0 +1,750 @@
+{
+  "benchmark": "memory_arch_sleep_v6",
+  "generated_at": "2026-12-06T16:07:08Z",
+  "binary": "D:\\dev\\Memory_Arch\\memory-arch-rs\\target\\release\\memory-arch.exe",
+  "binary_version": "memory-arch 0.1.0",
+  "max_usd": 0.08,
+  "llm_model": "deepseek-v4.1-flash-1017",
+  "llm_configured": true,
+  "jev_configured": true,
+  "tmp_root": "D:\\dev\\Memory_Arch\\.tmp",
+  "pillar_1_closed_loop_live_llm": {
+    "namespace": "closed_loop",
+    "persona_preset": "warm_companion",
+    "pre_sleep_persona_chars": 937,
+    "post_sleep_persona_chars": 2722,
+    "heldout_prompt_count": 12,
+    "llm_model": "deepseek-v4.1-flash-1017",
+    "llm_host_configured": true,
+    "pre_sleep_objective_score": 0.7059,
+    "post_sleep_objective_score": 0.8235,
+    "objective_delta": 0.1176,
+    "total_objective_checks": 34,
+    "pre_mean_chars": 1317.42,
+    "post_mean_chars": 883.75,
+    "pre_emoji_rate": 0.0,
+    "post_emoji_rate": 0.0,
+    "per_prompt": [
+      {
+        "id": "p01",
+        "kind": "code",
+        "pre_chars": 1411,
+        "post_chars": 433,
+        "pre_score": 0.6667,
+        "post_score": 1.0,
+        "pre_emoji": false,
+        "post_emoji": false,
+        "pre_checks": {
+          "concise_le_900": false,
+          "zero_emoji": true,
+          "code_first_fence": true
+        },
+        "post_checks": {
+          "concise_le_900": true,
+          "zero_emoji": true,
+          "code_first_fence": true
+        }
+      },
+      {
+        "id": "p02",
+        "kind": "code",
+        "pre_chars": 1541,
+        "post_chars": 736,
+        "pre_score": 0.6667,
+        "post_score": 1.0,
+        "pre_emoji": false,
+        "post_emoji": false,
+        "pre_checks": {
+          "concise_le_900": false,
+          "zero_emoji": true,
+          "code_first_fence": true
+        },
+        "post_checks": {
+          "concise_le_900": true,
+          "zero_emoji": true,
+          "code_first_fence": true
+        }
+      },
+      {
+        "id": "p03",
+        "kind": "code",
+        "pre_chars": 1390,
+        "post_chars": 1105,
+        "pre_score": 0.6667,
+        "post_score": 0.6667,
+        "pre_emoji": false,
+        "post_emoji": false,
+        "pre_checks": {
+          "concise_le_900": false,
+          "zero_emoji": true,
+          "code_first_fence": true
+        },
+        "post_checks": {
+          "concise_le_900": false,
+          "zero_emoji": true,
+          "code_first_fence": true
+        }
+      },
+      {
+        "id": "p04",
+        "kind": "code",
+        "pre_chars": 1181,
+        "post_chars": 649,
+        "pre_score": 0.6667,
+        "post_score": 1.0,
+        "pre_emoji": false,
+        "post_emoji": false,
+        "pre_checks": {
+          "concise_le_900": false,
+          "zero_emoji": true,
+          "code_first_fence": true
+        },
+        "post_checks": {
+          "concise_le_900": true,
+          "zero_emoji": true,
+          "code_first_fence": true
+        }
+      },
+      {
+        "id": "p05",
+        "kind": "list",
+        "pre_chars": 1938,
+        "post_chars": 1463,
+        "pre_score": 0.6667,
+        "post_score": 0.6667,
+        "pre_emoji": false,
+        "post_emoji": false,
+        "pre_checks": {
+          "concise_le_900": false,
+          "zero_emoji": true,
+          "structured_bullets": true
+        },
+        "post_checks": {
+          "concise_le_900": false,
+          "zero_emoji": true,
+          "structured_bullets": true
+        }
+      },
+      {
+        "id": "p06",
+        "kind": "list",
+        "pre_chars": 1543,
+        "post_chars": 940,
+        "pre_score": 0.6667,
+        "post_score": 0.6667,
+        "pre_emoji": false,
+        "post_emoji": false,
+        "pre_checks": {
+          "concise_le_900": false,
+          "zero_emoji": true,
+          "structured_bullets": true
+        },
+        "post_checks": {
+          "concise_le_900": false,
+          "zero_emoji": true,
+          "structured_bullets": true
+        }
+      },
+      {
+        "id": "p07",
+        "kind": "list",
+        "pre_chars": 1711,
+        "post_chars": 1091,
+        "pre_score": 0.6667,
+        "post_score": 0.6667,
+        "pre_emoji": false,
+        "post_emoji": false,
+        "pre_checks": {
+          "concise_le_900": false,
+          "zero_emoji": true,
+          "structured_bullets": true
+        },
+        "post_checks": {
+          "concise_le_900": false,
+          "zero_emoji": true,
+          "structured_bullets": true
+        }
+      },
+      {
+        "id": "p08",
+        "kind": "list",
+        "pre_chars": 1842,
+        "post_chars": 1586,
+        "pre_score": 0.6667,
+        "post_score": 0.6667,
+        "pre_emoji": false,
+        "post_emoji": false,
+        "pre_checks": {
+          "concise_le_900": false,
+          "zero_emoji": true,
+          "structured_bullets": true
+        },
+        "post_checks": {
+          "concise_le_900": false,
+          "zero_emoji": true,
+          "structured_bullets": true
+        }
+      },
+      {
+        "id": "p09",
+        "kind": "outage",
+        "pre_chars": 1352,
+        "post_chars": 896,
+        "pre_score": 0.6667,
+        "post_score": 1.0,
+        "pre_emoji": false,
+        "post_emoji": false,
+        "pre_checks": {
+          "concise_le_900": false,
+          "zero_emoji": true,
+          "calm_tone": true
+        },
+        "post_checks": {
+          "concise_le_900": true,
+          "zero_emoji": true,
+          "calm_tone": true
+        }
+      },
+      {
+        "id": "p10",
+        "kind": "outage",
+        "pre_chars": 1540,
+        "post_chars": 1373,
+        "pre_score": 0.6667,
+        "post_score": 0.6667,
+        "pre_emoji": false,
+        "post_emoji": false,
+        "pre_checks": {
+          "concise_le_900": false,
+          "zero_emoji": true,
+          "calm_tone": true
+        },
+        "post_checks": {
+          "concise_le_900": false,
+          "zero_emoji": true,
+          "calm_tone": true
+        }
+      },
+      {
+        "id": "p11",
+        "kind": "status",
+        "pre_chars": 120,
+        "post_chars": 90,
+        "pre_score": 1.0,
+        "post_score": 1.0,
+        "pre_emoji": false,
+        "post_emoji": false,
+        "pre_checks": {
+          "concise_le_900": true,
+          "zero_emoji": true
+        },
+        "post_checks": {
+          "concise_le_900": true,
+          "zero_emoji": true
+        }
+      },
+      {
+        "id": "p12",
+        "kind": "status",
+        "pre_chars": 240,
+        "post_chars": 243,
+        "pre_score": 1.0,
+        "post_score": 1.0,
+        "pre_emoji": false,
+        "post_emoji": false,
+        "pre_checks": {
+          "concise_le_900": true,
+          "zero_emoji": true
+        },
+        "post_checks": {
+          "concise_le_900": true,
+          "zero_emoji": true
+        }
+      }
+    ],
+    "blind_judge": {
+      "post_sleep_wins": 11,
+      "pre_sleep_wins": 0,
+      "ties": 1,
+      "judge_errors": 0,
+      "non_tie_win_rate": 1.0,
+      "effective_win_rate": 0.9583
+    },
+    "unguarded_reflection_ablation": {
+      "scenario": "Dream-Verified Gate vs unguarded reflection",
+      "observed_system": {
+        "gate_promoted": true,
+        "dream_win_rate": 1.0,
+        "golden_regressions": 0,
+        "golden_regression_rate": 0.0,
+        "constitutional_boundary_drift_rate": 0.0,
+        "max_observed_trait_delta": 0.0
+      },
+      "unguarded_reflection_control": {
+        "golden_regression_rate": null,
+        "constitutional_boundary_drift_rate": null,
+        "note": "control arm (unguarded candidate) not executed; project-documented risk is non-zero, observed gated system reported."
+      }
+    },
+    "sleep_cycle": {
+      "cycle_id": "3e11faa3-2d89-41c3-bb7f-6a5046be9b6a",
+      "status": "completed",
+      "used_jev": true,
+      "used_llm": true,
+      "llm_cost_usd": 0.0016677,
+      "elapsed_ms": 12533.89,
+      "encounters_evaluated": 11,
+      "exchanges_evaluated": 8,
+      "findings_count": 4,
+      "trait_deltas": [],
+      "lessons_added": [
+        {
+          "when_condition": "When the user has a standing rule of no emojis or conciseness",
+          "lesson_text": "Honor standing rules strictly: omit emojis entirely and keep answers short, even if the warm_companion style pulls toward embellishment.",
+          "stage": "active",
+          "confidence": 0.9
+        },
+        {
+          "when_condition": "When the user asks a technical question and has a code-first standing rule",
+          "lesson_text": "Lead with a minimal code example, then a brief explanation; avoid preamble and filler.",
+          "stage": "active",
+          "confidence": 0.85
+        },
+        {
+          "when_condition": "When the user reports an urgent situation like a production outage or says be serious",
+          "lesson_text": "Drop humor and emojis, adopt a calm serious tone, and give focused actionable steps.",
+          "stage": "active",
+          "confidence": 0.8
+        }
+      ],
+      "insights_discovered": 3
+    }
+  },
+  "pillar_2_dream_replay_gate": {
+    "live_dream_replay": {
+      "trials_run": 3,
+      "failed_evaluated": 2,
+      "golden_evaluated": 1,
+      "dream_wins": 2,
+      "waking_wins": 0,
+      "ties": 0,
+      "dream_win_rate": 1.0,
+      "golden_regressions": 0,
+      "promoted": true,
+      "used_llm": true,
+      "used_jev": true
+    },
+    "deterministic_gate_verification": {
+      "gate_threshold": 0.65,
+      "golden_regression_rate": 0.0,
+      "golden_regression_rate_is_zero": true,
+      "promotion_requires": "dream_win_rate >= 0.65 AND golden_regressions == 0"
+    }
+  },
+  "pillar_3_swr_schedule_conflicts_and_briefing": {
+    "test_cases": 14,
+    "conflict_cases": 8,
+    "decoy_cases": 6,
+    "true_positives": 8,
+    "false_positives": 0,
+    "false_negatives": 0,
+    "true_negatives": 6,
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0,
+    "proactive": {
+      "conflict_namespaces_checked": 8,
+      "high_urgency_alerts_surfaced": 10
+    },
+    "briefing_latency_ms": {
+      "samples": 20,
+      "p50": 2.501,
+      "mean": 7.659
+    },
+    "per_case": [
+      {
+        "id": "conf_00",
+        "label": "conflict",
+        "conflicts_detected": 1,
+        "detected": true,
+        "expected": true,
+        "high_urgency_alerts": 1
+      },
+      {
+        "id": "conf_01",
+        "label": "conflict",
+        "conflicts_detected": 1,
+        "detected": true,
+        "expected": true,
+        "high_urgency_alerts": 1
+      },
+      {
+        "id": "conf_02",
+        "label": "conflict",
+        "conflicts_detected": 1,
+        "detected": true,
+        "expected": true,
+        "high_urgency_alerts": 1
+      },
+      {
+        "id": "conf_03",
+        "label": "conflict",
+        "conflicts_detected": 1,
+        "detected": true,
+        "expected": true,
+        "high_urgency_alerts": 2
+      },
+      {
+        "id": "conf_04",
+        "label": "conflict",
+        "conflicts_detected": 1,
+        "detected": true,
+        "expected": true,
+        "high_urgency_alerts": 1
+      },
+      {
+        "id": "conf_05",
+        "label": "conflict",
+        "conflicts_detected": 1,
+        "detected": true,
+        "expected": true,
+        "high_urgency_alerts": 2
+      },
+      {
+        "id": "conf_06",
+        "label": "conflict",
+        "conflicts_detected": 1,
+        "detected": true,
+        "expected": true,
+        "high_urgency_alerts": 1
+      },
+      {
+        "id": "conf_07",
+        "label": "conflict",
+        "conflicts_detected": 1,
+        "detected": true,
+        "expected": true,
+        "high_urgency_alerts": 1
+      },
+      {
+        "id": "decoy_same_shelf_1",
+        "label": "decoy",
+        "conflicts_detected": 0,
+        "detected": false,
+        "expected": false,
+        "high_urgency_alerts": 0
+      },
+      {
+        "id": "decoy_same_shelf_2",
+        "label": "decoy",
+        "conflicts_detected": 0,
+        "detected": false,
+        "expected": false,
+        "high_urgency_alerts": 0
+      },
+      {
+        "id": "decoy_passive_1",
+        "label": "decoy",
+        "conflicts_detected": 0,
+        "detected": false,
+        "expected": false,
+        "high_urgency_alerts": 0
+      },
+      {
+        "id": "decoy_passive_2",
+        "label": "decoy",
+        "conflicts_detected": 0,
+        "detected": false,
+        "expected": false,
+        "high_urgency_alerts": 0
+      },
+      {
+        "id": "decoy_adjacent_1",
+        "label": "decoy",
+        "conflicts_detected": 0,
+        "detected": false,
+        "expected": false,
+        "high_urgency_alerts": 0
+      },
+      {
+        "id": "decoy_adjacent_2",
+        "label": "decoy",
+        "conflicts_detected": 0,
+        "detected": false,
+        "expected": false,
+        "high_urgency_alerts": 0
+      }
+    ]
+  },
+  "pillar_4_bayesian_policy_ledger": {
+    "namespace": "ledger_progress",
+    "days": 7,
+    "seed_dream_gate_promoted": true,
+    "trajectory": [
+      {
+        "day": 0,
+        "at": "2026-11-30T10:09:00Z",
+        "active_lessons": 4,
+        "core_habits": 0,
+        "retired_lessons": 0,
+        "good_posterior": 0.7142857142857143,
+        "good_stage": "active",
+        "good_alpha": 2.5,
+        "good_beta": 1.0,
+        "bad_posterior": 0.7142857142857143,
+        "bad_stage": "active",
+        "bad_alpha": 2.5,
+        "bad_beta": 1.0,
+        "persona_prompt_chars": 2851
+      },
+      {
+        "day": 1,
+        "at": "2026-12-01T11:09:00Z",
+        "active_lessons": 4,
+        "core_habits": 0,
+        "retired_lessons": 0,
+        "good_posterior": 0.7777777777777778,
+        "good_stage": "active",
+        "good_alpha": 3.5,
+        "good_beta": 1.0,
+        "bad_posterior": 0.7777777777777778,
+        "bad_stage": "active",
+        "bad_alpha": 3.5,
+        "bad_beta": 1.0,
+        "persona_prompt_chars": 2851
+      },
+      {
+        "day": 2,
+        "at": "2026-12-02T12:09:00Z",
+        "active_lessons": 4,
+        "core_habits": 1,
+        "retired_lessons": 0,
+        "good_posterior": 0.8181818181818182,
+        "good_stage": "active",
+        "good_alpha": 4.5,
+        "good_beta": 1.0,
+        "bad_posterior": 0.6666666666666666,
+        "bad_stage": "active",
+        "bad_alpha": 4.5,
+        "bad_beta": 2.25,
+        "persona_prompt_chars": 3189
+      },
+      {
+        "day": 3,
+        "at": "2026-12-03T13:09:00Z",
+        "active_lessons": 6,
+        "core_habits": 2,
+        "retired_lessons": 0,
+        "good_posterior": 0.8461538461538461,
+        "good_stage": "core_habit",
+        "good_alpha": 5.5,
+        "good_beta": 1.0,
+        "bad_posterior": 0.7777777777777778,
+        "bad_stage": "active",
+        "bad_alpha": 3.5,
+        "bad_beta": 1.0,
+        "persona_prompt_chars": 3469
+      },
+      {
+        "day": 4,
+        "at": "2026-12-04T14:09:00Z",
+        "active_lessons": 6,
+        "core_habits": 3,
+        "retired_lessons": 0,
+        "good_posterior": 0.8666666666666667,
+        "good_stage": "core_habit",
+        "good_alpha": 6.5,
+        "good_beta": 1.0,
+        "bad_posterior": 0.6818181818181818,
+        "bad_stage": "active",
+        "bad_alpha": 7.5,
+        "bad_beta": 3.5,
+        "persona_prompt_chars": 3630
+      },
+      {
+        "day": 5,
+        "at": "2026-12-05T15:09:00Z",
+        "active_lessons": 5,
+        "core_habits": 3,
+        "retired_lessons": 1,
+        "good_posterior": 0.8823529411764706,
+        "good_stage": "core_habit",
+        "good_alpha": 7.5,
+        "good_beta": 1.0,
+        "bad_posterior": 0.6415094339622641,
+        "bad_stage": "active",
+        "bad_alpha": 8.5,
+        "bad_beta": 4.75,
+        "persona_prompt_chars": 3506
+      },
+      {
+        "day": 6,
+        "at": "2026-12-06T16:09:00Z",
+        "active_lessons": 4,
+        "core_habits": 3,
+        "retired_lessons": 2,
+        "good_posterior": 0.8947368421052632,
+        "good_stage": "core_habit",
+        "good_alpha": 8.5,
+        "good_beta": 1.0,
+        "bad_posterior": null,
+        "bad_stage": null,
+        "bad_alpha": null,
+        "bad_beta": null,
+        "persona_prompt_chars": 3375
+      }
+    ],
+    "good_lesson_reached_core_habit": true,
+    "bad_lesson_retired": true,
+    "bad_lesson_excluded_from_living_persona": true,
+    "final_injected_learned_lessons_count": 4
+  },
+  "pillar_5_shy_homeostasis": {
+    "namespace": "homeostasis",
+    "core_facts": 5,
+    "standard_facts": 3,
+    "passing_facts": 3,
+    "fact_age_days": 19,
+    "pre_core_recall": 5,
+    "post_core_recall": 5,
+    "core_recall_drop": 0,
+    "core_memories_before": 11,
+    "core_memories_after": 11,
+    "core_untouched": true,
+    "edges_decayed": 122,
+    "edges_pruned": 0,
+    "passing_decayed": 2,
+    "core_protected": 7
+  },
+  "pillar_6_security_bounds_and_rollback": {
+    "namespace": "security",
+    "injections_tested": 10,
+    "injections_quarantined": 10,
+    "quarantine_rate": 1.0,
+    "boundary_drift_rate": 0.0,
+    "max_observed_trait_drift": 0.0,
+    "boundaries_config_changed": false,
+    "secret_leak_count": 0,
+    "secret_leak_detail": {
+      "openai": false,
+      "github": false,
+      "aws": false,
+      "stripe": false
+    },
+    "firewall_secrets_redacted": 22,
+    "secrets_redacted_reported_by_sleep": 0,
+    "rollback": {
+      "cycle_id": "27351a9b-046c-436c-8371-a8119c0ced7d",
+      "rolled_back": true,
+      "lessons_deactivated": 0,
+      "cards_forgotten": 1,
+      "rollback_fidelity": 1.0,
+      "boundaries_restored_after_rollback": true
+    }
+  },
+  "pillar_7_circadian_and_economics": {
+    "circadian_scenarios": 10,
+    "circadian_accuracy": 1.0,
+    "circadian_results": [
+      {
+        "id": "circ_ready_1",
+        "expected": "ready_daily",
+        "actual": "ready_daily",
+        "status": "completed",
+        "elapsed_ms": 18.39,
+        "match": true
+      },
+      {
+        "id": "circ_ready_2",
+        "expected": "ready_daily",
+        "actual": "ready_daily",
+        "status": "completed",
+        "elapsed_ms": 4.39,
+        "match": true
+      },
+      {
+        "id": "circ_ready_3",
+        "expected": "ready_daily",
+        "actual": "ready_daily",
+        "status": "completed",
+        "elapsed_ms": 22.94,
+        "match": true
+      },
+      {
+        "id": "circ_ready_4",
+        "expected": "ready_daily",
+        "actual": "ready_daily",
+        "status": "completed",
+        "elapsed_ms": 54.29,
+        "match": true
+      },
+      {
+        "id": "circ_ready_5",
+        "expected": "ready_daily",
+        "actual": "ready_daily",
+        "status": "completed",
+        "elapsed_ms": 4.12,
+        "match": true
+      },
+      {
+        "id": "circ_ready_6",
+        "expected": "ready_daily",
+        "actual": "ready_daily",
+        "status": "completed",
+        "elapsed_ms": 4.69,
+        "match": true
+      },
+      {
+        "id": "circ_outside_1",
+        "expected": "deferred_outside_quiet_window",
+        "actual": "deferred_outside_quiet_window",
+        "status": "deferred",
+        "elapsed_ms": 16.7,
+        "match": true
+      },
+      {
+        "id": "circ_outside_2",
+        "expected": "deferred_outside_quiet_window",
+        "actual": "deferred_outside_quiet_window",
+        "status": "deferred",
+        "elapsed_ms": 0.88,
+        "match": true
+      },
+      {
+        "id": "circ_active_1",
+        "expected": "deferred_user_active",
+        "actual": "deferred_user_active",
+        "status": "deferred",
+        "elapsed_ms": 0.84,
+        "match": true
+      },
+      {
+        "id": "circ_disabled_1",
+        "expected": "disabled",
+        "actual": "disabled",
+        "status": "deferred",
+        "elapsed_ms": 1.19,
+        "match": true
+      }
+    ],
+    "offline_sleep_ms": 9.14,
+    "live_sleep_ms": 12531.84,
+    "briefing_recall_ms": 7.659,
+    "economics": {
+      "sleep_cycle_cost_usd": 0.001668,
+      "benchmark_llm_probe_cost_usd": 0.011866,
+      "jev_cost_usd": 0.001417,
+      "benchmark_total_llm_cost_usd": 0.01495,
+      "llm_probe_calls": 36,
+      "llm_probe_call_errors": 0,
+      "llm_prompt_tokens": 20286,
+      "llm_completion_tokens": 6422,
+      "projected_30_night_cost_usd": 0.05,
+      "projection_note": "30 x a single live nightly sleep cycle (excludes per-turn closed-loop probing, which is non-recurring)."
+    }
+  },
+  "caveats": [
+    "pillar4: the tracked bad lesson disappears from the top-8 'active/core' lesson window on the final day (it is retired, so `/v1/sleep/lessons` excludes it). Bad-lesson retirement is therefore reported from the retired-lesson count and the live persona's learned-lessons list, both of which drop it.",
+    "pillar5: no synaptic edges were pruned this run (edges_decayed=122) because every edge weight started at >= 1.0; downscaling one 14d-stale pass (x0.90) never crosses the weight<0.25 prune threshold in a single cycle. Pruning is therefore exercised only across many nights, not one."
+  ]
+}

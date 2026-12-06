@@ -3,11 +3,13 @@
 #![recursion_limit = "256"]
 
 pub mod chunker;
+pub mod circadian;
 pub mod consolidation;
 pub mod contradiction;
 pub mod coref;
 pub mod cortex;
 pub mod dedup;
+pub mod dream_replay;
 pub mod embed;
 pub mod error;
 pub mod facets;
@@ -22,7 +24,11 @@ pub mod ppr;
 pub mod prospective;
 pub mod sanitize;
 pub mod server;
+pub mod sleep;
+pub mod sleep_eval;
+pub mod sleep_llm;
 pub mod store;
+pub mod swr;
 pub mod temporal;
 pub mod tools;
 pub mod viz;
@@ -44,13 +50,15 @@ pub use jev::{
     FallbackJevBackend, HttpJevClient, JevBackend, JevResponse, OpenAiCompatBackend, Question,
     DEFAULT_JEV_MODEL,
 };
+pub use dream_replay::{DreamReplayReport, DreamTrial, DreamVerdict};
 pub use librarian::{AsyncMemoryArch, MemoryArch};
 pub use model::{
     AttachmentRef, CausalRelation, ConsolidationReport, ConversationIngestReport,
     ConversationInput, DocumentInput, EmergentSelfSnapshot, Encounter, EntityProfile, Facet,
     IngestAction, IngestReport, IngressConfig, LibraryStats, MemoryKind, MemoryPerspective,
     MemoryTier, ProposalResolution, RecallCard, RecallOptions, RecallPath, RecallResult, Shelf,
-    TurnInput, Vault,
+    SleepCycleReport, SleepCycleSummary, SleepLesson, SleepOptions, SleepRollbackReport,
+    SleepScheduleStatus, TurnInput, Vault,
 };
 pub use persona::{
     LivingPersonaPacket, PersonalityConfig, PersonalityState, PersonalityTraits,
@@ -63,5 +71,19 @@ pub use prospective::{
 };
 pub use sanitize::{SecretDetection, SecretKind, SecretPolicy};
 pub use server::ServerConfig;
+pub use circadian::{
+    compute_circadian_profile, CircadianProfile, SleepHorizon, SleepReadiness, SleepScheduleConfig,
+    SleepTrigger,
+};
+pub use sleep_eval::{
+    build_deterministic_digest, diagnose_exchanges, govern_proposals, pair_exchanges, ExchangePair,
+    FrictionFinding, GovernedOutcome, LessonProposal, SleepEncounter, TraitDeltaProposal,
+};
+pub use sleep_llm::{HttpReflectionClient, ReflectionBackend};
+pub use sleep::{rollback_sleep_cycle, run_sleep_cycle};
+pub use swr::{
+    BayesianLessonState, DreamInsight, DreamInsightKind, HomeostasisReport, LessonStage,
+    MorningBriefing, SwrEncounter,
+};
 pub use store::MemoryStore;
 pub use temporal::{extract_anchored_dates, extract_anchored_temporal_tokens};

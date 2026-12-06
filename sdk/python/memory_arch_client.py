@@ -470,5 +470,120 @@ class MemoryArchClient:
         """Wait for pending async ingest/enrichment jobs to finish (`POST /v1/flush`)."""
         return self._request("POST", "/v1/flush")
 
+    def sleep_run(
+        self,
+        *,
+        namespace: str | None = None,
+        horizon: str = "daily",
+        trigger: str = "manual",
+        now: str | None = None,
+        force: bool = False,
+        dry_run: bool = False,
+        use_llm: bool = True,
+    ) -> dict[str, Any]:
+        """Run one sleep-time compute cycle (`POST /v1/sleep`)."""
+        payload: dict[str, Any] = {
+            "namespace": self._resolve_namespace(namespace) or "default",
+            "horizon": horizon,
+            "trigger": trigger,
+            "force": force,
+            "dry_run": dry_run,
+            "use_llm": use_llm,
+        }
+        if now is not None:
+            payload["now"] = now
+        return self._request("POST", "/v1/sleep", body=payload)
+
+    def sleep_history(
+        self,
+        *,
+        namespace: str | None = None,
+        limit: int = 10,
+    ) -> list[dict[str, Any]]:
+        """List historical sleep cycles, newest first (`GET /v1/sleep/history`)."""
+        return self._request(
+            "GET",
+            "/v1/sleep/history",
+            query={"namespace": self._resolve_namespace(namespace), "limit": limit},
+        )
+
+    def sleep_lessons(
+        self,
+        *,
+        namespace: str | None = None,
+        limit: int = 10,
+    ) -> list[dict[str, Any]]:
+        """List active distilled sleep lessons (`GET /v1/sleep/lessons`)."""
+        return self._request(
+            "GET",
+            "/v1/sleep/lessons",
+            query={"namespace": self._resolve_namespace(namespace), "limit": limit},
+        )
+
+    def sleep_rollback(self, cycle_id: str) -> dict[str, Any]:
+        """Roll back one sleep cycle by exact id or unique prefix (`POST /v1/sleep/rollback`)."""
+        return self._request("POST", "/v1/sleep/rollback", body={"cycle_id": cycle_id})
+
+    def sleep_schedule_get(self, *, namespace: str | None = None) -> dict[str, Any]:
+        """Read the sleep schedule and circadian profile (`GET /v1/sleep/schedule`)."""
+        return self._request(
+            "GET",
+            "/v1/sleep/schedule",
+            query={"namespace": self._resolve_namespace(namespace)},
+        )
+
+    def sleep_schedule_set(
+        self,
+        *,
+        namespace: str | None = None,
+        enabled: bool | None = None,
+        idle_minutes: int | None = None,
+        preferred_quiet_start_hour: int | None = None,
+        preferred_quiet_end_hour: int | None = None,
+        min_hours_between_daily: int | None = None,
+        min_days_between_weekly: int | None = None,
+        timezone_offset_minutes: int | None = None,
+    ) -> dict[str, Any]:
+        """Update the sleep schedule for a namespace (`PUT /v1/sleep/schedule`)."""
+        payload: dict[str, Any] = {
+            "namespace": self._resolve_namespace(namespace) or "default",
+        }
+        if enabled is not None:
+            payload["enabled"] = enabled
+        if idle_minutes is not None:
+            payload["idle_minutes"] = idle_minutes
+        if preferred_quiet_start_hour is not None:
+            payload["preferred_quiet_start_hour"] = preferred_quiet_start_hour
+        if preferred_quiet_end_hour is not None:
+            payload["preferred_quiet_end_hour"] = preferred_quiet_end_hour
+        if min_hours_between_daily is not None:
+            payload["min_hours_between_daily"] = min_hours_between_daily
+        if min_days_between_weekly is not None:
+            payload["min_days_between_weekly"] = min_days_between_weekly
+        if timezone_offset_minutes is not None:
+            payload["timezone_offset_minutes"] = timezone_offset_minutes
+        return self._request("PUT", "/v1/sleep/schedule", body=payload)
+
+    def sleep_briefing(self, *, namespace: str | None = None) -> dict[str, Any]:
+        """Fetch the latest morning briefing (`GET /v1/sleep/briefing`)."""
+        return self._request(
+            "GET",
+            "/v1/sleep/briefing",
+            query={"namespace": self._resolve_namespace(namespace)},
+        )
+
+    def sleep_insights(
+        self,
+        *,
+        namespace: str | None = None,
+        limit: int = 20,
+    ) -> list[dict[str, Any]]:
+        """List active SWR insights, newest first (`GET /v1/sleep/insights`)."""
+        return self._request(
+            "GET",
+            "/v1/sleep/insights",
+            query={"namespace": self._resolve_namespace(namespace), "limit": limit},
+        )
+
 
 __all__ = ["ClientConfig", "MemoryArchClient", "MemoryArchError"]

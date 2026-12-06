@@ -58,8 +58,11 @@ LOCAL_MODEL = 'sentence-transformers/multi-qa-MiniLM-L6-cos-v1'
 CROSS_MODEL = 'cross-encoder/ms-marco-MiniLM-L6-v2'
 WEIGHT_FILES = ('model.safetensors', 'pytorch_model.bin', 'tf_model.h5')
 
-# Both dense backends are strictly local; force HF offline so a missing cache fails fast
-# instead of waiting on network timeouts.
+# Offline by default so a missing cache fails fast instead of waiting on network
+# timeouts. A cache-less box (fresh Colab) may instead download from the Hub once.
+_HF_OFFLINE_PRESET = any(
+    os.environ.get(key) for key in ('HF_HUB_OFFLINE', 'TRANSFORMERS_OFFLINE')
+)
 os.environ.setdefault('HF_HUB_OFFLINE', '1')
 os.environ.setdefault('TRANSFORMERS_OFFLINE', '1')
 
@@ -84,6 +87,55 @@ STOPWORDS = {
 
 def eprint(*args: Any) -> None:
     print(*args, file=sys.stderr)
+
+
+_TORCH_DEVICE: str | None = None
+
+
+def resolve_torch_device() -> str:
+    '''Pick the encoder device: env override, else CUDA when torch can see a GPU.'''
+    global _TORCH_DEVICE
+    if _TORCH_DEVICE is not None:
+        return _TORCH_DEVICE
+    override = os.environ.get('MEMORY_ARCH_BENCH_DEVICE', '').strip()
+    if override:
+        _TORCH_DEVICE = override
+        return _TORCH_DEVICE
+    try:
+        import torch
+    except Exception:  # pragma: no cover - torch absent means CPU-only install
+        _TORCH_DEVICE = 'cpu'
+        return _TORCH_DEVICE
+    try:
+        _TORCH_DEVICE = 'cuda' if torch.cuda.is_available() else 'cpu'
+    except Exception:  # pragma: no cover - broken driver/CUDA runtime
+        _TORCH_DEVICE = 'cpu'
+    return _TORCH_DEVICE
+
+
+def device_batch_size(cpu_default: int) -> int:
+    '''Wide batches saturate an L4/T4 GPU; CPU keeps its exact existing batch size.'''
+    return 128 if resolve_torch_device() == 'cuda' else cpu_default
+
+
+def allow_hub_network() -> None:
+    '''Lift the offline flags this module set, so a cold cache can download.'''
+    if _HF_OFFLINE_PRESET:
+        return
+    for key in ('HF_HUB_OFFLINE', 'TRANSFORMERS_OFFLINE'):
+        os.environ.pop(key, None)
+    try:
+        import huggingface_hub.constants as hub_constants
+
+        hub_constants.HF_HUB_OFFLINE = False
+    except Exception:  # pragma: no cover - optional deps
+        pass
+    try:
+        import transformers.utils.hub as transformer_hub
+
+        transformer_hub.TRANSFORMERS_OFFLINE = False
+    except Exception:  # pragma: no cover - optional deps
+        pass
 
 
 def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
@@ -505,7 +557,7 @@ class DenseRetriever:
         self.turns = list(turns)
         self.embeddings = model.encode(
             list(texts),
-            batch_size=64,
+            batch_size=device_batch_size(64),
             convert_to_numpy=True,
             normalize_embeddings=True,
             show_progress_bar=False,
@@ -537,7 +589,9 @@ class RerankRetriever:
         if not candidates:
             return []
         pairs = [(query, self.texts[index]) for index in candidates]
-        scores = self.cross_encoder.predict(pairs, batch_size=64, show_progress_bar=False)
+        scores = self.cross_encoder.predict(
+            pairs, batch_size=device_batch_size(64), show_progress_bar=False
+        )
         ranked = sorted(zip(candidates, scores), key=lambda item: float(item[1]), reverse=True)
         return [self.dense.turns[index].dia_id for index, _ in ranked[:k]]
 
@@ -681,20 +735,30 @@ def load_dense_model() -> tuple[Any, str | None]:
     except Exception as exc:  # pragma: no cover
         return None, f'sentence_transformers import failed: {exc}'
     errors: list[str] = []
+    device = resolve_torch_device()
+    eprint(f'dense model: device {device}')
     snapshot = hf_snapshot_dir(LOCAL_MODEL)
     if snapshot is not None:
         try:
-            model = SentenceTransformer(str(snapshot), device='cpu')
+            model = SentenceTransformer(str(snapshot), device=device)
             eprint(f'dense model: local snapshot {snapshot}')
             return model, None
         except Exception as exc:
             errors.append(f'snapshot {snapshot}: {exc}')
     try:
-        model = SentenceTransformer(LOCAL_MODEL, device='cpu', local_files_only=True)
+        model = SentenceTransformer(LOCAL_MODEL, device=device, local_files_only=True)
         eprint(f'dense model: hub cache {LOCAL_MODEL}')
         return model, None
     except Exception as exc:
         errors.append(f'hub {LOCAL_MODEL}: {exc}')
+    try:
+        # Cold Colab/fresh box: no local cache at all. Download instead of giving up.
+        allow_hub_network()
+        model = SentenceTransformer(LOCAL_MODEL, device=device)
+        eprint(f'dense model: huggingface hub download {LOCAL_MODEL}')
+        return model, None
+    except Exception as exc:
+        errors.append(f'hub download {LOCAL_MODEL}: {exc}')
     return None, ' | '.join(errors)
 
 
@@ -704,20 +768,29 @@ def load_cross_encoder() -> tuple[Any, str | None]:
     except Exception as exc:  # pragma: no cover
         return None, f'sentence_transformers import failed: {exc}'
     errors: list[str] = []
+    device = resolve_torch_device()
+    eprint(f'cross-encoder: device {device}')
     snapshot = hf_snapshot_dir(CROSS_MODEL)
     if snapshot is not None:
         try:
-            model = CrossEncoder(str(snapshot), device='cpu')
+            model = CrossEncoder(str(snapshot), device=device)
             eprint(f'cross-encoder: local snapshot {snapshot}')
             return model, None
         except Exception as exc:
             errors.append(f'snapshot {snapshot}: {exc}')
     try:
-        model = CrossEncoder(CROSS_MODEL, device='cpu', local_files_only=True)
+        model = CrossEncoder(CROSS_MODEL, device=device, local_files_only=True)
         eprint(f'cross-encoder: hub cache {CROSS_MODEL}')
         return model, None
     except Exception as exc:
         errors.append(f'hub {CROSS_MODEL}: {exc}')
+    try:
+        allow_hub_network()
+        model = CrossEncoder(CROSS_MODEL, device=device)
+        eprint(f'cross-encoder: huggingface hub download {CROSS_MODEL}')
+        return model, None
+    except Exception as exc:
+        errors.append(f'hub download {CROSS_MODEL}: {exc}')
     return None, ' | '.join(errors)
 
 

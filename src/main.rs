@@ -163,6 +163,15 @@ enum Commands {
         /// Maximum requests per peer IP per rolling minute (0 disables limiting)
         #[arg(long, default_value_t = 600)]
         rate_limit: usize,
+        /// Run the circadian auto-sleep watcher alongside the daemon
+        #[arg(long, default_value_t = false)]
+        sleep_auto: bool,
+        /// Idle minutes forced onto every discovered schedule before auto-sleeping
+        #[arg(long)]
+        sleep_idle_minutes: Option<i64>,
+        /// Seconds between circadian auto-sleep sweeps
+        #[arg(long, default_value_t = 300)]
+        sleep_poll_secs: u64,
     },
     /// Inspect recent memories from the Baddeley immediate buffer
     Immediate {
@@ -231,6 +240,79 @@ enum Commands {
     },
     /// Hot-backup the SQLite database to a destination path
     Backup { dest: PathBuf },
+    /// Run, inspect, schedule and roll back sleep-time compute cycles
+    Sleep {
+        #[command(subcommand)]
+        action: SleepAction,
+    },
+}
+
+#[derive(Subcommand, Debug)]
+enum SleepAction {
+    /// Run one 3-tier sleep-time compute cycle
+    Run {
+        #[arg(long)]
+        namespace: Option<String>,
+        #[arg(long, default_value = "daily")]
+        horizon: String,
+        #[arg(long, default_value = "manual")]
+        trigger: String,
+        #[arg(long)]
+        now: Option<String>,
+        #[arg(long)]
+        force: bool,
+        #[arg(long)]
+        dry_run: bool,
+        #[arg(long)]
+        no_llm: bool,
+    },
+    /// List historical sleep cycles, newest first
+    History {
+        #[arg(long)]
+        namespace: Option<String>,
+        #[arg(long, default_value_t = 10)]
+        limit: usize,
+    },
+    /// List active distilled behavioral lessons
+    Lessons {
+        #[arg(long)]
+        namespace: Option<String>,
+        #[arg(long, default_value_t = 10)]
+        limit: usize,
+    },
+    /// Roll back one sleep cycle by exact id or unique prefix
+    Rollback { cycle_id: String },
+    /// Inspect or update the sleep schedule for a namespace
+    Schedule {
+        #[arg(long, default_value = "default")]
+        namespace: String,
+        #[arg(long)]
+        enabled: Option<bool>,
+        #[arg(long)]
+        idle_minutes: Option<i64>,
+        #[arg(long)]
+        quiet_start: Option<u8>,
+        #[arg(long)]
+        quiet_end: Option<u8>,
+        #[arg(long)]
+        min_hours_daily: Option<i64>,
+        #[arg(long)]
+        min_days_weekly: Option<i64>,
+        #[arg(long)]
+        tz_offset: Option<i32>,
+    },
+    /// Print the latest anticipatory morning briefing
+    Briefing {
+        #[arg(long, default_value = "default")]
+        namespace: String,
+    },
+    /// List active SWR dream insights
+    Insights {
+        #[arg(long)]
+        namespace: Option<String>,
+        #[arg(long, default_value_t = 20)]
+        limit: usize,
+    },
 }
 
 fn load_jev(offline: bool, max_usd: f64) -> Option<Arc<dyn JevBackend>> {
@@ -250,6 +332,17 @@ fn load_jev(offline: bool, max_usd: f64) -> Option<Arc<dyn JevBackend>> {
         (None, Some(c)) => Some(Arc::new(c) as Arc<dyn JevBackend>),
         (None, None) => None,
     }
+}
+
+fn load_reflection_llm(
+    offline: bool,
+    max_usd: f64,
+) -> Option<Arc<dyn memory_arch::ReflectionBackend>> {
+    if offline {
+        return None;
+    }
+    memory_arch::HttpReflectionClient::from_env(&[Path::new(".env"), Path::new("../.env")], max_usd)
+        .map(|c| Arc::new(c) as Arc<dyn memory_arch::ReflectionBackend>)
 }
 
 fn load_embedder(
@@ -280,6 +373,7 @@ fn main() {
 
 fn run(cli: Cli) -> memory_arch::Result<()> {
     let jev = load_jev(cli.offline, cli.max_usd);
+    let reflection_llm = load_reflection_llm(cli.offline, cli.max_usd);
     let embedder = load_embedder(cli.embed_url.clone(), Some(cli.embed_model.clone()));
     let ingress_cfg = memory_arch::IngressConfig {
         secret_policy: memory_arch::SecretPolicy::from_str(&cli.secret_policy),
@@ -291,6 +385,7 @@ fn run(cli: Cli) -> memory_arch::Result<()> {
     };
     let arch = MemoryArch::open(&cli.db, jev)?
         .with_embedder(embedder)
+        .with_reflection_llm(reflection_llm)
         .with_ingress_config(ingress_cfg);
 
     match cli.command {
@@ -572,6 +667,9 @@ fn run(cli: Cli) -> memory_arch::Result<()> {
             port,
             api_key,
             rate_limit,
+            sleep_auto,
+            sleep_idle_minutes,
+            sleep_poll_secs,
         } => {
             let bind_addr = format!("{host}:{port}");
             let config = ServerConfig {
@@ -580,6 +678,9 @@ fn run(cli: Cli) -> memory_arch::Result<()> {
                     .map(|k| k.trim().to_string())
                     .filter(|k| !k.is_empty()),
                 rate_limit_per_min: rate_limit,
+                sleep_auto,
+                sleep_idle_minutes,
+                sleep_poll_secs,
                 ..Default::default()
             };
             eprintln!("memory-arch HTTP server listening on http://{bind_addr}");
@@ -650,6 +751,109 @@ fn run(cli: Cli) -> memory_arch::Result<()> {
             );
             Ok(())
         }
+        Commands::Sleep { action } => match action {
+            SleepAction::Run {
+                namespace,
+                horizon,
+                trigger,
+                now,
+                force,
+                dry_run,
+                no_llm,
+            } => {
+                let report = arch.sleep_run(memory_arch::SleepOptions {
+                    namespace,
+                    horizon: memory_arch::SleepHorizon::from_str(&horizon),
+                    trigger: memory_arch::SleepTrigger::from_str(&trigger),
+                    now,
+                    force,
+                    dry_run,
+                    use_llm: !no_llm,
+                })?;
+                println!("{}", serde_json::to_string_pretty(&report)?);
+                Ok(())
+            }
+            SleepAction::History { namespace, limit } => {
+                let rows = arch.sleep_history(namespace.as_deref(), limit)?;
+                println!("{}", serde_json::to_string_pretty(&rows)?);
+                Ok(())
+            }
+            SleepAction::Lessons { namespace, limit } => {
+                let rows = arch.sleep_lessons(namespace.as_deref(), limit)?;
+                println!("{}", serde_json::to_string_pretty(&rows)?);
+                Ok(())
+            }
+            SleepAction::Rollback { cycle_id } => {
+                let report = arch.sleep_rollback(&cycle_id)?;
+                println!("{}", serde_json::to_string_pretty(&report)?);
+                Ok(())
+            }
+            SleepAction::Schedule {
+                namespace,
+                enabled,
+                idle_minutes,
+                quiet_start,
+                quiet_end,
+                min_hours_daily,
+                min_days_weekly,
+                tz_offset,
+            } => {
+                let has_patch = enabled.is_some()
+                    || idle_minutes.is_some()
+                    || quiet_start.is_some()
+                    || quiet_end.is_some()
+                    || min_hours_daily.is_some()
+                    || min_days_weekly.is_some()
+                    || tz_offset.is_some();
+                if has_patch {
+                    let mut cfg = arch.sleep_schedule_get(&namespace)?.config;
+                    if let Some(v) = enabled {
+                        cfg.enabled = v;
+                    }
+                    if let Some(v) = idle_minutes {
+                        cfg.idle_minutes = v;
+                    }
+                    if let Some(v) = quiet_start {
+                        cfg.preferred_quiet_start_hour = Some(v.min(23));
+                    }
+                    if let Some(v) = quiet_end {
+                        cfg.preferred_quiet_end_hour = Some(v.min(23));
+                    }
+                    if let Some(v) = min_hours_daily {
+                        cfg.min_hours_between_daily = v;
+                    }
+                    if let Some(v) = min_days_weekly {
+                        cfg.min_days_between_weekly = v;
+                    }
+                    if let Some(v) = tz_offset {
+                        cfg.timezone_offset_minutes = v;
+                    }
+                    cfg.updated_at = chrono::Utc::now().to_rfc3339();
+                    let status = arch.sleep_schedule_set(cfg)?;
+                    println!("{}", serde_json::to_string_pretty(&status)?);
+                } else {
+                    let status = arch.sleep_schedule_get(&namespace)?;
+                    println!("{}", serde_json::to_string_pretty(&status)?);
+                }
+                Ok(())
+            }
+            SleepAction::Briefing { namespace } => {
+                let briefing = arch.sleep_briefing(Some(&namespace))?;
+                println!(
+                    "{}",
+                    serde_json::to_string_pretty(&serde_json::json!({
+                        "namespace": namespace,
+                        "briefing": briefing,
+                    }))?
+                );
+                Ok(())
+            }
+            SleepAction::Insights { namespace, limit } => {
+                let rows = arch.sleep_insights(namespace.as_deref(), limit)?;
+                println!("{}", serde_json::to_string_pretty(&rows)?);
+                Ok(())
+            }
+        },
         Commands::Immediate {
             cue,
             window,

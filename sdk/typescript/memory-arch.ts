@@ -281,6 +281,9 @@ export interface LibraryStats {
   corefs_resolved: number;
   offline_supersedes: number;
   chunks_created: number;
+  sleep_cycles_total?: number;
+  sleep_lessons_active?: number;
+  sleep_insights_total?: number;
 }
 
 export interface FlushResult {
@@ -319,6 +322,240 @@ export interface IngestBatchResult {
   reports: IngestReport[];
   count: number;
   elapsed_ms: number;
+}
+
+export type SleepHorizon = "daily" | "weekly" | "full";
+
+export type SleepTrigger = "manual" | "cron" | "agent";
+
+export type SleepReadiness =
+  | { status: "ready_daily" }
+  | { status: "ready_weekly" }
+  | { status: "ready_daily_and_weekly" }
+  | { status: "disabled" }
+  | {
+      status: "deferred_user_active";
+      minutes_since_last: number;
+      required_idle_minutes: number;
+    }
+  | { status: "deferred_too_soon"; hours_remaining: number }
+  | {
+      status: "deferred_outside_quiet_window";
+      current_hour: number;
+      quiet_start: number;
+      quiet_end: number;
+    };
+
+export interface SleepOptions {
+  namespace?: string | null;
+  horizon?: SleepHorizon;
+  trigger?: SleepTrigger;
+  now?: string | null;
+  force?: boolean;
+  dry_run?: boolean;
+  use_llm?: boolean;
+}
+
+export interface TraitDeltaProposal {
+  trait_name: string;
+  delta: number;
+  confidence: number;
+  reason: string;
+  evidence_ids: string[];
+}
+
+export type LessonStage = "hypothesis" | "active" | "core_habit" | "retired";
+
+export interface SleepLesson {
+  id: string;
+  namespace: string;
+  cycle_id: string;
+  when_condition: string;
+  lesson_text: string;
+  confidence: number;
+  evidence_ids: string[];
+  created_at: string;
+  active: boolean;
+  alpha: number;
+  beta: number;
+  posterior: number;
+  stage: LessonStage;
+  validations: number;
+  contradictions: number;
+}
+
+export type DreamVerdict = "dream_wins" | "waking_wins" | "tie";
+
+export interface DreamTrial {
+  episode_id: string;
+  is_golden: boolean;
+  user_prompt: string;
+  waking_reply_excerpt: string;
+  dream_reply_excerpt: string;
+  waking_score: number;
+  dream_score: number;
+  verdict: DreamVerdict;
+  position_swapped: boolean;
+  rationale: string;
+}
+
+export interface DreamReplayReport {
+  failed_evaluated: number;
+  golden_evaluated: number;
+  dream_wins: number;
+  waking_wins: number;
+  ties: number;
+  dream_win_rate: number;
+  golden_regressions: number;
+  avg_score_gain: number;
+  promoted: boolean;
+  used_llm: boolean;
+  used_jev: boolean;
+  trials: DreamTrial[];
+}
+
+export type DreamInsightKind =
+  | "schedule_conflict"
+  | "cross_domain_invariant"
+  | "cross_temporal_bridge";
+
+export interface DreamInsight {
+  id: string;
+  namespace: string;
+  kind: DreamInsightKind;
+  confidence: number;
+  title: string;
+  summary: string;
+  date_anchor: string | null;
+  evidence_ids: string[];
+  shelves: string[];
+  created_at: string;
+}
+
+export interface HomeostasisReport {
+  edges_downscaled: number;
+  edges_pruned: number;
+  passing_decayed: number;
+  core_protected: number;
+}
+
+export interface MorningBriefing {
+  namespace: string;
+  generated_at: string;
+  upcoming_deadlines: string[];
+  discovered_conflicts: DreamInsight[];
+  cross_domain_insights: DreamInsight[];
+  unfinished_threads: string[];
+  active_habits: string[];
+  rendered: string;
+}
+
+export interface SleepBriefingResponse {
+  namespace: string;
+  briefing: MorningBriefing | null;
+}
+
+export interface SleepCycleReport {
+  cycle_id: string;
+  namespace: string;
+  horizon: SleepHorizon;
+  trigger: SleepTrigger;
+  status: string;
+  readiness: SleepReadiness;
+  encounters_evaluated: number;
+  exchanges_evaluated: number;
+  findings_count: number;
+  injections_quarantined: number;
+  secrets_redacted: number;
+  consolidation: ConsolidationReport | null;
+  replayed_encounters: number;
+  passes_executed: number;
+  used_jev: boolean;
+  used_llm: boolean;
+  llm_cost_usd: number;
+  trait_deltas: TraitDeltaProposal[];
+  lessons_added: SleepLesson[];
+  rejected_count: number;
+  oscillation_dampened: number;
+  daily_digest: string | null;
+  weekly_digest: string | null;
+  digest_encounter_id: string | null;
+  rolled_back: boolean;
+  elapsed_ms: number;
+  dream_replay?: DreamReplayReport;
+  insights_discovered?: DreamInsight[];
+  homeostasis?: HomeostasisReport;
+  lessons_promoted_to_core: number;
+  lessons_retired: number;
+  morning_briefing?: MorningBriefing;
+}
+
+export interface SleepCycleSummary {
+  cycle_id: string;
+  namespace: string;
+  horizon: SleepHorizon;
+  trigger: SleepTrigger;
+  status: string;
+  started_at: string;
+  finished_at: string;
+  encounters_evaluated: number;
+  findings_count: number;
+  deltas_applied: number;
+  lessons_added: number;
+  used_jev: boolean;
+  used_llm: boolean;
+  llm_cost_usd: number;
+  daily_digest: string | null;
+  weekly_digest: string | null;
+  rolled_back: boolean;
+}
+
+export interface SleepRollbackReport {
+  cycle_id: string;
+  namespace: string;
+  restored_traits: Record<string, unknown>;
+  lessons_deactivated: number;
+  cards_forgotten: number;
+  rolled_back: boolean;
+}
+
+export interface SleepScheduleConfig {
+  namespace: string;
+  enabled: boolean;
+  idle_minutes: number;
+  preferred_quiet_start_hour: number | null;
+  preferred_quiet_end_hour: number | null;
+  min_hours_between_daily: number;
+  min_days_between_weekly: number;
+  timezone_offset_minutes: number;
+  updated_at: string;
+}
+
+export interface CircadianProfile {
+  hourly_activity: number[];
+  learned_quiet_start_hour: number;
+  learned_quiet_end_hour: number;
+  last_user_activity_at: string | null;
+  idle_minutes_now: number;
+  readiness: SleepReadiness;
+}
+
+export interface SleepScheduleStatus {
+  config: SleepScheduleConfig;
+  profile: CircadianProfile;
+  last_daily_at: string | null;
+  last_weekly_at: string | null;
+}
+
+export interface SleepSchedulePatch {
+  namespace?: string;
+  enabled?: boolean;
+  idle_minutes?: number;
+  preferred_quiet_start_hour?: number | null;
+  preferred_quiet_end_hour?: number | null;
+  min_hours_between_daily?: number;
+  min_days_between_weekly?: number;
+  timezone_offset_minutes?: number;
 }
 
 export interface MemoryArchClientOptions {
@@ -624,6 +861,98 @@ export class MemoryArchClient {
 
   flush(): Promise<FlushResult> {
     return this.request<FlushResult>("POST", "/v1/flush");
+  }
+
+  sleepRun(options: SleepOptions = {}): Promise<SleepCycleReport> {
+    const payload: Record<string, unknown> = {
+      namespace: this.resolveNamespace(options.namespace) ?? "default",
+      horizon: options.horizon ?? "daily",
+      trigger: options.trigger ?? "manual",
+      force: options.force ?? false,
+      dry_run: options.dry_run ?? false,
+      use_llm: options.use_llm ?? true,
+    };
+    if (options.now !== undefined && options.now !== null) {
+      payload.now = options.now;
+    }
+    return this.request<SleepCycleReport>("POST", "/v1/sleep", { body: payload });
+  }
+
+  sleepHistory(
+    options: { namespace?: string; limit?: number } = {},
+  ): Promise<SleepCycleSummary[]> {
+    return this.request<SleepCycleSummary[]>("GET", "/v1/sleep/history", {
+      query: {
+        namespace: this.resolveNamespace(options.namespace),
+        limit: options.limit ?? 10,
+      },
+    });
+  }
+
+  sleepLessons(
+    options: { namespace?: string; limit?: number } = {},
+  ): Promise<SleepLesson[]> {
+    return this.request<SleepLesson[]>("GET", "/v1/sleep/lessons", {
+      query: {
+        namespace: this.resolveNamespace(options.namespace),
+        limit: options.limit ?? 10,
+      },
+    });
+  }
+
+  sleepRollback(cycleId: string): Promise<SleepRollbackReport> {
+    return this.request<SleepRollbackReport>("POST", "/v1/sleep/rollback", {
+      body: { cycle_id: cycleId },
+    });
+  }
+
+  sleepScheduleGet(options: { namespace?: string } = {}): Promise<SleepScheduleStatus> {
+    return this.request<SleepScheduleStatus>("GET", "/v1/sleep/schedule", {
+      query: { namespace: this.resolveNamespace(options.namespace) },
+    });
+  }
+
+  sleepScheduleSet(patch: SleepSchedulePatch = {}): Promise<SleepScheduleStatus> {
+    const payload: Record<string, unknown> = {
+      namespace: this.resolveNamespace(patch.namespace) ?? "default",
+    };
+    if (patch.enabled !== undefined) payload.enabled = patch.enabled;
+    if (patch.idle_minutes !== undefined) payload.idle_minutes = patch.idle_minutes;
+    if (patch.preferred_quiet_start_hour !== undefined) {
+      payload.preferred_quiet_start_hour = patch.preferred_quiet_start_hour;
+    }
+    if (patch.preferred_quiet_end_hour !== undefined) {
+      payload.preferred_quiet_end_hour = patch.preferred_quiet_end_hour;
+    }
+    if (patch.min_hours_between_daily !== undefined) {
+      payload.min_hours_between_daily = patch.min_hours_between_daily;
+    }
+    if (patch.min_days_between_weekly !== undefined) {
+      payload.min_days_between_weekly = patch.min_days_between_weekly;
+    }
+    if (patch.timezone_offset_minutes !== undefined) {
+      payload.timezone_offset_minutes = patch.timezone_offset_minutes;
+    }
+    return this.request<SleepScheduleStatus>("PUT", "/v1/sleep/schedule", {
+      body: payload,
+    });
+  }
+
+  sleepBriefing(options: { namespace?: string } = {}): Promise<SleepBriefingResponse> {
+    return this.request<SleepBriefingResponse>("GET", "/v1/sleep/briefing", {
+      query: { namespace: this.resolveNamespace(options.namespace) },
+    });
+  }
+
+  sleepInsights(
+    options: { namespace?: string; limit?: number } = {},
+  ): Promise<DreamInsight[]> {
+    return this.request<DreamInsight[]>("GET", "/v1/sleep/insights", {
+      query: {
+        namespace: this.resolveNamespace(options.namespace),
+        limit: options.limit ?? 20,
+      },
+    });
   }
 }
 

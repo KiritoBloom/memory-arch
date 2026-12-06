@@ -306,6 +306,103 @@ fn extended_tool_schemas() -> Value {
                     "consolidate": { "type": "boolean", "default": false, "description": "Run a sleep-consolidation pass after ingestion" }
                 }
             }
+        },
+        {
+            "name": "memory_sleep_run",
+            "description": "Run one 3-tier sleep-time compute cycle: NREM replay, optional Jev/REM critic passes, then a constitutional governor that bounds and evidence-locks every trait delta and lesson before persisting.",
+            "inputSchema": {
+                "type": "object",
+                "properties": {
+                    "namespace": { "type": "string", "default": "default" },
+                    "horizon": { "type": "string", "enum": ["daily", "weekly", "full"], "default": "daily" },
+                    "trigger": { "type": "string", "enum": ["manual", "cron", "agent"], "default": "manual" },
+                    "now": { "type": "string", "description": "Optional RFC3339 override for testing/benchmarking" },
+                    "force": { "type": "boolean", "default": false, "description": "Bypass circadian active/quiet deferral" },
+                    "dry_run": { "type": "boolean", "default": false, "description": "Compute proposals without persisting state or lessons" },
+                    "use_llm": { "type": "boolean", "default": true, "description": "Invoke attached Jev/REM LLM backends when available" }
+                }
+            }
+        },
+        {
+            "name": "memory_sleep_history",
+            "description": "List historical sleep cycles with status, findings, deltas and lessons applied.",
+            "inputSchema": {
+                "type": "object",
+                "properties": {
+                    "namespace": { "type": "string" },
+                    "limit": { "type": "integer", "default": 10, "minimum": 1, "maximum": 100 }
+                }
+            }
+        },
+        {
+            "name": "memory_sleep_lessons",
+            "description": "List active distilled behavioral lessons learned during sleep reflection.",
+            "inputSchema": {
+                "type": "object",
+                "properties": {
+                    "namespace": { "type": "string" },
+                    "limit": { "type": "integer", "default": 10, "minimum": 1, "maximum": 100 }
+                }
+            }
+        },
+        {
+            "name": "memory_sleep_rollback",
+            "description": "Roll back one sleep cycle: restore its prior persona state, deactivate its lessons, and forget the cards it filed.",
+            "inputSchema": {
+                "type": "object",
+                "properties": {
+                    "cycle_id": { "type": "string", "description": "Exact cycle ID or unique prefix" }
+                },
+                "required": ["cycle_id"]
+            }
+        },
+        {
+            "name": "memory_sleep_schedule_get",
+            "description": "Read the sleep schedule plus the learned circadian profile and readiness verdict for a namespace.",
+            "inputSchema": {
+                "type": "object",
+                "properties": {
+                    "namespace": { "type": "string", "default": "default" }
+                }
+            }
+        },
+        {
+            "name": "memory_sleep_schedule_set",
+            "description": "Update the sleep schedule (idle minutes, quiet window, cadence) for a namespace.",
+            "inputSchema": {
+                "type": "object",
+                "properties": {
+                    "namespace": { "type": "string", "default": "default" },
+                    "enabled": { "type": "boolean" },
+                    "idle_minutes": { "type": "integer" },
+                    "preferred_quiet_start_hour": { "type": "integer", "minimum": 0, "maximum": 23 },
+                    "preferred_quiet_end_hour": { "type": "integer", "minimum": 0, "maximum": 23 },
+                    "min_hours_between_daily": { "type": "integer" },
+                    "min_days_between_weekly": { "type": "integer" },
+                    "timezone_offset_minutes": { "type": "integer" }
+                }
+            }
+        },
+        {
+            "name": "memory_sleep_briefing",
+            "description": "Read the most recent anticipatory morning briefing assembled for a namespace before the user wakes.",
+            "inputSchema": {
+                "type": "object",
+                "properties": {
+                    "namespace": { "type": "string", "default": "default" }
+                }
+            }
+        },
+        {
+            "name": "memory_sleep_insights",
+            "description": "List active SWR dream insights (evidence-locked discoveries) for a namespace, newest first.",
+            "inputSchema": {
+                "type": "object",
+                "properties": {
+                    "namespace": { "type": "string" },
+                    "limit": { "type": "integer", "default": 20, "minimum": 1, "maximum": 100 }
+                }
+            }
         }
     ])
 }
@@ -753,10 +850,145 @@ pub fn dispatch_tool(arch: &MemoryArch, name: &str, args: &Value) -> Value {
                 Err(e) => json!({ "error": e.to_string() }),
             }
         }
+        "memory_sleep_run" => {
+            let horizon = args
+                .get("horizon")
+                .and_then(|v| v.as_str())
+                .map(crate::circadian::SleepHorizon::from_str)
+                .unwrap_or_default();
+            let trigger = args
+                .get("trigger")
+                .and_then(|v| v.as_str())
+                .map(crate::circadian::SleepTrigger::from_str)
+                .unwrap_or_default();
+            let opts = crate::model::SleepOptions {
+                namespace: args.get("namespace").and_then(|v| v.as_str()).map(String::from),
+                horizon,
+                trigger,
+                now: args.get("now").and_then(|v| v.as_str()).map(String::from),
+                force: args.get("force").and_then(|v| v.as_bool()).unwrap_or(false),
+                dry_run: args.get("dry_run").and_then(|v| v.as_bool()).unwrap_or(false),
+                use_llm: args.get("use_llm").and_then(|v| v.as_bool()).unwrap_or(true),
+            };
+            match arch.sleep_run(opts) {
+                Ok(report) => serde_json::to_value(report)
+                    .unwrap_or_else(|e| json!({ "error": e.to_string() })),
+                Err(e) => json!({ "error": e.to_string() }),
+            }
+        }
+        "memory_sleep_history" => {
+            let namespace = args.get("namespace").and_then(|v| v.as_str());
+            let limit = args
+                .get("limit")
+                .and_then(|v| v.as_u64())
+                .map(|n| n as usize)
+                .unwrap_or(10);
+            match arch.sleep_history(namespace, limit) {
+                Ok(rows) => serde_json::to_value(rows)
+                    .unwrap_or_else(|e| json!({ "error": e.to_string() })),
+                Err(e) => json!({ "error": e.to_string() }),
+            }
+        }
+        "memory_sleep_lessons" => {
+            let namespace = args.get("namespace").and_then(|v| v.as_str());
+            let limit = args
+                .get("limit")
+                .and_then(|v| v.as_u64())
+                .map(|n| n as usize)
+                .unwrap_or(10);
+            match arch.sleep_lessons(namespace, limit) {
+                Ok(rows) => serde_json::to_value(rows)
+                    .unwrap_or_else(|e| json!({ "error": e.to_string() })),
+                Err(e) => json!({ "error": e.to_string() }),
+            }
+        }
+        "memory_sleep_rollback" => {
+            let cycle_id = match args.get("cycle_id").and_then(|v| v.as_str()) {
+                Some(id) if !id.trim().is_empty() => id,
+                _ => return json!({ "error": "missing non-empty 'cycle_id'" }),
+            };
+            match arch.sleep_rollback(cycle_id) {
+                Ok(report) => serde_json::to_value(report)
+                    .unwrap_or_else(|e| json!({ "error": e.to_string() })),
+                Err(e) => json!({ "error": e.to_string() }),
+            }
+        }
+        "memory_sleep_schedule_get" => {
+            let namespace = args
+                .get("namespace")
+                .and_then(|v| v.as_str())
+                .unwrap_or("default");
+            match arch.sleep_schedule_get(namespace) {
+                Ok(status) => serde_json::to_value(status)
+                    .unwrap_or_else(|e| json!({ "error": e.to_string() })),
+                Err(e) => json!({ "error": e.to_string() }),
+            }
+        }
+        "memory_sleep_schedule_set" => {
+            let namespace = args
+                .get("namespace")
+                .and_then(|v| v.as_str())
+                .unwrap_or("default");
+            let mut cfg = match arch.sleep_schedule_get(namespace) {
+                Ok(status) => status.config,
+                Err(e) => return json!({ "error": e.to_string() }),
+            };
+            if let Some(v) = args.get("enabled").and_then(|v| v.as_bool()) {
+                cfg.enabled = v;
+            }
+            if let Some(v) = args.get("idle_minutes").and_then(|v| v.as_i64()) {
+                cfg.idle_minutes = v;
+            }
+            if let Some(v) = args.get("preferred_quiet_start_hour").and_then(|v| v.as_u64()) {
+                cfg.preferred_quiet_start_hour = Some(v as u8);
+            }
+            if let Some(v) = args.get("preferred_quiet_end_hour").and_then(|v| v.as_u64()) {
+                cfg.preferred_quiet_end_hour = Some(v as u8);
+            }
+            if let Some(v) = args.get("min_hours_between_daily").and_then(|v| v.as_i64()) {
+                cfg.min_hours_between_daily = v;
+            }
+            if let Some(v) = args.get("min_days_between_weekly").and_then(|v| v.as_i64()) {
+                cfg.min_days_between_weekly = v;
+            }
+            if let Some(v) = args.get("timezone_offset_minutes").and_then(|v| v.as_i64()) {
+                cfg.timezone_offset_minutes = v as i32;
+            }
+            cfg.updated_at = chrono::Utc::now().to_rfc3339();
+            match arch.sleep_schedule_set(cfg) {
+                Ok(status) => serde_json::to_value(status)
+                    .unwrap_or_else(|e| json!({ "error": e.to_string() })),
+                Err(e) => json!({ "error": e.to_string() }),
+            }
+        }
+        "memory_sleep_briefing" => {
+            let namespace = args
+                .get("namespace")
+                .and_then(|v| v.as_str())
+                .map(str::trim)
+                .filter(|s| !s.is_empty())
+                .unwrap_or("default");
+            match arch.sleep_briefing(Some(namespace)) {
+                Ok(briefing) => json!({ "namespace": namespace, "briefing": briefing }),
+                Err(e) => json!({ "error": e.to_string() }),
+            }
+        }
+        "memory_sleep_insights" => {
+            let namespace = args.get("namespace").and_then(|v| v.as_str());
+            let limit = args
+                .get("limit")
+                .and_then(|v| v.as_u64())
+                .map(|n| n as usize)
+                .unwrap_or(20);
+            match arch.sleep_insights(namespace, limit) {
+                Ok(rows) => serde_json::to_value(rows)
+                    .unwrap_or_else(|e| json!({ "error": e.to_string() })),
+                Err(e) => json!({ "error": e.to_string() }),
+            }
+        }
         _ => json!({ "error": format!("unknown tool: {name}") }),
     }
 }
-
 /// Minimal, zero-dependency stdio MCP (Model Context Protocol) JSON-RPC 2.0 server.
 pub fn run_mcp_stdio(arch: &MemoryArch) -> Result<()> {
     let stdin = io::stdin();

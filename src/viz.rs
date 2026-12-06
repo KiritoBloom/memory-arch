@@ -2020,6 +2020,9 @@ mod tests {
             corefs_resolved: 0,
             offline_supersedes: 0,
             chunks_created: 0,
+            sleep_cycles_total: 0,
+            sleep_lessons_active: 0,
+            sleep_insights_total: 0,
         };
 
         let html = render_brain_html(&vaults, &encounters, &synapses, &stats);
@@ -2126,6 +2129,9 @@ mod tests {
             corefs_resolved: 0,
             offline_supersedes: 0,
             chunks_created: 0,
+            sleep_cycles_total: 0,
+            sleep_lessons_active: 0,
+            sleep_insights_total: 0,
         };
 
         let html = render_brain_html(&vaults, &encounters, &synapses, &stats);

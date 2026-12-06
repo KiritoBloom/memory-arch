@@ -27,6 +27,12 @@ pub struct ServerConfig {
     pub rate_limit_per_min: usize,
     /// Maximum accepted request body size in bytes.
     pub max_body_bytes: usize,
+    /// Run the circadian auto-sleep watcher alongside the daemon.
+    pub sleep_auto: bool,
+    /// Seconds between circadian auto-sleep sweeps.
+    pub sleep_poll_secs: u64,
+    /// Idle minutes to force onto every discovered schedule before auto-sleeping.
+    pub sleep_idle_minutes: Option<i64>,
 }
 
 impl Default for ServerConfig {
@@ -35,6 +41,9 @@ impl Default for ServerConfig {
             api_key: None,
             rate_limit_per_min: 600,
             max_body_bytes: 16 * 1024 * 1024,
+            sleep_auto: false,
+            sleep_poll_secs: 300,
+            sleep_idle_minutes: None,
         }
     }
 }
@@ -43,6 +52,7 @@ pub struct RunningServer {
     pub addr: SocketAddr,
     shutdown: Arc<AtomicBool>,
     handle: Option<JoinHandle<()>>,
+    sleep_handle: Option<JoinHandle<()>>,
 }
 
 impl RunningServer {
@@ -55,6 +65,9 @@ impl RunningServer {
         let _ = TcpStream::connect_timeout(&self.addr, Duration::from_millis(250));
         if let Some(handle) = self.handle.take() {
             let _ = handle.join();
+        }
+        if let Some(sleep_handle) = self.sleep_handle.take() {
+            let _ = sleep_handle.join();
         }
     }
 }
@@ -80,11 +93,26 @@ pub fn spawn_server_with_config(
     let addr = listener.local_addr()?;
     let shutdown = Arc::new(AtomicBool::new(false));
     let shutdown_flag = Arc::clone(&shutdown);
+    let sleep_shutdown = Arc::clone(&shutdown);
+    let shared = Arc::new(AsyncMemoryArch::new(arch));
+
+    let sleep_handle = if config.sleep_auto {
+        let sleep_cfg = config.clone();
+        let sleep_arch = Arc::clone(&shared);
+        Some(
+            thread::Builder::new()
+                .name("memory-arch-auto-sleep".to_string())
+                .spawn(move || auto_sleep_loop(sleep_arch, sleep_cfg, sleep_shutdown))
+                .map_err(MemoryError::Io)?,
+        )
+    } else {
+        None
+    };
 
     let handle = thread::Builder::new()
         .name("memory-arch-http".to_string())
         .spawn(move || {
-            accept_loop(listener, arch, config, shutdown_flag);
+            accept_loop(listener, shared, config, shutdown_flag);
         })
         .map_err(MemoryError::Io)?;
 
@@ -92,6 +120,7 @@ pub fn spawn_server_with_config(
         addr,
         shutdown,
         handle: Some(handle),
+        sleep_handle,
     })
 }
 
@@ -108,7 +137,26 @@ pub fn serve_blocking_with_config(
 ) -> Result<()> {
     let listener = TcpListener::bind(bind_addr)?;
     let shutdown = Arc::new(AtomicBool::new(false));
-    accept_loop(listener, arch, config, shutdown);
+    let shared = Arc::new(AsyncMemoryArch::new(arch));
+    let sleep_handle = if config.sleep_auto {
+        let sleep_cfg = config.clone();
+        let sleep_arch = Arc::clone(&shared);
+        let sleep_shutdown = Arc::clone(&shutdown);
+        Some(
+            thread::Builder::new()
+                .name("memory-arch-auto-sleep".to_string())
+                .spawn(move || auto_sleep_loop(sleep_arch, sleep_cfg, sleep_shutdown))
+                .map_err(MemoryError::Io)?,
+        )
+    } else {
+        None
+    };
+    let loop_shutdown = Arc::clone(&shutdown);
+    accept_loop(listener, shared, config, loop_shutdown);
+    shutdown.store(true, Ordering::Release);
+    if let Some(sleep_handle) = sleep_handle {
+        let _ = sleep_handle.join();
+    }
     Ok(())
 }
 
@@ -119,14 +167,77 @@ struct ServerState {
     http_requests_total: Arc<AtomicU64>,
 }
 
+fn auto_sleep_loop(
+    arch: Arc<AsyncMemoryArch>,
+    config: ServerConfig,
+    shutdown: Arc<AtomicBool>,
+) {
+    let poll = Duration::from_secs(config.sleep_poll_secs.max(1));
+    let mut elapsed = Duration::ZERO;
+    while !shutdown.load(Ordering::Acquire) {
+        thread::sleep(Duration::from_millis(250));
+        elapsed += Duration::from_millis(250);
+        if elapsed < poll {
+            continue;
+        }
+        elapsed = Duration::ZERO;
+
+        let namespaces = match arch.with_arch(|a| a.store().list_active_namespaces()) {
+            Ok(ns) => ns,
+            Err(e) => {
+                eprintln!("auto-sleep: namespace scan failed: {e}");
+                continue;
+            }
+        };
+
+        for ns in namespaces {
+            if shutdown.load(Ordering::Acquire) {
+                return;
+            }
+            let status = match arch.with_arch(|a| a.sleep_schedule_get(&ns)) {
+                Ok(status) => status,
+                Err(e) => {
+                    eprintln!("auto-sleep: schedule read failed for {ns}: {e}");
+                    continue;
+                }
+            };
+
+            if let Some(idle) = config.sleep_idle_minutes {
+                let mut cfg = status.config;
+                let default_idle = crate::circadian::SleepScheduleConfig::default().idle_minutes;
+                if cfg.idle_minutes == default_idle && cfg.idle_minutes != idle {
+                    cfg.idle_minutes = idle;
+                    cfg.updated_at = chrono::Utc::now().to_rfc3339();
+                    if let Err(e) = arch.with_arch(|a| a.sleep_schedule_set(cfg)) {
+                        eprintln!("auto-sleep: schedule update failed for {ns}: {e}");
+                    }
+                }
+            }
+
+            let opts = crate::model::SleepOptions {
+                namespace: Some(ns.clone()),
+                horizon: crate::circadian::SleepHorizon::Daily,
+                trigger: crate::circadian::SleepTrigger::Cron,
+                now: None,
+                force: false,
+                dry_run: false,
+                use_llm: true,
+            };
+            if let Err(e) = arch.with_arch(|a| a.sleep_run(opts)) {
+                eprintln!("auto-sleep: sleep cycle failed for {ns}: {e}");
+            }
+        }
+    }
+}
+
 fn accept_loop(
     listener: TcpListener,
-    arch: MemoryArch,
+    arch: Arc<AsyncMemoryArch>,
     config: ServerConfig,
     shutdown: Arc<AtomicBool>,
 ) {
     let state = ServerState {
-        arch: Arc::new(AsyncMemoryArch::new(arch)),
+        arch,
         config,
         rate: Mutex::new(HashMap::new()),
         http_requests_total: Arc::new(AtomicU64::new(0)),
@@ -1193,6 +1304,263 @@ fn handle_connection(
                 ),
             }
         }
+        ("POST", "/v1/sleep") => {
+            let opts: crate::model::SleepOptions = if req.body.is_empty() {
+                crate::model::SleepOptions::default()
+            } else {
+                match serde_json::from_slice(&req.body) {
+                    Ok(o) => o,
+                    Err(e) => {
+                        return write_json(
+                            stream,
+                            400,
+                            "Bad Request",
+                            &json!({ "error": e.to_string() }),
+                        );
+                    }
+                }
+            };
+            match state.arch.with_arch(|a| a.sleep_run(opts)) {
+                Ok(report) => write_json(
+                    stream,
+                    200,
+                    "OK",
+                    &serde_json::to_value(report).unwrap_or_else(|_| json!({})),
+                ),
+                Err(e) => write_json(
+                    stream,
+                    500,
+                    "Internal Server Error",
+                    &json!({ "error": e.to_string() }),
+                ),
+            }
+        }
+        ("GET", "/v1/sleep/history") => {
+            let namespace = opt_query(&req, "namespace");
+            let limit = req
+                .query
+                .get("limit")
+                .and_then(|s| s.parse::<usize>().ok())
+                .unwrap_or(10);
+            match state.arch.with_arch(|a| a.sleep_history(namespace, limit)) {
+                Ok(rows) => write_json(
+                    stream,
+                    200,
+                    "OK",
+                    &serde_json::to_value(rows).unwrap_or_else(|_| json!([])),
+                ),
+                Err(e) => write_json(
+                    stream,
+                    500,
+                    "Internal Server Error",
+                    &json!({ "error": e.to_string() }),
+                ),
+            }
+        }
+        ("GET", "/v1/sleep/lessons") => {
+            let namespace = opt_query(&req, "namespace");
+            let limit = req
+                .query
+                .get("limit")
+                .and_then(|s| s.parse::<usize>().ok())
+                .unwrap_or(10);
+            match state.arch.with_arch(|a| a.sleep_lessons(namespace, limit)) {
+                Ok(rows) => write_json(
+                    stream,
+                    200,
+                    "OK",
+                    &serde_json::to_value(rows).unwrap_or_else(|_| json!([])),
+                ),
+                Err(e) => write_json(
+                    stream,
+                    500,
+                    "Internal Server Error",
+                    &json!({ "error": e.to_string() }),
+                ),
+            }
+        }
+        ("POST", "/v1/sleep/rollback") => {
+            let body: Value = match serde_json::from_slice(&req.body) {
+                Ok(v) => v,
+                Err(e) => {
+                    return write_json(
+                        stream,
+                        400,
+                        "Bad Request",
+                        &json!({ "error": e.to_string() }),
+                    );
+                }
+            };
+            let cycle_id = body
+                .get("cycle_id")
+                .and_then(|v| v.as_str())
+                .map(str::trim)
+                .filter(|s| !s.is_empty());
+            let Some(cycle_id) = cycle_id else {
+                return write_json(
+                    stream,
+                    400,
+                    "Bad Request",
+                    &json!({ "error": "missing non-empty 'cycle_id'" }),
+                );
+            };
+            let cycle_id = cycle_id.to_string();
+            match state.arch.with_arch(|a| a.sleep_rollback(&cycle_id)) {
+                Ok(report) => write_json(
+                    stream,
+                    200,
+                    "OK",
+                    &serde_json::to_value(report).unwrap_or_else(|_| json!({})),
+                ),
+                Err(e) => {
+                    let msg = e.to_string();
+                    if msg.contains("not found") {
+                        write_json(
+                            stream,
+                            404,
+                            "Not Found",
+                            &json!({ "error": msg }),
+                        )
+                    } else {
+                        write_json(
+                            stream,
+                            500,
+                            "Internal Server Error",
+                            &json!({ "error": msg }),
+                        )
+                    }
+                }
+            }
+        }
+        ("GET", "/v1/sleep/schedule") => {
+            let ns = opt_query(&req, "namespace").unwrap_or("default");
+            match state.arch.with_arch(|a| a.sleep_schedule_get(ns)) {
+                Ok(status) => write_json(
+                    stream,
+                    200,
+                    "OK",
+                    &serde_json::to_value(status).unwrap_or_else(|_| json!({})),
+                ),
+                Err(e) => write_json(
+                    stream,
+                    500,
+                    "Internal Server Error",
+                    &json!({ "error": e.to_string() }),
+                ),
+            }
+        }
+        ("PUT", "/v1/sleep/schedule") => {
+            let body: Value = match serde_json::from_slice(&req.body) {
+                Ok(v) => v,
+                Err(e) => {
+                    return write_json(
+                        stream,
+                        400,
+                        "Bad Request",
+                        &json!({ "error": e.to_string() }),
+                    );
+                }
+            };
+            if !body.is_object() {
+                return write_json(
+                    stream,
+                    400,
+                    "Bad Request",
+                    &json!({ "error": "expected a JSON object" }),
+                );
+            }
+            let ns = body
+                .get("namespace")
+                .and_then(|v| v.as_str())
+                .or_else(|| opt_query(&req, "namespace"))
+                .unwrap_or("default");
+            match state.arch.with_arch(|a| {
+                let mut cfg = a.sleep_schedule_get(ns)?.config;
+                if let Some(v) = body.get("enabled").and_then(|v| v.as_bool()) {
+                    cfg.enabled = v;
+                }
+                if let Some(v) = body.get("idle_minutes").and_then(|v| v.as_i64()) {
+                    cfg.idle_minutes = v;
+                }
+                if let Some(v) = body.get("preferred_quiet_start_hour") {
+                    cfg.preferred_quiet_start_hour = if v.is_null() {
+                        None
+                    } else {
+                        v.as_u64().map(|h| h.min(23) as u8)
+                    };
+                }
+                if let Some(v) = body.get("preferred_quiet_end_hour") {
+                    cfg.preferred_quiet_end_hour = if v.is_null() {
+                        None
+                    } else {
+                        v.as_u64().map(|h| h.min(23) as u8)
+                    };
+                }
+                if let Some(v) = body.get("min_hours_between_daily").and_then(|v| v.as_i64()) {
+                    cfg.min_hours_between_daily = v;
+                }
+                if let Some(v) = body.get("min_days_between_weekly").and_then(|v| v.as_i64()) {
+                    cfg.min_days_between_weekly = v;
+                }
+                if let Some(v) = body.get("timezone_offset_minutes").and_then(|v| v.as_i64()) {
+                    cfg.timezone_offset_minutes = v as i32;
+                }
+                cfg.updated_at = chrono::Utc::now().to_rfc3339();
+                a.sleep_schedule_set(cfg)
+            }) {
+                Ok(status) => write_json(
+                    stream,
+                    200,
+                    "OK",
+                    &serde_json::to_value(status).unwrap_or_else(|_| json!({})),
+                ),
+                Err(e) => write_json(
+                    stream,
+                    500,
+                    "Internal Server Error",
+                    &json!({ "error": e.to_string() }),
+                ),
+            }
+        }
+        ("GET", "/v1/sleep/briefing") => {
+            let ns = opt_query(&req, "namespace").unwrap_or("default");
+            match state.arch.with_arch(|a| a.sleep_briefing(Some(ns))) {
+                Ok(briefing) => write_json(
+                    stream,
+                    200,
+                    "OK",
+                    &json!({ "namespace": ns, "briefing": briefing }),
+                ),
+                Err(e) => write_json(
+                    stream,
+                    500,
+                    "Internal Server Error",
+                    &json!({ "error": e.to_string() }),
+                ),
+            }
+        }
+        ("GET", "/v1/sleep/insights") => {
+            let namespace = opt_query(&req, "namespace");
+            let limit = req
+                .query
+                .get("limit")
+                .and_then(|s| s.parse::<usize>().ok())
+                .unwrap_or(20);
+            match state.arch.with_arch(|a| a.sleep_insights(namespace, limit)) {
+                Ok(rows) => write_json(
+                    stream,
+                    200,
+                    "OK",
+                    &serde_json::to_value(rows).unwrap_or_else(|_| json!([])),
+                ),
+                Err(e) => write_json(
+                    stream,
+                    500,
+                    "Internal Server Error",
+                    &json!({ "error": e.to_string() }),
+                ),
+            }
+        }
         _ => write_json(
             stream,
             404,
@@ -1204,7 +1572,7 @@ fn handle_connection(
 
 fn render_metrics(stats: &LibraryStats, http_requests_total: u64) -> String {
     let mut out = String::with_capacity(1024);
-    let gauges: [(&str, &str, f64); 16] = [
+    let gauges: [(&str, &str, f64); 19] = [
         (
             "memory_arch_encounters_total",
             "Total encounters stored.",
@@ -1284,6 +1652,21 @@ fn render_metrics(stats: &LibraryStats, http_requests_total: u64) -> String {
             "memory_arch_chunks_created",
             "Number of document chunks created by the write refinery.",
             stats.chunks_created as f64,
+        ),
+        (
+            "memory_arch_sleep_cycles_total",
+            "Total sleep cycles recorded.",
+            stats.sleep_cycles_total as f64,
+        ),
+        (
+            "memory_arch_sleep_lessons_active",
+            "Number of active sleep lessons.",
+            stats.sleep_lessons_active as f64,
+        ),
+        (
+            "memory_arch_sleep_insights_total",
+            "Number of active SWR dream insights discovered.",
+            stats.sleep_insights_total as f64,
         ),
     ];
     for (name, help, value) in gauges {
@@ -1485,6 +1868,110 @@ mod tests {
         let body = r#"{"text":"this body is definitely longer than eight bytes"}"#;
         assert_eq!(http_request(addr, "POST", "/v1/ingest", Some(body)).0, 413);
 
+        server.shutdown();
+    }
+
+    #[test]
+    fn sleep_endpoints_work_end_to_end() {
+        let arch = MemoryArch::open_in_memory(None).unwrap();
+        let server = spawn_server(arch, "127.0.0.1:0").unwrap();
+        let addr = server.addr;
+
+        let (st, run) = http_request(addr, "POST", "/v1/sleep", None);
+        assert_eq!(st, 200, "sleep run failed: {run}");
+        assert!(run.contains("\"cycle_id\""));
+
+        let (st, body) = http_request(
+            addr,
+            "POST",
+            "/v1/sleep",
+            Some(r#"{"namespace":"alpha","force":true,"dry_run":true,"use_llm":false}"#),
+        );
+        assert_eq!(st, 200, "sleep run w/ body failed: {body}");
+        assert!(body.contains("\"dry_run\"") || body.contains("\"cycle_id\""));
+
+        let (st, bad) = http_request(addr, "POST", "/v1/sleep", Some("not-json"));
+        assert_eq!(st, 400, "expected 400 on bad json: {bad}");
+
+        let (st, hist) = http_request(addr, "GET", "/v1/sleep/history?limit=5", None);
+        assert_eq!(st, 200);
+        assert!(hist.starts_with('['), "history: {hist}");
+
+        let (st, lessons) = http_request(addr, "GET", "/v1/sleep/lessons?namespace=alpha", None);
+        assert_eq!(st, 200);
+        assert!(lessons.starts_with('['), "lessons: {lessons}");
+
+        let (st, schedule) = http_request(addr, "GET", "/v1/sleep/schedule?namespace=alpha", None);
+        assert_eq!(st, 200);
+        assert!(schedule.contains("\"config\""), "schedule: {schedule}");
+
+        let (st, put) = http_request(
+            addr,
+            "PUT",
+            "/v1/sleep/schedule",
+            Some(r#"{"namespace":"alpha","idle_minutes":45,"preferred_quiet_start_hour":1}"#),
+        );
+        assert_eq!(st, 200, "schedule put failed: {put}");
+        assert!(put.contains("\"idle_minutes\":45"), "put: {put}");
+
+        let (st, clear_quiet) = http_request(
+            addr,
+            "PUT",
+            "/v1/sleep/schedule?namespace=alpha",
+            Some(r#"{"preferred_quiet_start_hour":null}"#),
+        );
+        assert_eq!(st, 200, "schedule put null failed: {clear_quiet}");
+        assert!(
+            clear_quiet.contains("\"preferred_quiet_start_hour\":null"),
+            "clear quiet: {clear_quiet}"
+        );
+
+        let (st, put_bad) = http_request(addr, "PUT", "/v1/sleep/schedule", Some("[1,2]"));
+        assert_eq!(st, 400, "expected 400 on non-object: {put_bad}");
+
+        let (st, briefing) = http_request(addr, "GET", "/v1/sleep/briefing?namespace=alpha", None);
+        assert_eq!(st, 200);
+        assert!(
+            briefing.contains("\"namespace\":\"alpha\""),
+            "briefing: {briefing}"
+        );
+
+        let (st, insights) = http_request(addr, "GET", "/v1/sleep/insights?limit=5", None);
+        assert_eq!(st, 200);
+        assert!(insights.starts_with('['), "insights: {insights}");
+
+        let (st, missing) = http_request(
+            addr,
+            "POST",
+            "/v1/sleep/rollback",
+            Some(r#"{"cycle_id":"does-not-exist"}"#),
+        );
+        assert_eq!(st, 404, "expected 404 for unknown cycle: {missing}");
+
+        let (st, no_id) = http_request(addr, "POST", "/v1/sleep/rollback", Some(r#"{}"#));
+        assert_eq!(st, 400, "expected 400 for missing cycle_id: {no_id}");
+
+        let (st, metrics) = http_request(addr, "GET", "/metrics", None);
+        assert_eq!(st, 200);
+        assert!(metrics.contains("memory_arch_sleep_cycles_total"));
+        assert!(metrics.contains("memory_arch_sleep_lessons_active"));
+        assert!(metrics.contains("memory_arch_sleep_insights_total"));
+
+        server.shutdown();
+    }
+
+    #[test]
+    fn sleep_auto_watcher_spawns_and_shuts_down_cleanly() {
+        let arch = MemoryArch::open_in_memory(None).unwrap();
+        let config = ServerConfig {
+            sleep_auto: true,
+            sleep_poll_secs: 1,
+            sleep_idle_minutes: Some(15),
+            ..Default::default()
+        };
+        let server = spawn_server_with_config(arch, "127.0.0.1:0", config).unwrap();
+        let addr = server.addr;
+        assert_eq!(http_request(addr, "GET", "/health", None).0, 200);
         server.shutdown();
     }
 }

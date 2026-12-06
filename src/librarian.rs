@@ -64,6 +64,7 @@ pub struct MemoryArch {
     store: MemoryStore,
     jev: Option<Arc<dyn JevBackend>>,
     embedder: Option<Arc<dyn Embedder>>,
+    reflection_llm: Option<Arc<dyn crate::sleep_llm::ReflectionBackend>>,
     ingress_config: IngressConfig,
     discourse: RefCell<crate::coref::DiscourseTracker>,
 }
@@ -75,6 +76,7 @@ impl MemoryArch {
             store,
             jev,
             embedder: None,
+            reflection_llm: None,
             ingress_config: IngressConfig::default(),
             discourse: RefCell::new(crate::coref::DiscourseTracker::default()),
         })
@@ -86,6 +88,7 @@ impl MemoryArch {
             store,
             jev,
             embedder: None,
+            reflection_llm: None,
             ingress_config: IngressConfig::default(),
             discourse: RefCell::new(crate::coref::DiscourseTracker::default()),
         })
@@ -107,6 +110,101 @@ impl MemoryArch {
 
     pub fn jev_backend(&self) -> Option<Arc<dyn JevBackend>> {
         self.jev.clone()
+    }
+
+    pub fn with_reflection_llm(
+        mut self,
+        llm: Option<Arc<dyn crate::sleep_llm::ReflectionBackend>>,
+    ) -> Self {
+        self.reflection_llm = llm;
+        self
+    }
+
+    pub fn reflection_llm(&self) -> Option<Arc<dyn crate::sleep_llm::ReflectionBackend>> {
+        self.reflection_llm.clone()
+    }
+
+    /// Run one full sleep-time compute cycle.
+    pub fn sleep_run(&self, opts: crate::model::SleepOptions) -> Result<crate::model::SleepCycleReport> {
+        crate::sleep::run_sleep_cycle(self, opts)
+    }
+
+    /// List historical sleep cycles, newest first.
+    pub fn sleep_history(
+        &self,
+        namespace: Option<&str>,
+        limit: usize,
+    ) -> Result<Vec<crate::model::SleepCycleSummary>> {
+        self.store.list_sleep_cycles(namespace, limit)
+    }
+
+    /// List active distilled sleep lessons.
+    pub fn sleep_lessons(
+        &self,
+        namespace: Option<&str>,
+        limit: usize,
+    ) -> Result<Vec<crate::model::SleepLesson>> {
+        self.store.list_active_sleep_lessons(namespace, limit)
+    }
+
+    /// Load the most recent morning briefing for a namespace.
+    pub fn sleep_briefing(
+        &self,
+        namespace: Option<&str>,
+    ) -> Result<Option<crate::swr::MorningBriefing>> {
+        let ns = namespace
+            .map(str::trim)
+            .filter(|s| !s.is_empty())
+            .unwrap_or("default");
+        self.store.get_morning_briefing(ns)
+    }
+
+    /// List active SWR insights, newest first.
+    pub fn sleep_insights(
+        &self,
+        namespace: Option<&str>,
+        limit: usize,
+    ) -> Result<Vec<crate::swr::DreamInsight>> {
+        self.store.list_sleep_insights(namespace, limit)
+    }
+
+    /// Roll back one sleep cycle by exact id or unique prefix.
+    pub fn sleep_rollback(&self, cycle_id: &str) -> Result<crate::model::SleepRollbackReport> {
+        crate::sleep::rollback_sleep_cycle(&self.store, cycle_id)
+    }
+
+    /// Read the sleep schedule and current circadian profile for a namespace.
+    pub fn sleep_schedule_get(&self, namespace: &str) -> Result<crate::model::SleepScheduleStatus> {
+        let ns = if namespace.trim().is_empty() {
+            "default"
+        } else {
+            namespace.trim()
+        };
+        let config = self.store.get_sleep_schedule(ns)?;
+        let timestamps = self.store.load_user_activity_timestamps(ns, 512)?;
+        let (last_daily_at, last_weekly_at) = self.store.last_sleep_timestamps(ns)?;
+        let profile = crate::circadian::compute_circadian_profile(
+            &timestamps,
+            last_daily_at.as_deref(),
+            last_weekly_at.as_deref(),
+            chrono::Utc::now(),
+            &config,
+        );
+        Ok(crate::model::SleepScheduleStatus {
+            config,
+            profile,
+            last_daily_at,
+            last_weekly_at,
+        })
+    }
+
+    /// Persist a sleep schedule for its namespace, returning the stored status.
+    pub fn sleep_schedule_set(
+        &self,
+        config: crate::circadian::SleepScheduleConfig,
+    ) -> Result<crate::model::SleepScheduleStatus> {
+        self.store.save_sleep_schedule(&config)?;
+        self.sleep_schedule_get(&config.namespace)
     }
 
     pub fn with_embedder(mut self, embedder: Option<Arc<dyn Embedder>>) -> Self {
@@ -256,6 +354,25 @@ impl MemoryArch {
             state,
             snapshot,
             proactive_cues,
+        )
+        .with_learned_lessons(
+            self.store
+                .list_active_sleep_lessons(Some(ns), 8)?
+                .into_iter()
+                .map(|lesson| {
+                    format!(
+                        "[{}] When {} -> {}",
+                        match lesson.stage {
+                            crate::swr::LessonStage::CoreHabit => "CoreHabit",
+                            crate::swr::LessonStage::Active => "Active",
+                            crate::swr::LessonStage::Hypothesis => "Hypothesis",
+                            crate::swr::LessonStage::Retired => "Retired",
+                        },
+                        lesson.when_condition,
+                        lesson.lesson_text
+                    )
+                })
+                .collect(),
         ))
     }
 

@@ -240,6 +240,7 @@ fn http_enterprise_auth_rate_limit_and_metrics() {
             api_key: Some("secret-key".into()),
             rate_limit_per_min: 600,
             max_body_bytes: 512,
+            ..Default::default()
         },
     )
     .expect("spawn configured server");
@@ -311,6 +312,7 @@ fn http_enterprise_auth_rate_limit_and_metrics() {
             api_key: None,
             rate_limit_per_min: 2,
             max_body_bytes: 1_048_576,
+            ..Default::default()
         },
     )
     .expect("spawn rate-limited server");
@@ -1003,6 +1005,7 @@ print(json.dumps({"ok": True}))
             api_key: Some("python-secret".into()),
             rate_limit_per_min: 600,
             max_body_bytes: 1_048_576,
+            ..Default::default()
         },
     )
     .expect("spawn server for python SDK");
@@ -1040,4 +1043,273 @@ print(json.dumps({"ok": True}))
 }
 
 
+#[test]
+fn http_v6_sleep_endpoints_python_sdk_and_cron_e2e() {
+    let arch = MemoryArch::open_in_memory(None).expect("open arch");
+    let server = spawn_server_with_config(
+        arch,
+        "127.0.0.1:0",
+        ServerConfig {
+            api_key: Some("sleep-secret".into()),
+            rate_limit_per_min: 600,
+            max_body_bytes: 1_048_576,
+            ..Default::default()
+        },
+    )
+    .expect("spawn server for sleep e2e");
+    let base = format!("http://127.0.0.1:{}", server.addr.port());
+    let ns = "sleep-http";
 
+    let ingest = |text: &str, role: &str, session: &str, at: &str, shelf: Option<&str>| {
+        let mut body = json!({
+            "text": text,
+            "role": role,
+            "speaker": if role == "assistant" { "assistant" } else { "alex" },
+            "session_id": session,
+            "namespace": ns,
+            "at": at,
+        });
+        if let Some(s) = shelf {
+            body["shelf_hint"] = json!(s);
+        }
+        ureq::post(&format!("{base}/v1/ingest"))
+            .set("Authorization", "Bearer sleep-secret")
+            .send_json(body)
+            .expect("POST /v1/ingest")
+            .into_json::<Value>()
+            .expect("parse ingest report")
+    };
+
+    // Cross-shelf schedule collision + correction friction.
+    ingest("Board meeting on 2026-08-20 at the Berlin office", "user", "sched-a", "2026-08-06T09:00:00Z", Some("work/projects"));
+    ingest("Flight booked for 2026-08-20 to Lisbon", "user", "sched-b", "2026-08-06T09:01:00Z", Some("plans/trips"));
+    ingest("Explain the deploy pipeline", "user", "fric", "2026-08-06T09:02:00Z", None);
+    ingest("A perfectly concise deployment answer.", "assistant", "fric", "2026-08-06T09:03:00Z", None);
+    ingest("too long, be concise", "user", "fric", "2026-08-06T09:04:00Z", None);
+
+    // 1. GET /v1/sleep/schedule
+    let sched: Value = ureq::get(&format!("{base}/v1/sleep/schedule?namespace={ns}"))
+        .set("Authorization", "Bearer sleep-secret")
+        .call()
+        .expect("GET /v1/sleep/schedule")
+        .into_json()
+        .expect("parse schedule");
+    assert_eq!(sched["config"]["namespace"], ns, "{sched}");
+
+    // 2. PUT /v1/sleep/schedule
+    let updated: Value = ureq::put(&format!("{base}/v1/sleep/schedule"))
+        .set("Authorization", "Bearer sleep-secret")
+        .send_json(json!({
+            "namespace": ns,
+            "enabled": true,
+            "idle_minutes": 30,
+            "preferred_quiet_start_hour": 1,
+            "preferred_quiet_end_hour": 7
+        }))
+        .expect("PUT /v1/sleep/schedule")
+        .into_json()
+        .expect("parse updated schedule");
+    assert_eq!(updated["config"]["idle_minutes"], 30, "{updated}");
+    assert_eq!(updated["config"]["preferred_quiet_start_hour"], 1, "{updated}");
+
+    // 3. POST /v1/sleep (forced, deterministic)
+    let report: Value = ureq::post(&format!("{base}/v1/sleep"))
+        .set("Authorization", "Bearer sleep-secret")
+        .send_json(json!({
+            "namespace": ns,
+            "horizon": "daily",
+            "trigger": "manual",
+            "force": true,
+            "use_llm": false,
+            "now": "2026-08-06T10:00:00Z"
+        }))
+        .expect("POST /v1/sleep")
+        .into_json()
+        .expect("parse sleep report");
+    assert_eq!(report["status"], "completed", "{report}");
+    let cycle_id = report["cycle_id"].as_str().expect("cycle id").to_string();
+    assert!(
+        report["insights_discovered"]
+            .as_array()
+            .map(|a| a.iter().any(|i| i["kind"] == "schedule_conflict"))
+            .unwrap_or(false),
+        "expected a schedule conflict insight: {report}"
+    );
+
+    // 4. GET /v1/sleep/history
+    let history: Value = ureq::get(&format!("{base}/v1/sleep/history?namespace={ns}&limit=5"))
+        .set("Authorization", "Bearer sleep-secret")
+        .call()
+        .expect("GET /v1/sleep/history")
+        .into_json()
+        .expect("parse history");
+    assert!(
+        history.as_array().map(|a| a.iter().any(|c| c["cycle_id"] == cycle_id)).unwrap_or(false),
+        "history must include the cycle: {history}"
+    );
+
+    // 5. GET /v1/sleep/lessons
+    let _lessons: Value = ureq::get(&format!("{base}/v1/sleep/lessons?namespace={ns}&limit=10"))
+        .set("Authorization", "Bearer sleep-secret")
+        .call()
+        .expect("GET /v1/sleep/lessons")
+        .into_json()
+        .expect("parse lessons");
+
+    // 6. GET /v1/sleep/briefing
+    let briefing: Value = ureq::get(&format!("{base}/v1/sleep/briefing?namespace={ns}"))
+        .set("Authorization", "Bearer sleep-secret")
+        .call()
+        .expect("GET /v1/sleep/briefing")
+        .into_json()
+        .expect("parse briefing");
+    assert!(briefing["briefing"].is_object(), "briefing must be present: {briefing}");
+
+    // 7. GET /v1/sleep/insights
+    let insights: Value = ureq::get(&format!("{base}/v1/sleep/insights?namespace={ns}&limit=20"))
+        .set("Authorization", "Bearer sleep-secret")
+        .call()
+        .expect("GET /v1/sleep/insights")
+        .into_json()
+        .expect("parse insights");
+    assert!(
+        insights.as_array().map(|a| !a.is_empty()).unwrap_or(false),
+        "insights must be persisted: {insights}"
+    );
+
+    // 8. POST /v1/sleep/rollback
+    let rollback: Value = ureq::post(&format!("{base}/v1/sleep/rollback"))
+        .set("Authorization", "Bearer sleep-secret")
+        .send_json(json!({ "cycle_id": cycle_id }))
+        .expect("POST /v1/sleep/rollback")
+        .into_json()
+        .expect("parse rollback");
+    assert_eq!(rollback["rolled_back"], true, "{rollback}");
+
+    // 9. GET /metrics exposes the sleep gauges.
+    let metrics = ureq::get(&format!("{base}/metrics"))
+        .set("Authorization", "Bearer sleep-secret")
+        .call()
+        .expect("GET /metrics")
+        .into_string()
+        .expect("metrics body");
+    for gauge in [
+        "memory_arch_sleep_cycles_total",
+        "memory_arch_sleep_lessons_active",
+        "memory_arch_sleep_insights_total",
+    ] {
+        assert!(metrics.contains(gauge), "missing metric {gauge}:\n{metrics}");
+    }
+
+    // 10. Python SDK: exercise all 8 sleep_* methods against the live server.
+    let sdk_dir = Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join("sdk")
+        .join("python");
+    assert!(sdk_dir.join("memory_arch_client.py").exists(), "python SDK missing at {sdk_dir:?}");
+    let tmp = tempfile::tempdir().expect("create temp dir");
+    let script_path = tmp.path().join("sleep_sdk_e2e.py");
+    let script = r#"
+import json
+import os
+import sys
+
+sys.path.insert(0, os.environ["MEMORY_ARCH_SDK"])
+from memory_arch_client import MemoryArchClient
+
+base_url = sys.argv[1]
+api_key = sys.argv[2]
+namespace = "sleep-sdk"
+
+client = MemoryArchClient(base_url=base_url, api_key=api_key, namespace=namespace)
+
+sched = client.sleep_schedule_get()
+assert sched["config"]["namespace"] == namespace, sched
+
+updated = client.sleep_schedule_set(idle_minutes=15, enabled=True)
+assert updated["config"]["idle_minutes"] == 15, updated
+
+client.ingest("Team conference on 2026-09-10 in Berlin", session_id="sdk-a", shelf_hint="work/projects")
+client.ingest("Flight booked for 2026-09-10 to Lisbon", session_id="sdk-b", shelf_hint="plans/trips")
+
+report = client.sleep_run(force=True, use_llm=False)
+assert report["status"] == "completed", report
+cycle_id = report["cycle_id"]
+
+history = client.sleep_history(limit=5)
+assert any(c["cycle_id"] == cycle_id for c in history), history
+
+lessons = client.sleep_lessons(limit=10)
+assert isinstance(lessons, list), lessons
+
+briefing = client.sleep_briefing()
+assert isinstance(briefing.get("briefing"), dict), briefing
+
+insights = client.sleep_insights(limit=20)
+assert isinstance(insights, list), insights
+
+rolled = client.sleep_rollback(cycle_id)
+assert rolled["rolled_back"] is True, rolled
+
+print(json.dumps({"ok": True}))
+"#;
+    std::fs::write(&script_path, script).expect("write sleep sdk script");
+
+    let python = if Command::new("python").arg("--version").output().is_ok() {
+        "python"
+    } else {
+        "python3"
+    };
+    let output = Command::new(python)
+        .arg(&script_path)
+        .arg(&base)
+        .arg("sleep-secret")
+        .env("MEMORY_ARCH_SDK", &sdk_dir)
+        .env("PYTHONIOENCODING", "utf-8")
+        .env("PYTHONDONTWRITEBYTECODE", "1")
+        .output()
+        .expect("spawn python subprocess");
+    let stdout = String::from_utf8_lossy(&output.stdout);
+    let stderr = String::from_utf8_lossy(&output.stderr);
+    assert!(
+        output.status.success(),
+        "python sleep SDK e2e failed (status {:?})\nstdout:\n{stdout}\nstderr:\n{stderr}",
+        output.status
+    );
+    assert!(stdout.contains("\"ok\": true"), "unexpected python sleep SDK stdout: {stdout}");
+
+    // 11. sleep_cron.py --mode http against the live server.
+    let cron_script = Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join("scripts")
+        .join("sleep_cron.py");
+    assert!(cron_script.exists(), "sleep_cron.py missing at {cron_script:?}");
+    let cron_out = Command::new(python)
+        .arg(&cron_script)
+        .arg("--mode")
+        .arg("http")
+        .arg("--url")
+        .arg(&base)
+        .arg("--api-key")
+        .arg("sleep-secret")
+        .arg("--namespace")
+        .arg("sleep-cron")
+        .arg("--force")
+        .env("PYTHONIOENCODING", "utf-8")
+        .env("PYTHONDONTWRITEBYTECODE", "1")
+        .output()
+        .expect("spawn sleep_cron subprocess");
+    let cron_stdout = String::from_utf8_lossy(&cron_out.stdout);
+    let cron_stderr = String::from_utf8_lossy(&cron_out.stderr);
+    assert!(
+        cron_out.status.success(),
+        "sleep_cron.py failed (status {:?})\nstdout:\n{cron_stdout}\nstderr:\n{cron_stderr}",
+        cron_out.status
+    );
+    let cron_json: Value =
+        serde_json::from_str(cron_stdout.trim()).expect("sleep_cron must emit a JSON report");
+    assert!(
+        cron_json.get("status").and_then(|v| v.as_str()).is_some(),
+        "cron report must carry a status: {cron_json}"
+    );
+
+    server.shutdown();
+}

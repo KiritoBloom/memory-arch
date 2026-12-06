@@ -668,6 +668,12 @@ pub struct LibraryStats {
     pub offline_supersedes: usize,
     #[serde(default)]
     pub chunks_created: usize,
+    #[serde(default)]
+    pub sleep_cycles_total: usize,
+    #[serde(default)]
+    pub sleep_lessons_active: usize,
+    #[serde(default)]
+    pub sleep_insights_total: usize,
 }
 
 /// A whole document handed to the write refinery (auto-chunked on demand).
@@ -797,4 +803,164 @@ pub struct ConsolidationReport {
     pub synapses_reinforced: usize,
     pub entity_profiles_updated: usize,
     pub elapsed_ms: f64,
+}
+
+fn default_true() -> bool {
+    true
+}
+
+fn default_alpha() -> f64 {
+    2.0
+}
+
+fn default_beta() -> f64 {
+    1.0
+}
+
+fn default_posterior() -> f64 {
+    2.0 / 3.0
+}
+
+/// Options for one 3-tier sleep-time compute cycle.
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct SleepOptions {
+    #[serde(default)]
+    pub namespace: Option<String>,
+    #[serde(default)]
+    pub horizon: crate::circadian::SleepHorizon,
+    #[serde(default)]
+    pub trigger: crate::circadian::SleepTrigger,
+    #[serde(default)]
+    pub now: Option<String>,
+    #[serde(default)]
+    pub force: bool,
+    #[serde(default)]
+    pub dry_run: bool,
+    #[serde(default = "default_true")]
+    pub use_llm: bool,
+}
+
+impl Default for SleepOptions {
+    fn default() -> Self {
+        Self {
+            namespace: None,
+            horizon: crate::circadian::SleepHorizon::Daily,
+            trigger: crate::circadian::SleepTrigger::Manual,
+            now: None,
+            force: false,
+            dry_run: false,
+            use_llm: true,
+        }
+    }
+}
+
+/// A durable behavioral lesson distilled during sleep reflection.
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct SleepLesson {
+    pub id: String,
+    pub namespace: String,
+    pub cycle_id: String,
+    pub when_condition: String,
+    pub lesson_text: String,
+    pub confidence: f64,
+    pub evidence_ids: Vec<String>,
+    pub created_at: String,
+    pub active: bool,
+    #[serde(default = "default_alpha")]
+    pub alpha: f64,
+    #[serde(default = "default_beta")]
+    pub beta: f64,
+    #[serde(default = "default_posterior")]
+    pub posterior: f64,
+    #[serde(default)]
+    pub stage: crate::swr::LessonStage,
+    #[serde(default)]
+    pub validations: usize,
+    #[serde(default)]
+    pub contradictions: usize,
+}
+
+/// Full outcome of one sleep-time compute cycle.
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct SleepCycleReport {
+    pub cycle_id: String,
+    pub namespace: String,
+    pub horizon: crate::circadian::SleepHorizon,
+    pub trigger: crate::circadian::SleepTrigger,
+    pub status: String,
+    pub readiness: crate::circadian::SleepReadiness,
+    pub encounters_evaluated: usize,
+    pub exchanges_evaluated: usize,
+    pub findings_count: usize,
+    pub injections_quarantined: usize,
+    pub secrets_redacted: usize,
+    pub consolidation: Option<ConsolidationReport>,
+    pub replayed_encounters: usize,
+    pub passes_executed: usize,
+    pub used_jev: bool,
+    pub used_llm: bool,
+    pub llm_cost_usd: f64,
+    pub trait_deltas: Vec<crate::sleep_eval::TraitDeltaProposal>,
+    pub lessons_added: Vec<SleepLesson>,
+    pub rejected_count: usize,
+    pub oscillation_dampened: usize,
+    pub daily_digest: Option<String>,
+    pub weekly_digest: Option<String>,
+    pub digest_encounter_id: Option<String>,
+    pub rolled_back: bool,
+    pub elapsed_ms: f64,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub dream_replay: Option<crate::dream_replay::DreamReplayReport>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub insights_discovered: Vec<crate::swr::DreamInsight>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub homeostasis: Option<crate::swr::HomeostasisReport>,
+    #[serde(default)]
+    pub lessons_promoted_to_core: usize,
+    #[serde(default)]
+    pub lessons_retired: usize,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub morning_briefing: Option<crate::swr::MorningBriefing>,
+}
+
+/// Condensed row describing a historical sleep cycle.
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct SleepCycleSummary {
+    pub cycle_id: String,
+    pub namespace: String,
+    pub horizon: crate::circadian::SleepHorizon,
+    pub trigger: crate::circadian::SleepTrigger,
+    pub status: String,
+    pub started_at: String,
+    pub finished_at: String,
+    pub encounters_evaluated: usize,
+    pub findings_count: usize,
+    pub deltas_applied: usize,
+    pub lessons_added: usize,
+    pub used_jev: bool,
+    pub used_llm: bool,
+    pub llm_cost_usd: f64,
+    pub daily_digest: Option<String>,
+    pub weekly_digest: Option<String>,
+    pub rolled_back: bool,
+}
+
+/// Outcome of reverting one sleep cycle.
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct SleepRollbackReport {
+    pub cycle_id: String,
+    pub namespace: String,
+    pub restored_traits: crate::persona::PersonalityTraits,
+    pub lessons_deactivated: usize,
+    pub cards_forgotten: usize,
+    pub rolled_back: bool,
+}
+
+/// Persisted sleep scheduling status for one namespace.
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct SleepScheduleStatus {
+    pub config: crate::circadian::SleepScheduleConfig,
+    pub profile: crate::circadian::CircadianProfile,
+    pub last_daily_at: Option<String>,
+    pub last_weekly_at: Option<String>,
 }
