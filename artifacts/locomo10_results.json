@@ -1,0 +1,734 @@
+{
+  "dataset": "D:\\dev\\Memory_Arch\\research\\locomo10.json",
+  "binary": "D:\\dev\\Memory_Arch\\memory-arch-rs\\target\\release\\memory-arch.exe",
+  "mode": "full_offline_pure_rust",
+  "counts": {
+    "conversations": 10,
+    "answerable_categories_1_to_4": 1540,
+    "category_5_adversarial_excluded": 446,
+    "evaluated_queries_per_system": 1540,
+    "stratified_live_n": null
+  },
+  "context_policy": "every system ingests f\"[<raw session date>] <speaker>: <text>\" (speaker only when no date); Memory Arch sends text=\"<speaker>: <text>\" with speaker=<speaker> and at=<parsed timestamp>",
+  "tables": {
+    "full_1540": {
+      "label": "FULL 1540-QA / 10 conversations - 5 local systems",
+      "queries_per_system": 1540,
+      "systems": {
+        "openclaw_flat_keyword": {
+          "status": "ok",
+          "queries": 1540,
+          "recall_at_5": 0.5545454545454546,
+          "recall_at_10": 0.6363636363636364,
+          "mrr_at_10": 0.430148680684395,
+          "answer_at_5": 0.21493506493506492,
+          "per_category": {
+            "1": {
+              "n": 282,
+              "recall_at_5": 0.3723404255319149,
+              "recall_at_10": 0.5106382978723404,
+              "mrr_at_10": 0.2477752448497131,
+              "answer_at_5": 0.05673758865248227
+            },
+            "2": {
+              "n": 321,
+              "recall_at_5": 0.6292834890965732,
+              "recall_at_10": 0.7071651090342679,
+              "mrr_at_10": 0.49585002225189134,
+              "answer_at_5": 0.08099688473520249
+            },
+            "3": {
+              "n": 96,
+              "recall_at_5": 0.3020833333333333,
+              "recall_at_10": 0.3333333333333333,
+              "mrr_at_10": 0.21080522486772488,
+              "answer_at_5": 0.052083333333333336
+            },
+            "4": {
+              "n": 841,
+              "recall_at_5": 0.6159334126040428,
+              "recall_at_10": 0.6860879904875149,
+              "mrr_at_10": 0.4912618198290016,
+              "answer_at_5": 0.3376932223543401
+            }
+          },
+          "ingest_ms_per_turn": 0.022508704522370783,
+          "query_p50_ms": 4.613499999322812,
+          "query_p95_ms": 6.640300000071875,
+          "api_cost_usd": 0.0
+        },
+        "dense_vector_rag": {
+          "status": "ok",
+          "queries": 1540,
+          "recall_at_5": 0.41818181818181815,
+          "recall_at_10": 0.509090909090909,
+          "mrr_at_10": 0.2828597196454336,
+          "answer_at_5": 0.15324675324675324,
+          "per_category": {
+            "1": {
+              "n": 282,
+              "recall_at_5": 0.3723404255319149,
+              "recall_at_10": 0.4858156028368794,
+              "mrr_at_10": 0.21182033096926733,
+              "answer_at_5": 0.05673758865248227
+            },
+            "2": {
+              "n": 321,
+              "recall_at_5": 0.48286604361370716,
+              "recall_at_10": 0.5794392523364486,
+              "mrr_at_10": 0.3522140631953716,
+              "answer_at_5": 0.06230529595015576
+            },
+            "3": {
+              "n": 96,
+              "recall_at_5": 0.22916666666666666,
+              "recall_at_10": 0.2916666666666667,
+              "mrr_at_10": 0.1487929894179894,
+              "answer_at_5": 0.041666666666666664
+            },
+            "4": {
+              "n": 841,
+              "recall_at_5": 0.4304399524375743,
+              "recall_at_10": 0.5148632580261593,
+              "mrr_at_10": 0.29551223977502206,
+              "answer_at_5": 0.23305588585017836
+            }
+          },
+          "ingest_ms_per_turn": 9.591181332879984,
+          "query_p50_ms": 13.289900000017951,
+          "query_p95_ms": 20.31410000017786,
+          "api_cost_usd": 0.0
+        },
+        "dense_cross_encoder_rerank": {
+          "status": "ok",
+          "queries": 1540,
+          "recall_at_5": 0.5590909090909091,
+          "recall_at_10": 0.5928571428571429,
+          "mrr_at_10": 0.47962816944959846,
+          "answer_at_5": 0.21103896103896103,
+          "per_category": {
+            "1": {
+              "n": 282,
+              "recall_at_5": 0.549645390070922,
+              "recall_at_10": 0.5921985815602837,
+              "mrr_at_10": 0.4404438252842508,
+              "answer_at_5": 0.08156028368794327
+            },
+            "2": {
+              "n": 321,
+              "recall_at_5": 0.6137071651090342,
+              "recall_at_10": 0.6355140186915887,
+              "mrr_at_10": 0.5496785837907332,
+              "answer_at_5": 0.08722741433021806
+            },
+            "3": {
+              "n": 96,
+              "recall_at_5": 0.2604166666666667,
+              "recall_at_10": 0.3333333333333333,
+              "mrr_at_10": 0.18380869708994715,
+              "answer_at_5": 0.07291666666666667
+            },
+            "4": {
+              "n": 841,
+              "recall_at_5": 0.5755053507728894,
+              "recall_at_10": 0.6064209274673008,
+              "mrr_at_10": 0.4997975765811673,
+              "answer_at_5": 0.31747919143876335
+            }
+          },
+          "ingest_ms_per_turn": 9.591181332879984,
+          "query_p50_ms": 336.23309999893536,
+          "query_p95_ms": 466.33920000022044,
+          "api_cost_usd": 0.0
+        },
+        "memory_arch_v5_pure_rust": {
+          "status": "ok",
+          "queries": 1540,
+          "recall_at_5": 0.6519480519480519,
+          "recall_at_10": 0.7266233766233766,
+          "mrr_at_10": 0.5153197794269228,
+          "answer_at_5": 0.237012987012987,
+          "per_category": {
+            "1": {
+              "n": 282,
+              "recall_at_5": 0.5354609929078015,
+              "recall_at_10": 0.6382978723404256,
+              "mrr_at_10": 0.3884695485759315,
+              "answer_at_5": 0.07092198581560284
+            },
+            "2": {
+              "n": 321,
+              "recall_at_5": 0.6884735202492211,
+              "recall_at_10": 0.7538940809968847,
+              "mrr_at_10": 0.5739207832665777,
+              "answer_at_5": 0.04984423676012461
+            },
+            "3": {
+              "n": 96,
+              "recall_at_5": 0.375,
+              "recall_at_10": 0.4270833333333333,
+              "mrr_at_10": 0.25376157407407407,
+              "answer_at_5": 0.041666666666666664
+            },
+            "4": {
+              "n": 841,
+              "recall_at_5": 0.7086801426872771,
+              "recall_at_10": 0.7800237812128419,
+              "mrr_at_10": 0.5653440726270689,
+              "answer_at_5": 0.3864447086801427
+            }
+          },
+          "ingest_ms_per_turn": 4.404043318600017,
+          "query_p50_ms": 3.824900000836351,
+          "query_p95_ms": 7.860499999878812,
+          "api_cost_usd": 0.0,
+          "jev_live_calls": 0,
+          "jev_cost_usd": 0.0,
+          "data_scope": "all conversations, all answerable Category 1-4 QAs"
+        },
+        "memory_arch_v5_hybrid_dense": {
+          "status": "ok",
+          "queries": 1540,
+          "recall_at_5": 0.6603896103896104,
+          "recall_at_10": 0.737012987012987,
+          "mrr_at_10": 0.5139646464646467,
+          "answer_at_5": 0.2396103896103896,
+          "per_category": {
+            "1": {
+              "n": 282,
+              "recall_at_5": 0.549645390070922,
+              "recall_at_10": 0.648936170212766,
+              "mrr_at_10": 0.3855468310255544,
+              "answer_at_5": 0.08156028368794327
+            },
+            "2": {
+              "n": 321,
+              "recall_at_5": 0.6884735202492211,
+              "recall_at_10": 0.7850467289719626,
+              "mrr_at_10": 0.5804504771794491,
+              "answer_at_5": 0.04672897196261682
+            },
+            "3": {
+              "n": 96,
+              "recall_at_5": 0.3958333333333333,
+              "recall_at_10": 0.4479166666666667,
+              "mrr_at_10": 0.26548032407407407,
+              "answer_at_5": 0.052083333333333336
+            },
+            "4": {
+              "n": 841,
+              "recall_at_5": 0.7170035671819263,
+              "recall_at_10": 0.7812128418549346,
+              "mrr_at_10": 0.5600126455655585,
+              "answer_at_5": 0.3876337693222354
+            }
+          },
+          "ingest_ms_per_turn": 14.187820418223799,
+          "query_p50_ms": 17.43949999945471,
+          "query_p95_ms": 29.661900000064634,
+          "api_cost_usd": 0.0,
+          "jev_live_calls": 0,
+          "jev_cost_usd": 0.0,
+          "data_scope": "all conversations, all answerable Category 1-4 QAs",
+          "query_embedding": "multi-qa-MiniLM-L6-cos-v1 (local CPU, inside latency)"
+        }
+      }
+    }
+  },
+  "artifacts": {
+    "pure_sqlite": "D:\\dev\\Memory_Arch\\memory-arch-rs\\artifacts\\locomo10_work\\pure.sqlite",
+    "live_sqlite": null
+  },
+  "out_path": "D:\\dev\\Memory_Arch\\memory-arch-rs\\artifacts\\locomo10_results.json",
+  "systems": {
+    "openclaw_flat_keyword": {
+      "status": "ok",
+      "queries": 1540,
+      "recall_at_5": 0.5545454545454546,
+      "recall_at_10": 0.6363636363636364,
+      "mrr_at_10": 0.430148680684395,
+      "answer_at_5": 0.21493506493506492,
+      "per_category": {
+        "1": {
+          "n": 282,
+          "recall_at_5": 0.3723404255319149,
+          "recall_at_10": 0.5106382978723404,
+          "mrr_at_10": 0.2477752448497131,
+          "answer_at_5": 0.05673758865248227
+        },
+        "2": {
+          "n": 321,
+          "recall_at_5": 0.6292834890965732,
+          "recall_at_10": 0.7071651090342679,
+          "mrr_at_10": 0.49585002225189134,
+          "answer_at_5": 0.08099688473520249
+        },
+        "3": {
+          "n": 96,
+          "recall_at_5": 0.3020833333333333,
+          "recall_at_10": 0.3333333333333333,
+          "mrr_at_10": 0.21080522486772488,
+          "answer_at_5": 0.052083333333333336
+        },
+        "4": {
+          "n": 841,
+          "recall_at_5": 0.6159334126040428,
+          "recall_at_10": 0.6860879904875149,
+          "mrr_at_10": 0.4912618198290016,
+          "answer_at_5": 0.3376932223543401
+        }
+      },
+      "ingest_ms_per_turn": 0.022508704522370783,
+      "query_p50_ms": 4.613499999322812,
+      "query_p95_ms": 6.640300000071875,
+      "api_cost_usd": 0.0
+    },
+    "dense_vector_rag": {
+      "status": "ok",
+      "queries": 1540,
+      "recall_at_5": 0.41818181818181815,
+      "recall_at_10": 0.509090909090909,
+      "mrr_at_10": 0.2828597196454336,
+      "answer_at_5": 0.15324675324675324,
+      "per_category": {
+        "1": {
+          "n": 282,
+          "recall_at_5": 0.3723404255319149,
+          "recall_at_10": 0.4858156028368794,
+          "mrr_at_10": 0.21182033096926733,
+          "answer_at_5": 0.05673758865248227
+        },
+        "2": {
+          "n": 321,
+          "recall_at_5": 0.48286604361370716,
+          "recall_at_10": 0.5794392523364486,
+          "mrr_at_10": 0.3522140631953716,
+          "answer_at_5": 0.06230529595015576
+        },
+        "3": {
+          "n": 96,
+          "recall_at_5": 0.22916666666666666,
+          "recall_at_10": 0.2916666666666667,
+          "mrr_at_10": 0.1487929894179894,
+          "answer_at_5": 0.041666666666666664
+        },
+        "4": {
+          "n": 841,
+          "recall_at_5": 0.4304399524375743,
+          "recall_at_10": 0.5148632580261593,
+          "mrr_at_10": 0.29551223977502206,
+          "answer_at_5": 0.23305588585017836
+        }
+      },
+      "ingest_ms_per_turn": 9.591181332879984,
+      "query_p50_ms": 13.289900000017951,
+      "query_p95_ms": 20.31410000017786,
+      "api_cost_usd": 0.0
+    },
+    "dense_cross_encoder_rerank": {
+      "status": "ok",
+      "queries": 1540,
+      "recall_at_5": 0.5590909090909091,
+      "recall_at_10": 0.5928571428571429,
+      "mrr_at_10": 0.47962816944959846,
+      "answer_at_5": 0.21103896103896103,
+      "per_category": {
+        "1": {
+          "n": 282,
+          "recall_at_5": 0.549645390070922,
+          "recall_at_10": 0.5921985815602837,
+          "mrr_at_10": 0.4404438252842508,
+          "answer_at_5": 0.08156028368794327
+        },
+        "2": {
+          "n": 321,
+          "recall_at_5": 0.6137071651090342,
+          "recall_at_10": 0.6355140186915887,
+          "mrr_at_10": 0.5496785837907332,
+          "answer_at_5": 0.08722741433021806
+        },
+        "3": {
+          "n": 96,
+          "recall_at_5": 0.2604166666666667,
+          "recall_at_10": 0.3333333333333333,
+          "mrr_at_10": 0.18380869708994715,
+          "answer_at_5": 0.07291666666666667
+        },
+        "4": {
+          "n": 841,
+          "recall_at_5": 0.5755053507728894,
+          "recall_at_10": 0.6064209274673008,
+          "mrr_at_10": 0.4997975765811673,
+          "answer_at_5": 0.31747919143876335
+        }
+      },
+      "ingest_ms_per_turn": 9.591181332879984,
+      "query_p50_ms": 336.23309999893536,
+      "query_p95_ms": 466.33920000022044,
+      "api_cost_usd": 0.0
+    },
+    "memory_arch_v5_pure_rust": {
+      "status": "ok",
+      "queries": 1540,
+      "recall_at_5": 0.6519480519480519,
+      "recall_at_10": 0.7266233766233766,
+      "mrr_at_10": 0.5153197794269228,
+      "answer_at_5": 0.237012987012987,
+      "per_category": {
+        "1": {
+          "n": 282,
+          "recall_at_5": 0.5354609929078015,
+          "recall_at_10": 0.6382978723404256,
+          "mrr_at_10": 0.3884695485759315,
+          "answer_at_5": 0.07092198581560284
+        },
+        "2": {
+          "n": 321,
+          "recall_at_5": 0.6884735202492211,
+          "recall_at_10": 0.7538940809968847,
+          "mrr_at_10": 0.5739207832665777,
+          "answer_at_5": 0.04984423676012461
+        },
+        "3": {
+          "n": 96,
+          "recall_at_5": 0.375,
+          "recall_at_10": 0.4270833333333333,
+          "mrr_at_10": 0.25376157407407407,
+          "answer_at_5": 0.041666666666666664
+        },
+        "4": {
+          "n": 841,
+          "recall_at_5": 0.7086801426872771,
+          "recall_at_10": 0.7800237812128419,
+          "mrr_at_10": 0.5653440726270689,
+          "answer_at_5": 0.3864447086801427
+        }
+      },
+      "ingest_ms_per_turn": 4.404043318600017,
+      "query_p50_ms": 3.824900000836351,
+      "query_p95_ms": 7.860499999878812,
+      "api_cost_usd": 0.0,
+      "jev_live_calls": 0,
+      "jev_cost_usd": 0.0,
+      "data_scope": "all conversations, all answerable Category 1-4 QAs"
+    },
+    "memory_arch_v5_hybrid_dense": {
+      "status": "ok",
+      "queries": 1540,
+      "recall_at_5": 0.6603896103896104,
+      "recall_at_10": 0.737012987012987,
+      "mrr_at_10": 0.5139646464646467,
+      "answer_at_5": 0.2396103896103896,
+      "per_category": {
+        "1": {
+          "n": 282,
+          "recall_at_5": 0.549645390070922,
+          "recall_at_10": 0.648936170212766,
+          "mrr_at_10": 0.3855468310255544,
+          "answer_at_5": 0.08156028368794327
+        },
+        "2": {
+          "n": 321,
+          "recall_at_5": 0.6884735202492211,
+          "recall_at_10": 0.7850467289719626,
+          "mrr_at_10": 0.5804504771794491,
+          "answer_at_5": 0.04672897196261682
+        },
+        "3": {
+          "n": 96,
+          "recall_at_5": 0.3958333333333333,
+          "recall_at_10": 0.4479166666666667,
+          "mrr_at_10": 0.26548032407407407,
+          "answer_at_5": 0.052083333333333336
+        },
+        "4": {
+          "n": 841,
+          "recall_at_5": 0.7170035671819263,
+          "recall_at_10": 0.7812128418549346,
+          "mrr_at_10": 0.5600126455655585,
+          "answer_at_5": 0.3876337693222354
+        }
+      },
+      "ingest_ms_per_turn": 14.187820418223799,
+      "query_p50_ms": 17.43949999945471,
+      "query_p95_ms": 29.661900000064634,
+      "api_cost_usd": 0.0,
+      "jev_live_calls": 0,
+      "jev_cost_usd": 0.0,
+      "data_scope": "all conversations, all answerable Category 1-4 QAs",
+      "query_embedding": "multi-qa-MiniLM-L6-cos-v1 (local CPU, inside latency)"
+    }
+  },
+  "v4_reference": {
+    "full_1540_memory_arch_v4_pure_rust": {
+      "status": "ok",
+      "queries": 1540,
+      "recall_at_5": 0.6435064935064935,
+      "recall_at_10": 0.714935064935065,
+      "mrr_at_10": 0.5082748402391266,
+      "answer_at_5": 0.23116883116883116,
+      "per_category": {
+        "1": {
+          "n": 282,
+          "recall_at_5": 0.5212765957446809,
+          "recall_at_10": 0.624113475177305,
+          "mrr_at_10": 0.3768068220195879,
+          "answer_at_5": 0.06382978723404255
+        },
+        "2": {
+          "n": 321,
+          "recall_at_5": 0.6822429906542056,
+          "recall_at_10": 0.7445482866043613,
+          "mrr_at_10": 0.5736315086782376,
+          "answer_at_5": 0.040498442367601244
+        },
+        "3": {
+          "n": 96,
+          "recall_at_5": 0.375,
+          "recall_at_10": 0.4375,
+          "mrr_at_10": 0.2518766534391534,
+          "answer_at_5": 0.041666666666666664
+        },
+        "4": {
+          "n": 841,
+          "recall_at_5": 0.7003567181926278,
+          "recall_at_10": 0.7657550535077289,
+          "mrr_at_10": 0.5566799728214707,
+          "answer_at_5": 0.3816884661117717
+        }
+      },
+      "ingest_ms_per_turn": 10.760112733734909,
+      "query_p50_ms": 3.2266000016534235,
+      "query_p95_ms": 8.144499999616528,
+      "api_cost_usd": 0.0,
+      "jev_live_calls": 0,
+      "jev_cost_usd": 0.0,
+      "data_scope": "all conversations, all answerable Category 1-4 QAs"
+    },
+    "stratified_40_live_jev": {
+      "label": "STRATIFIED 40-QA live-Jev slice - 5 systems, identical QAs",
+      "queries_per_system": 40,
+      "seeded_from": "hot copy of the fully-ingested pure.sqlite (0 extra ingest cost)",
+      "systems": {
+        "openclaw_flat_keyword": {
+          "status": "ok",
+          "queries": 40,
+          "recall_at_5": 0.425,
+          "recall_at_10": 0.475,
+          "mrr_at_10": 0.29541666666666666,
+          "answer_at_5": 0.025,
+          "per_category": {
+            "1": {
+              "n": 10,
+              "recall_at_5": 0.3,
+              "recall_at_10": 0.3,
+              "mrr_at_10": 0.095,
+              "answer_at_5": 0.0
+            },
+            "2": {
+              "n": 10,
+              "recall_at_5": 0.8,
+              "recall_at_10": 0.8,
+              "mrr_at_10": 0.62,
+              "answer_at_5": 0.0
+            },
+            "3": {
+              "n": 10,
+              "recall_at_5": 0.2,
+              "recall_at_10": 0.3,
+              "mrr_at_10": 0.16666666666666666,
+              "answer_at_5": 0.0
+            },
+            "4": {
+              "n": 10,
+              "recall_at_5": 0.4,
+              "recall_at_10": 0.5,
+              "mrr_at_10": 0.3,
+              "answer_at_5": 0.1
+            }
+          },
+          "ingest_ms_per_turn": 0.021855576334436307,
+          "query_p50_ms": 3.003900001203874,
+          "query_p95_ms": 3.652699997473974,
+          "api_cost_usd": 0.0
+        },
+        "dense_vector_rag": {
+          "status": "ok",
+          "queries": 40,
+          "recall_at_5": 0.25,
+          "recall_at_10": 0.325,
+          "mrr_at_10": 0.17229166666666665,
+          "answer_at_5": 0.05,
+          "per_category": {
+            "1": {
+              "n": 10,
+              "recall_at_5": 0.0,
+              "recall_at_10": 0.2,
+              "mrr_at_10": 0.026666666666666665,
+              "answer_at_5": 0.0
+            },
+            "2": {
+              "n": 10,
+              "recall_at_5": 0.5,
+              "recall_at_10": 0.5,
+              "mrr_at_10": 0.29166666666666663,
+              "answer_at_5": 0.1
+            },
+            "3": {
+              "n": 10,
+              "recall_at_5": 0.2,
+              "recall_at_10": 0.2,
+              "mrr_at_10": 0.13333333333333333,
+              "answer_at_5": 0.0
+            },
+            "4": {
+              "n": 10,
+              "recall_at_5": 0.3,
+              "recall_at_10": 0.4,
+              "mrr_at_10": 0.2375,
+              "answer_at_5": 0.1
+            }
+          },
+          "ingest_ms_per_turn": 8.8083715402927,
+          "query_p50_ms": 12.378499999613268,
+          "query_p95_ms": 14.216100000339793,
+          "api_cost_usd": 0.0
+        },
+        "dense_cross_encoder_rerank": {
+          "status": "ok",
+          "queries": 40,
+          "recall_at_5": 0.425,
+          "recall_at_10": 0.425,
+          "mrr_at_10": 0.3875,
+          "answer_at_5": 0.05,
+          "per_category": {
+            "1": {
+              "n": 10,
+              "recall_at_5": 0.3,
+              "recall_at_10": 0.3,
+              "mrr_at_10": 0.25,
+              "answer_at_5": 0.0
+            },
+            "2": {
+              "n": 10,
+              "recall_at_5": 0.7,
+              "recall_at_10": 0.7,
+              "mrr_at_10": 0.7,
+              "answer_at_5": 0.1
+            },
+            "3": {
+              "n": 10,
+              "recall_at_5": 0.2,
+              "recall_at_10": 0.2,
+              "mrr_at_10": 0.15,
+              "answer_at_5": 0.0
+            },
+            "4": {
+              "n": 10,
+              "recall_at_5": 0.5,
+              "recall_at_10": 0.5,
+              "mrr_at_10": 0.45,
+              "answer_at_5": 0.1
+            }
+          },
+          "ingest_ms_per_turn": 8.8083715402927,
+          "query_p50_ms": 293.79839999819524,
+          "query_p95_ms": 398.2820000019274,
+          "api_cost_usd": 0.0
+        },
+        "memory_arch_v4_pure_rust": {
+          "status": "ok",
+          "queries": 40,
+          "recall_at_5": 0.475,
+          "recall_at_10": 0.575,
+          "mrr_at_10": 0.39134920634920634,
+          "answer_at_5": 0.05,
+          "per_category": {
+            "1": {
+              "n": 10,
+              "recall_at_5": 0.4,
+              "recall_at_10": 0.5,
+              "mrr_at_10": 0.29333333333333333,
+              "answer_at_5": 0.1
+            },
+            "2": {
+              "n": 10,
+              "recall_at_5": 0.8,
+              "recall_at_10": 0.8,
+              "mrr_at_10": 0.75,
+              "answer_at_5": 0.0
+            },
+            "3": {
+              "n": 10,
+              "recall_at_5": 0.3,
+              "recall_at_10": 0.4,
+              "mrr_at_10": 0.24333333333333335,
+              "answer_at_5": 0.0
+            },
+            "4": {
+              "n": 10,
+              "recall_at_5": 0.4,
+              "recall_at_10": 0.6,
+              "mrr_at_10": 0.2787301587301588,
+              "answer_at_5": 0.1
+            }
+          },
+          "ingest_ms_per_turn": 10.760112733734909,
+          "query_p50_ms": 2.506200002244441,
+          "query_p95_ms": 3.412699999898905,
+          "api_cost_usd": 0.0,
+          "jev_live_calls": 0,
+          "jev_cost_usd": 0.0
+        },
+        "memory_arch_v4_live_jev": {
+          "status": "ok",
+          "queries": 40,
+          "recall_at_5": 0.55,
+          "recall_at_10": 0.55,
+          "mrr_at_10": 0.5208333333333334,
+          "answer_at_5": 0.05,
+          "per_category": {
+            "1": {
+              "n": 10,
+              "recall_at_5": 0.5,
+              "recall_at_10": 0.5,
+              "mrr_at_10": 0.5,
+              "answer_at_5": 0.1
+            },
+            "2": {
+              "n": 10,
+              "recall_at_5": 0.8,
+              "recall_at_10": 0.8,
+              "mrr_at_10": 0.8,
+              "answer_at_5": 0.0
+            },
+            "3": {
+              "n": 10,
+              "recall_at_5": 0.4,
+              "recall_at_10": 0.4,
+              "mrr_at_10": 0.2833333333333333,
+              "answer_at_5": 0.0
+            },
+            "4": {
+              "n": 10,
+              "recall_at_5": 0.5,
+              "recall_at_10": 0.5,
+              "mrr_at_10": 0.5,
+              "answer_at_5": 0.1
+            }
+          },
+          "ingest_ms_per_turn": 0.0,
+          "query_p50_ms": 437.3868000002403,
+          "query_p95_ms": 558.094500000152,
+          "api_cost_usd": 0.011064102000000001,
+          "jev_live_calls": 80,
+          "jev_cost_usd": 0.011064102000000001,
+          "max_usd": 0.08,
+          "force_jev": true,
+          "recall_errors": 0,
+          "cache_hits": 0
+        }
+      }
+    }
+  }
+}

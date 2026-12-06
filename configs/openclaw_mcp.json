@@ -1,0 +1,56 @@
+{
+  "memory_arch": {
+    "description": "Drop-in OpenClaw / agent framework integration for Memory Arch (stdio MCP or HTTP REST daemon)",
+    "stdio_mcp": {
+      "transport": "stdio",
+      "command": "memory-arch",
+      "args": [
+        "--db",
+        "/path/to/memory-arch.sqlite",
+        "mcp-serve"
+      ],
+      "env": {
+        "TYPESAFE_API_KEY": "YOUR_TYPESAFE_API_KEY"
+      },
+      "tools": [
+        "memory_ingest",
+        "memory_recall",
+        "memory_immediate",
+        "memory_self",
+        "memory_catalog",
+        "memory_forget",
+        "memory_timeline",
+        "memory_lineage",
+        "memory_stats"
+      ]
+    },
+    "http_rest_daemon": {
+      "transport": "http",
+      "command": "memory-arch",
+      "args": [
+        "--db",
+        "/path/to/memory-arch.sqlite",
+        "serve",
+        "--host",
+        "127.0.0.1",
+        "--port",
+        "7742"
+      ],
+      "env": {
+        "TYPESAFE_API_KEY": "YOUR_TYPESAFE_API_KEY"
+      },
+      "baseUrl": "http://127.0.0.1:7742",
+      "authHeader": "Authorization: Bearer ${MEMORY_ARCH_API_KEY}",
+      "endpoints": {
+        "health": "GET /health",
+        "ingest": "POST /v1/ingest",
+        "recall": "POST /v1/recall",
+        "immediate": "GET /v1/immediate",
+        "self": "GET /v1/self",
+        "catalog": "GET /v1/catalog",
+        "stats": "GET /v1/stats",
+        "brain": "GET /v1/brain"
+      }
+    }
+  }
+}

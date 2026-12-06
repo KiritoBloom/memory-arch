@@ -1,0 +1,29 @@
+[package]
+name = "memory-arch"
+version = "0.1.0"
+edition = "2021"
+description = "Ultra-fast hierarchical Vault & Jev-Librarian memory engine for AI agents"
+license = "MIT"
+readme = "README.md"
+
+[[bin]]
+name = "memory-arch"
+path = "src/main.rs"
+
+[lib]
+name = "memory_arch"
+path = "src/lib.rs"
+
+[dependencies]
+chrono = { version = "0.4", features = ["serde"] }
+clap = { version = "4", features = ["derive"] }
+rusqlite = { version = "0.32", features = ["bundled"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+sha2 = "0.10"
+thiserror = "2"
+ureq = { version = "2", features = ["json"] }
+uuid = { version = "1", features = ["v4"] }
+
+[dev-dependencies]
+tempfile = "3"

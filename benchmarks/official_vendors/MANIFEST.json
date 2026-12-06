@@ -1,0 +1,129 @@
+{
+  "generated_by": "benchmarks/official_runners/build_manifest.py",
+  "integrity_rule": "All cloned vendor repos MUST have empty `git status --porcelain` (LongMemEval, locomo, openclaw-memory-bench)",
+  "repositories": {
+    "LongMemEval": {
+      "path": "benchmarks\\official_vendors\\LongMemEval",
+      "remote": "https://github.com/xiaowu0162/LongMemEval.git",
+      "branch": "main",
+      "commit_sha": "9e0b455f4ef0e2ab8f2e582289761153549043fc",
+      "git_status_porcelain": "",
+      "clean": true,
+      "shallow_clone": true,
+      "pinned_files": [
+        {
+          "path": "benchmarks\\official_vendors\\LongMemEval\\src\\retrieval\\eval_utils.py",
+          "exists": true,
+          "size_bytes": 1935,
+          "sha256": "dea83a069eb84e2557ed78d1984860d573b35855f860e739342eddc303309d95"
+        },
+        {
+          "path": "benchmarks\\official_vendors\\LongMemEval\\src\\retrieval\\run_retrieval.py",
+          "exists": true,
+          "size_bytes": 21693,
+          "sha256": "444c13d05787b26338b233ac10d953ea65c065f8ba1ecfeccb9ea938d129e87f"
+        }
+      ]
+    },
+    "locomo": {
+      "path": "benchmarks\\official_vendors\\locomo",
+      "remote": "https://github.com/snap-research/locomo.git",
+      "branch": "main",
+      "commit_sha": "3eb6f2c585f5e1699204e3c3bdf7adc5c28cb376",
+      "git_status_porcelain": "",
+      "clean": true,
+      "shallow_clone": true,
+      "pinned_files": [
+        {
+          "path": "benchmarks\\official_vendors\\locomo\\data\\locomo10.json",
+          "exists": true,
+          "size_bytes": 2872024,
+          "sha256": "553cd5a15e25f2ceccc6ed185221eba645080c93e5b91087560a91aa5961f365"
+        },
+        {
+          "path": "benchmarks\\official_vendors\\locomo\\task_eval\\evaluation.py",
+          "exists": true,
+          "size_bytes": 9734,
+          "sha256": "c37d0ab9a3cc745d6ea8209b27ca980f4ff7d88aece04b208d4d4dcee33982f7"
+        }
+      ]
+    },
+    "openclaw-memory-bench": {
+      "path": "benchmarks\\official_vendors\\openclaw-memory-bench",
+      "remote": "https://github.com/phenomenoner/openclaw-memory-bench.git",
+      "branch": "main",
+      "commit_sha": "09d9798aef357d72428d49c731714fbfff6781de",
+      "git_status_porcelain": "",
+      "clean": true,
+      "shallow_clone": true,
+      "pinned_files": [
+        {
+          "path": "benchmarks\\official_vendors\\openclaw-memory-bench\\src\\openclaw_memory_bench\\adapters\\memory_core.py",
+          "exists": true,
+          "size_bytes": 13237,
+          "sha256": "36db223fe1ae81a8510a13f8dcc21e36e091f7ba238fd51f8bbdff0b1c77b639"
+        }
+      ]
+    }
+  },
+  "datasets": {
+    "longmemeval_s_cleaned.json": {
+      "path": "benchmarks\\official_vendors\\datasets\\longmemeval\\longmemeval_s_cleaned.json",
+      "exists": true,
+      "size_bytes": 277383467,
+      "sha256": "d6f21ea9d60a0d56f34a05b609c79c88a451d2ae03597821ea3d5a9678c3a442"
+    },
+    "2needle_0.parquet": {
+      "path": "benchmarks\\official_vendors\\datasets\\openai_mrcr\\2needle_0.parquet",
+      "exists": true,
+      "size_bytes": 190822058,
+      "sha256": "1c297b254bf64a31856b74918cd7db889a214503e0b67daa834e84f20df6aa93"
+    },
+    "4needle_0.parquet": {
+      "path": "benchmarks\\official_vendors\\datasets\\openai_mrcr\\4needle_0.parquet",
+      "exists": true,
+      "size_bytes": 195679287,
+      "sha256": "4d4fa3d11ce064749de3cd039eef1a621e30a81c2c9b3e64f1df37f8afeaf312"
+    },
+    "8needle_0.parquet": {
+      "path": "benchmarks\\official_vendors\\datasets\\openai_mrcr\\8needle_0.parquet",
+      "exists": true,
+      "size_bytes": 192087758,
+      "sha256": "65df601a2e0ae4a3cfb56920a6ef99f26c0de37c6b1018695e8aed684e6a94c1"
+    },
+    "results.csv": {
+      "path": "benchmarks\\official_vendors\\datasets\\personal_agent_bench\\results.csv",
+      "exists": true,
+      "size_bytes": 4308,
+      "sha256": "fc80b2efe542141a57e8486ea63ac451fcafd5461068a2fb0df00a24569be67f"
+    },
+    "scorecard.json": {
+      "path": "benchmarks\\official_vendors\\datasets\\personal_agent_bench\\scorecard.json",
+      "exists": true,
+      "size_bytes": 9787,
+      "sha256": "1d0c4a4870dd43563e856f12d4809a8ae4a22272683e2a1724909b78f664cb97"
+    }
+  },
+  "cross_checks": {
+    "locomo10_vs_research": {
+      "official_path": "benchmarks\\official_vendors\\locomo\\data\\locomo10.json",
+      "research_path": "D:\\dev\\Memory_Arch\\research\\locomo10.json",
+      "official_size_bytes": 2872024,
+      "research_size_bytes": 2805274,
+      "official_sha256": "553cd5a15e25f2ceccc6ed185221eba645080c93e5b91087560a91aa5961f365",
+      "research_sha256": "79fa87e90f04081343b8c8debecb80a9a6842b76a7aa537dc9fdf651ea698ff4",
+      "byte_identical": false,
+      "semantically_identical": true,
+      "crlf_normalized_official_sha256": "79fa87e90f04081343b8c8debecb80a9a6842b76a7aa537dc9fdf651ea698ff4",
+      "crlf_normalized_research_sha256": "79fa87e90f04081343b8c8debecb80a9a6842b76a7aa537dc9fdf651ea698ff4",
+      "identical_after_crlf_normalization": true,
+      "official_crlf_pairs": 66750,
+      "research_crlf_pairs": 0,
+      "summary_counts": {
+        "samples": 10,
+        "equal_len": true
+      },
+      "note": "The two files are the SAME DOCUMENT. The only difference is line endings: the upstream git checkout has CRLF (66,750 CRLF pairs, 66,750 more bytes) while the research copy is LF. Replacing CRLF with LF in the official file reproduces the research SHA-256 exactly, and the reverse normalization reproduces the official SHA-256 exactly. Parsed JSON is deep-equal with zero key-order or value differences. The unmodified official clone remains the authoritative artifact and is never edited."
+    }
+  }
+}

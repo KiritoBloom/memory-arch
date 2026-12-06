@@ -1,0 +1,15 @@
+{
+  "mcpServers": {
+    "memory-arch": {
+      "command": "memory-arch",
+      "args": [
+        "--db",
+        "/path/to/memory-arch.sqlite",
+        "mcp-serve"
+      ],
+      "env": {
+        "TYPESAFE_API_KEY": "YOUR_TYPESAFE_API_KEY"
+      }
+    }
+  }
+}

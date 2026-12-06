@@ -1,0 +1,17 @@
+/target
+*.sqlite
+*.sqlite-wal
+*.sqlite-shm
+*.db
+.env
+.env.*
+$null
+__pycache__/
+*.pyc
+.pytest_cache/
+artifacts/*_work/
+artifacts/_*
+benchmarks/official_vendors/datasets/
+benchmarks/official_vendors/LongMemEval/
+benchmarks/official_vendors/locomo/
+benchmarks/official_vendors/openclaw-memory-bench/

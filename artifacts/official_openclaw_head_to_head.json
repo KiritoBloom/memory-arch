@@ -1,0 +1,2715 @@
+{
+  "generated_at": "2026-12-04T19:55:56+0200",
+  "openclaw": {
+    "version": "OpenClaw 2026.11.6 (06afb10)",
+    "profile": "memarch-official-eval",
+    "isolated_state_dir": "C:\\Users\\iT STORE\\.openclaw-memarch-official-eval",
+    "cli_startup_ms_baseline": 891.892,
+    "status_json_verbatim": "[\n  {\n    \"agentId\": \"main\",\n    \"status\": {\n      \"backend\": \"builtin\",\n      \"files\": 0,\n      \"chunks\": 0,\n      \"dirty\": true,\n      \"workspaceDir\": \"C:\\\\Users\\\\iT STORE\\\\.openclaw-memarch-official-eval\\\\workspace\",\n      \"dbPath\": \"C:\\\\Users\\\\iT STORE\\\\.openclaw-memarch-official-eval\\\\agents\\\\main\\\\agent\\\\openclaw-agent.sqlite\",\n      \"storage\": {\n        \"databaseBytes\": 0,\n        \"walBytes\": 0,\n        \"reusableBytes\": 0,\n        \"embeddingCacheBytes\": 0,\n        \"embeddingCacheEntries\": 0\n      },\n      \"provider\": \"none\",\n      \"requestedProvider\": \"none\",\n      \"sources\": [\n        \"memory\",\n        \"sessions\"\n      ],\n      \"extraPaths\": [],\n      \"sourceCounts\": [\n        {\n          \"source\": \"memory\",\n          \"files\": 0,\n          \"chunks\": 0,\n          \"chunkBytes\": 0,\n          \"dirty\": false,\n          \"eligible\": 0,\n          \"issues\": [\n            \"no eligible memory files found\"\n          ]\n        },\n        {\n          \"source\": \"sessions\",\n          \"files\": 0,\n          \"chunks\": 0,\n          \"chunkBytes\": 0,\n          \"eligible\": 0,\n          \"issues\": [\n            \"no eligible session transcripts found\"\n          ]\n        }\n      ],\n      \"cache\": {\n        \"enabled\": true,\n        \"entries\": 0,\n        \"maxEntries\": 50000\n      },\n      \"fts\": {\n        \"enabled\": true,\n        \"available\": false\n      },\n      \"vector\": {\n        \"enabled\": false,\n        \"index\": {\n          \"state\": \"empty\"\n        }\n      },\n      \"batch\": {\n        \"enabled\": false,\n        \"failures\": 0,\n        \"limit\": 2,\n        \"wait\": true,\n        \"concurrency\": 2,\n        \"pollIntervalMs\": 2000,\n        \"timeoutMs\": 3600000\n      },\n      \"custom\": {\n        \"searchMode\": \"hybrid\",\n        \"providerState\": {\n          \"mode\": \"pending\",\n          \"requestedProvider\": \"none\"\n        },\n        \"indexIdentity\": {\n          \"status\": \"missing\",\n          \"reason\": \"index metadata is missing\",\n          \"code\": \"metadata_missing\",\n          \"owner\": \"openclaw\"\n        },\n        \"automaticRebuildNotice\": {\n          \"sequence\": 0,\n          \"warning\": \"\"\n        }\n      }\n    },\n    \"scan\": {\n      \"sources\": [\n        {\n          \"source\": \"memory\",\n          \"totalFiles\": 0,\n          \"issues\": [\n            \"no eligible memory files found\"\n          ]\n        },\n        {\n          \"source\": \"sessions\",\n          \"totalFiles\": 0,\n          \"issues\": [\n            \"no eligible session transcripts found\"\n          ]\n        }\n      ],\n      \"totalFiles\": 0,\n      \"issues\": [\n        \"no eligible memory files found\",\n        \"no eligible session transcripts found\"\n      ]\n    },\n    \"audit\": {\n      \"storePath\": \"plugin-state:memory-core/short-term-recall/af2c731b943652e96a0d3e86cadaa1a98eeab291daa3519da0f9274c61ac5041\",\n      \"lockPath\": \"plugin-state:memory-core/short-term-locks/af2c731b943652e96a0d3e86cadaa1a98eeab291daa3519da0f9274c61ac5041\",\n      \"exists\": false,\n      \"entryCount\": 0,\n      \"promotedCount\": 0,\n      \"spacedEntryCount\": 0,\n      \"conceptTaggedEntryCount\": 0,\n      \"invalidEntryCount\": 0,\n      \"danglingEntryCount\": 0,\n      \"issues\": []\n    },\n    \"dreamingAudit\": {\n      \"sessionCorpusDir\": \"C:\\\\Users\\\\iT STORE\\\\.openclaw-memarch-official-eval\\\\workspace\\\\memory\\\\.dreams\\\\session-corpus\",\n      \"sessionCorpusFileCount\": 0,\n      \"suspiciousSessionCorpusFileCount\": 0,\n      \"suspiciousSessionCorpusLineCount\": 0,\n      \"sessionIngestionPath\": \"C:\\\\Users\\\\iT STORE\\\\.openclaw-memarch-official-eval\\\\workspace\\\\memory\\\\.dreams\\\\session-ingestion.json\",\n      \"sessionIngestionExists\": false,\n      \"issues\": []\n    }\n  }\n]",
+    "status_wall_ms": 23620.028,
+    "search_provider": "none"
+  },
+  "memory_arch": {
+    "binary": "D:\\dev\\Memory_Arch\\memory-arch-rs\\target\\release\\memory-arch.exe",
+    "binary_sha256": "e6c2cc917072e933d52ad97317f43b57d5cdacaa6ef04b0cf44bc2280a86018c"
+  },
+  "vendor": {
+    "path": "D:\\dev\\Memory_Arch\\memory-arch-rs\\benchmarks\\official_vendors\\openclaw-memory-bench",
+    "head": "09d9798aef357d72428d49c731714fbfff6781de",
+    "dirty": ""
+  },
+  "datasets": {
+    "locomo_conv26": {
+      "dataset": "D:\\dev\\Memory_Arch\\research\\locomo10.json",
+      "sha256": "79fa87e90f04081343b8c8debecb80a9a6842b76a7aa537dc9fdf651ea698ff4",
+      "sample_id": "conv-26",
+      "granularity": "session",
+      "sessions": 19,
+      "turns": 419,
+      "index_ms_once": 31000.602,
+      "indexed_status_json_verbatim": "[\n  {\n    \"agentId\": \"main\",\n    \"status\": {\n      \"backend\": \"builtin\",\n      \"files\": 19,\n      \"chunks\": 56,\n      \"dirty\": false,\n      \"workspaceDir\": \"C:\\\\Users\\\\iT STORE\\\\.openclaw-memarch-official-eval\\\\workspace\",\n      \"dbPath\": \"C:\\\\Users\\\\iT STORE\\\\.openclaw-memarch-official-eval\\\\agents\\\\main\\\\agent\\\\openclaw-agent.sqlite\",\n      \"storage\": {\n        \"databaseBytes\": 995328,\n        \"walBytes\": 0,\n        \"reusableBytes\": 0,\n        \"embeddingCacheBytes\": 0,\n        \"embeddingCacheEntries\": 0\n      },\n      \"provider\": \"none\",\n      \"requestedProvider\": \"none\",\n      \"sources\": [\n        \"memory\",\n        \"sessions\"\n      ],\n      \"extraPaths\": [],\n      \"sourceCounts\": [\n        {\n          \"source\": \"memory\",\n          \"files\": 19,\n          \"chunks\": 56,\n          \"chunkBytes\": 74402,\n          \"dirty\": false,\n          \"eligible\": 19,\n          \"issues\": []\n        },\n        {\n          \"source\": \"sessions\",\n          \"files\": 0,\n          \"chunks\": 0,\n          \"chunkBytes\": 0,\n          \"eligible\": 0,\n          \"issues\": [\n            \"no eligible session transcripts found\"\n          ]\n        }\n      ],\n      \"cache\": {\n        \"enabled\": true,\n        \"entries\": 0,\n        \"maxEntries\": 50000\n      },\n      \"fts\": {\n        \"enabled\": true,\n        \"available\": true\n      },\n      \"vector\": {\n        \"enabled\": false,\n        \"index\": {\n          \"state\": \"empty\"\n        }\n      },\n      \"batch\": {\n        \"enabled\": false,\n        \"failures\": 0,\n        \"limit\": 2,\n        \"wait\": true,\n        \"concurrency\": 2,\n        \"pollIntervalMs\": 2000,\n        \"timeoutMs\": 3600000\n      },\n      \"custom\": {\n        \"searchMode\": \"hybrid\",\n        \"providerState\": {\n          \"mode\": \"pending\",\n          \"requestedProvider\": \"none\"\n        },\n        \"indexIdentity\": {\n          \"status\": \"valid\"\n        },\n        \"automaticRebuildNotice\": {\n          \"sequence\": 0,\n          \"warning\": \"\"\n        }\n      }\n    },\n    \"scan\": {\n      \"sources\": [\n        {\n          \"source\": \"memory\",\n          \"totalFiles\": 19,\n          \"issues\": []\n        },\n        {\n          \"source\": \"sessions\",\n          \"totalFiles\": 0,\n          \"issues\": [\n            \"no eligible session transcripts found\"\n          ]\n        }\n      ],\n      \"totalFiles\": 19,\n      \"issues\": [\n        \"no eligible session transcripts found\"\n      ]\n    },\n    \"audit\": {\n      \"storePath\": \"plugin-state:memory-core/short-term-recall/af2c731b943652e96a0d3e86cadaa1a98eeab291daa3519da0f9274c61ac5041\",\n      \"lockPath\": \"plugin-state:memory-core/short-term-locks/af2c731b943652e96a0d3e86cadaa1a98eeab291daa3519da0f9274c61ac5041\",\n      \"exists\": false,\n      \"entryCount\": 0,\n      \"promotedCount\": 0,\n      \"spacedEntryCount\": 0,\n      \"conceptTaggedEntryCount\": 0,\n      \"invalidEntryCount\": 0,\n      \"danglingEntryCount\": 0,\n      \"issues\": []\n    },\n    \"dreamingAudit\": {\n      \"sessionCorpusDir\": \"C:\\\\Users\\\\iT STORE\\\\.openclaw-memarch-official-eval\\\\workspace\\\\memory\\\\.dreams\\\\session-corpus\",\n      \"sessionCorpusFileCount\": 0,\n      \"suspiciousSessionCorpusFileCount\": 0,\n      \"suspiciousSessionCorpusLineCount\": 0,\n      \"sessionIngestionPath\": \"C:\\\\Users\\\\iT STORE\\\\.openclaw-memarch-official-eval\\\\workspace\\\\memory\\\\.dreams\\\\session-ingestion.json\",\n      \"sessionIngestionExists\": false,\n      \"issues\": []\n    }\n  }\n]",
+      "indexed_status_wall_ms": 23384.674,
+      "search_probe_ms": 27134.566,
+      "slice_rule": "search wall 27135ms >= 5000ms -> 20-QA stratified slice (5 per category 1-4)",
+      "n_questions": 20,
+      "summary": {
+        "openclaw": {
+          "Recall_Any@5": 0.8,
+          "Recall_Any@10": 0.8,
+          "Recall_All@5": 0.75,
+          "Recall_All@10": 0.8,
+          "NDCG@5": 0.62844,
+          "NDCG@10": 0.62982,
+          "MRR@10": 0.589167,
+          "search_p50_ms": 26671.378,
+          "search_p95_ms": 27821.226,
+          "search_mean_ms": 27080.137,
+          "index_ms": 31000.602,
+          "index_ms_net_mean": 30108.71,
+          "errors": 0,
+          "questions": 20
+        },
+        "memory-arch-v4": {
+          "Recall_Any@5": 0.8,
+          "Recall_Any@10": 0.8,
+          "Recall_All@5": 0.75,
+          "Recall_All@10": 0.8,
+          "NDCG@5": 0.741218,
+          "NDCG@10": 0.730737,
+          "MRR@10": 0.716667,
+          "search_p50_ms": 22.076,
+          "search_p95_ms": 27.28,
+          "search_mean_ms": 19.619,
+          "index_ms": 3972.6,
+          "errors": 0,
+          "questions": 20
+        }
+      },
+      "per_category": {
+        "1": {
+          "n": 5,
+          "openclaw": {
+            "Recall_Any@5": 0.6,
+            "Recall_Any@10": 0.6,
+            "Recall_All@5": 0.4,
+            "Recall_All@10": 0.6,
+            "NDCG@5": 0.452814,
+            "NDCG@10": 0.45833
+          },
+          "memory-arch-v4": {
+            "Recall_Any@5": 0.6,
+            "Recall_Any@10": 0.6,
+            "Recall_All@5": 0.6,
+            "Recall_All@10": 0.6,
+            "NDCG@5": 0.464871,
+            "NDCG@10": 0.464871
+          }
+        },
+        "2": {
+          "n": 5,
+          "openclaw": {
+            "Recall_Any@5": 1.0,
+            "Recall_Any@10": 1.0,
+            "Recall_All@5": 1.0,
+            "Recall_All@10": 1.0,
+            "NDCG@5": 0.712321,
+            "NDCG@10": 0.712321
+          },
+          "memory-arch-v4": {
+            "Recall_Any@5": 1.0,
+            "Recall_Any@10": 1.0,
+            "Recall_All@5": 1.0,
+            "Recall_All@10": 1.0,
+            "NDCG@5": 1.0,
+            "NDCG@10": 1.0
+          }
+        },
+        "3": {
+          "n": 5,
+          "openclaw": {
+            "Recall_Any@5": 0.6,
+            "Recall_Any@10": 0.6,
+            "Recall_All@5": 0.6,
+            "Recall_All@10": 0.6,
+            "NDCG@5": 0.422441,
+            "NDCG@10": 0.422441
+          },
+          "memory-arch-v4": {
+            "Recall_Any@5": 0.6,
+            "Recall_Any@10": 0.6,
+            "Recall_All@5": 0.4,
+            "Recall_All@10": 0.6,
+            "NDCG@5": 0.5,
+            "NDCG@10": 0.458077
+          }
+        },
+        "4": {
+          "n": 5,
+          "openclaw": {
+            "Recall_Any@5": 1.0,
+            "Recall_Any@10": 1.0,
+            "Recall_All@5": 1.0,
+            "Recall_All@10": 1.0,
+            "NDCG@5": 0.926186,
+            "NDCG@10": 0.926186
+          },
+          "memory-arch-v4": {
+            "Recall_Any@5": 1.0,
+            "Recall_Any@10": 1.0,
+            "Recall_All@5": 1.0,
+            "Recall_All@10": 1.0,
+            "NDCG@5": 1.0,
+            "NDCG@10": 1.0
+          }
+        }
+      },
+      "per_question": [
+        {
+          "question": "What did Caroline research?",
+          "category": 1,
+          "n_correct_sessions": 1,
+          "n_corpus_sessions": 19,
+          "systems": {
+            "openclaw": {
+              "search_ms": 26571.279,
+              "index_ms": 31000.602,
+              "index_ms_net": 30108.71,
+              "ranked_sessions": [
+                "session_17"
+              ],
+              "metrics": {
+                "5": {
+                  "hit": 0.0,
+                  "recall_any": 0.0,
+                  "recall_all": 0.0,
+                  "mrr": 0.0,
+                  "ndcg": 0.0
+                },
+                "10": {
+                  "hit": 0.0,
+                  "recall_any": 0.0,
+                  "recall_all": 0.0,
+                  "mrr": 0.0,
+                  "ndcg": 0.0
+                }
+              },
+              "errors": 0
+            },
+            "memory-arch-v4": {
+              "search_ms": 3.747,
+              "index_ms": 3972.6,
+              "ranked_sessions": [
+                "session_17",
+                "session_2",
+                "session_1",
+                "session_12",
+                "session_13",
+                "session_14",
+                "session_5",
+                "session_4",
+                "session_6",
+                "session_10"
+              ],
+              "metrics": {
+                "5": {
+                  "hit": 1.0,
+                  "recall_any": 1.0,
+                  "recall_all": 1.0,
+                  "mrr": 0.5,
+                  "ndcg": 0.63093
+                },
+                "10": {
+                  "hit": 1.0,
+                  "recall_any": 1.0,
+                  "recall_all": 1.0,
+                  "mrr": 0.5,
+                  "ndcg": 0.63093
+                }
+              },
+              "errors": 0
+            }
+          }
+        },
+        {
+          "question": "What is Caroline's identity?",
+          "category": 1,
+          "n_correct_sessions": 1,
+          "n_corpus_sessions": 19,
+          "systems": {
+            "openclaw": {
+              "search_ms": 26414.651,
+              "index_ms": 31000.602,
+              "index_ms_net": 30108.71,
+              "ranked_sessions": [
+                "session_11",
+                "session_3",
+                "session_16"
+              ],
+              "metrics": {
+                "5": {
+                  "hit": 0.0,
+                  "recall_any": 0.0,
+                  "recall_all": 0.0,
+                  "mrr": 0.0,
+                  "ndcg": 0.0
+                },
+                "10": {
+                  "hit": 0.0,
+                  "recall_any": 0.0,
+                  "recall_all": 0.0,
+                  "mrr": 0.0,
+                  "ndcg": 0.0
+                }
+              },
+              "errors": 0
+            },
+            "memory-arch-v4": {
+              "search_ms": 16.242,
+              "index_ms": 3972.6,
+              "ranked_sessions": [
+                "session_11",
+                "session_13",
+                "session_17",
+                "session_16",
+                "session_3",
+                "session_12",
+                "session_5",
+                "session_10",
+                "session_14",
+                "session_6"
+              ],
+              "metrics": {
+                "5": {
+                  "hit": 0.0,
+                  "recall_any": 0.0,
+                  "recall_all": 0.0,
+                  "mrr": 0.0,
+                  "ndcg": 0.0
+                },
+                "10": {
+                  "hit": 0.0,
+                  "recall_any": 0.0,
+                  "recall_all": 0.0,
+                  "mrr": 0.0,
+                  "ndcg": 0.0
+                }
+              },
+              "errors": 0
+            }
+          }
+        },
+        {
+          "question": "What is Caroline's relationship status?",
+          "category": 1,
+          "n_correct_sessions": 2,
+          "n_corpus_sessions": 19,
+          "systems": {
+            "openclaw": {
+              "search_ms": 27266.236,
+              "index_ms": 31000.602,
+              "index_ms_net": 30108.71,
+              "ranked_sessions": [
+                "session_17",
+                "session_18",
+                "session_4",
+                "session_8",
+                "session_3",
+                "session_10",
+                "session_9",
+                "session_6",
+                "session_11",
+                "session_2"
+              ],
+              "metrics": {
+                "5": {
+                  "hit": 1.0,
+                  "recall_any": 1.0,
+                  "recall_all": 0.0,
+                  "mrr": 0.2,
+                  "ndcg": 0.386853
+                },
+                "10": {
+                  "hit": 1.0,
+                  "recall_any": 1.0,
+                  "recall_all": 1.0,
+                  "mrr": 0.2,
+                  "ndcg": 0.414437
+                }
+              },
+              "errors": 0
+            },
+            "memory-arch-v4": {
+              "search_ms": 4.511,
+              "index_ms": 3972.6,
+              "ranked_sessions": [
+                "session_16",
+                "session_13",
+                "session_17",
+                "session_12",
+                "session_5",
+                "session_14",
+                "session_4",
+                "session_10",
+                "session_8",
+                "session_6"
+              ],
+              "metrics": {
+                "5": {
+                  "hit": 0.0,
+                  "recall_any": 0.0,
+                  "recall_all": 0.0,
+                  "mrr": 0.0,
+                  "ndcg": 0.0
+                },
+                "10": {
+                  "hit": 0.0,
+                  "recall_any": 0.0,
+                  "recall_all": 0.0,
+                  "mrr": 0.0,
+                  "ndcg": 0.0
+                }
+              },
+              "errors": 0
+            }
+          }
+        },
+        {
+          "question": "Where did Caroline move from 4 years ago?",
+          "category": 1,
+          "n_correct_sessions": 2,
+          "n_corpus_sessions": 19,
+          "systems": {
+            "openclaw": {
+              "search_ms": 27149.525,
+              "index_ms": 31000.602,
+              "index_ms_net": 30108.71,
+              "ranked_sessions": [
+                "session_4",
+                "session_3",
+                "session_7",
+                "session_15",
+                "session_14",
+                "session_8",
+                "session_17",
+                "session_5",
+                "session_10",
+                "session_19"
+              ],
+              "metrics": {
+                "5": {
+                  "hit": 1.0,
+                  "recall_any": 1.0,
+                  "recall_all": 1.0,
+                  "mrr": 1.0,
+                  "ndcg": 1.0
+                },
+                "10": {
+                  "hit": 1.0,
+                  "recall_any": 1.0,
+                  "recall_all": 1.0,
+                  "mrr": 1.0,
+                  "ndcg": 1.0
+                }
+              },
+              "errors": 0
+            },
+            "memory-arch-v4": {
+              "search_ms": 27.231,
+              "index_ms": 3972.6,
+              "ranked_sessions": [
+                "session_15",
+                "session_4",
+                "session_3",
+                "session_8",
+                "session_19",
+                "session_9",
+                "session_17",
+                "session_16",
+                "session_7",
+                "session_1"
+              ],
+              "metrics": {
+                "5": {
+                  "hit": 1.0,
+                  "recall_any": 1.0,
+                  "recall_all": 1.0,
+                  "mrr": 0.5,
+                  "ndcg": 0.693426
+                },
+                "10": {
+                  "hit": 1.0,
+                  "recall_any": 1.0,
+                  "recall_all": 1.0,
+                  "mrr": 0.5,
+                  "ndcg": 0.693426
+                }
+              },
+              "errors": 0
+            }
+          }
+        },
+        {
+          "question": "What career path has Caroline decided to persue?",
+          "category": 1,
+          "n_correct_sessions": 2,
+          "n_corpus_sessions": 19,
+          "systems": {
+            "openclaw": {
+              "search_ms": 26514.654,
+              "index_ms": 31000.602,
+              "index_ms_net": 30108.71,
+              "ranked_sessions": [
+                "session_4",
+                "session_7",
+                "session_16",
+                "session_1",
+                "session_6",
+                "session_5",
+                "session_19",
+                "session_15",
+                "session_14",
+                "session_17"
+              ],
+              "metrics": {
+                "5": {
+                  "hit": 1.0,
+                  "recall_any": 1.0,
+                  "recall_all": 1.0,
+                  "mrr": 1.0,
+                  "ndcg": 0.877215
+                },
+                "10": {
+                  "hit": 1.0,
+                  "recall_any": 1.0,
+                  "recall_all": 1.0,
+                  "mrr": 1.0,
+                  "ndcg": 0.877215
+                }
+              },
+              "errors": 0
+            },
+            "memory-arch-v4": {
+              "search_ms": 21.874,
+              "index_ms": 3972.6,
+              "ranked_sessions": [
+                "session_4",
+                "session_1",
+                "session_13",
+                "session_7",
+                "session_9",
+                "session_3",
+                "session_15",
+                "session_2",
+                "session_16",
+                "session_17"
+              ],
+              "metrics": {
+                "5": {
+                  "hit": 1.0,
+                  "recall_any": 1.0,
+                  "recall_all": 1.0,
+                  "mrr": 1.0,
+                  "ndcg": 1.0
+                },
+                "10": {
+                  "hit": 1.0,
+                  "recall_any": 1.0,
+                  "recall_all": 1.0,
+                  "mrr": 1.0,
+                  "ndcg": 1.0
+                }
+              },
+              "errors": 0
+            }
+          }
+        },
+        {
+          "question": "When did Caroline go to the LGBTQ support group?",
+          "category": 2,
+          "n_correct_sessions": 1,
+          "n_corpus_sessions": 19,
+          "systems": {
+            "openclaw": {
+              "search_ms": 26715.716,
+              "index_ms": 31000.602,
+              "index_ms_net": 30108.71,
+              "ranked_sessions": [
+                "session_13",
+                "session_1",
+                "session_10",
+                "session_12",
+                "session_5",
+                "session_9",
+                "session_4",
+                "session_8",
+                "session_14",
+                "session_15"
+              ],
+              "metrics": {
+                "5": {
+                  "hit": 1.0,
+                  "recall_any": 1.0,
+                  "recall_all": 1.0,
+                  "mrr": 0.5,
+                  "ndcg": 0.63093
+                },
+                "10": {
+                  "hit": 1.0,
+                  "recall_any": 1.0,
+                  "recall_all": 1.0,
+                  "mrr": 0.5,
+                  "ndcg": 0.63093
+                }
+              },
+              "errors": 0
+            },
+            "memory-arch-v4": {
+              "search_ms": 21.5,
+              "index_ms": 3972.6,
+              "ranked_sessions": [
+                "session_1",
+                "session_12",
+                "session_10",
+                "session_4",
+                "session_5",
+                "session_8",
+                "session_2",
+                "session_13",
+                "session_14",
+                "session_9"
+              ],
+              "metrics": {
+                "5": {
+                  "hit": 1.0,
+                  "recall_any": 1.0,
+                  "recall_all": 1.0,
+                  "mrr": 1.0,
+                  "ndcg": 1.0
+                },
+                "10": {
+                  "hit": 1.0,
+                  "recall_any": 1.0,
+                  "recall_all": 1.0,
+                  "mrr": 1.0,
+                  "ndcg": 1.0
+                }
+              },
+              "errors": 0
+            }
+          }
+        },
+        {
+          "question": "When did Melanie paint a sunrise?",
+          "category": 2,
+          "n_correct_sessions": 1,
+          "n_corpus_sessions": 19,
+          "systems": {
+            "openclaw": {
+              "search_ms": 26595.577,
+              "index_ms": 31000.602,
+              "index_ms_net": 30108.71,
+              "ranked_sessions": [
+                "session_14",
+                "session_13",
+                "session_1",
+                "session_17",
+                "session_18",
+                "session_10",
+                "session_15",
+                "session_12",
+                "session_3",
+                "session_9"
+              ],
+              "metrics": {
+                "5": {
+                  "hit": 1.0,
+                  "recall_any": 1.0,
+                  "recall_all": 1.0,
+                  "mrr": 0.333333,
+                  "ndcg": 0.5
+                },
+                "10": {
+                  "hit": 1.0,
+                  "recall_any": 1.0,
+                  "recall_all": 1.0,
+                  "mrr": 0.333333,
+                  "ndcg": 0.5
+                }
+              },
+              "errors": 0
+            },
+            "memory-arch-v4": {
+              "search_ms": 25.544,
+              "index_ms": 3972.6,
+              "ranked_sessions": [
+                "session_1",
+                "session_13",
+                "session_9",
+                "session_14",
+                "session_11",
+                "session_4",
+                "session_16",
+                "session_15",
+                "session_8",
+                "session_6"
+              ],
+              "metrics": {
+                "5": {
+                  "hit": 1.0,
+                  "recall_any": 1.0,
+                  "recall_all": 1.0,
+                  "mrr": 1.0,
+                  "ndcg": 1.0
+                },
+                "10": {
+                  "hit": 1.0,
+                  "recall_any": 1.0,
+                  "recall_all": 1.0,
+                  "mrr": 1.0,
+                  "ndcg": 1.0
+                }
+              },
+              "errors": 0
+            }
+          }
+        },
+        {
+          "question": "When did Melanie run a charity race?",
+          "category": 2,
+          "n_correct_sessions": 1,
+          "n_corpus_sessions": 19,
+          "systems": {
+            "openclaw": {
+              "search_ms": 26974.692,
+              "index_ms": 31000.602,
+              "index_ms_net": 30108.71,
+              "ranked_sessions": [
+                "session_2",
+                "session_13",
+                "session_18",
+                "session_14",
+                "session_10",
+                "session_15",
+                "session_12",
+                "session_3",
+                "session_9",
+                "session_8"
+              ],
+              "metrics": {
+                "5": {
+                  "hit": 1.0,
+                  "recall_any": 1.0,
+                  "recall_all": 1.0,
+                  "mrr": 1.0,
+                  "ndcg": 1.0
+                },
+                "10": {
+                  "hit": 1.0,
+                  "recall_any": 1.0,
+                  "recall_all": 1.0,
+                  "mrr": 1.0,
+                  "ndcg": 1.0
+                }
+              },
+              "errors": 0
+            },
+            "memory-arch-v4": {
+              "search_ms": 14.814,
+              "index_ms": 3972.6,
+              "ranked_sessions": [
+                "session_2",
+                "session_7",
+                "session_15",
+                "session_10",
+                "session_11",
+                "session_6",
+                "session_14",
+                "session_8",
+                "session_1",
+                "session_4"
+              ],
+              "metrics": {
+                "5": {
+                  "hit": 1.0,
+                  "recall_any": 1.0,
+                  "recall_all": 1.0,
+                  "mrr": 1.0,
+                  "ndcg": 1.0
+                },
+                "10": {
+                  "hit": 1.0,
+                  "recall_any": 1.0,
+                  "recall_all": 1.0,
+                  "mrr": 1.0,
+                  "ndcg": 1.0
+                }
+              },
+              "errors": 0
+            }
+          }
+        },
+        {
+          "question": "When is Melanie planning on going camping?",
+          "category": 2,
+          "n_correct_sessions": 1,
+          "n_corpus_sessions": 19,
+          "systems": {
+            "openclaw": {
+              "search_ms": 26460.615,
+              "index_ms": 31000.602,
+              "index_ms_net": 30108.71,
+              "ranked_sessions": [
+                "session_14",
+                "session_9",
+                "session_10",
+                "session_2",
+                "session_4",
+                "session_18",
+                "session_8",
+                "session_12",
+                "session_16",
+                "session_6"
+              ],
+              "metrics": {
+                "5": {
+                  "hit": 1.0,
+                  "recall_any": 1.0,
+                  "recall_all": 1.0,
+                  "mrr": 0.25,
+                  "ndcg": 0.430677
+                },
+                "10": {
+                  "hit": 1.0,
+                  "recall_any": 1.0,
+                  "recall_all": 1.0,
+                  "mrr": 0.25,
+                  "ndcg": 0.430677
+                }
+              },
+              "errors": 0
+            },
+            "memory-arch-v4": {
+              "search_ms": 28.206,
+              "index_ms": 3972.6,
+              "ranked_sessions": [
+                "session_2",
+                "session_14",
+                "session_16",
+                "session_4",
+                "session_18",
+                "session_10",
+                "session_9",
+                "session_3",
+                "session_6",
+                "session_8"
+              ],
+              "metrics": {
+                "5": {
+                  "hit": 1.0,
+                  "recall_any": 1.0,
+                  "recall_all": 1.0,
+                  "mrr": 1.0,
+                  "ndcg": 1.0
+                },
+                "10": {
+                  "hit": 1.0,
+                  "recall_any": 1.0,
+                  "recall_all": 1.0,
+                  "mrr": 1.0,
+                  "ndcg": 1.0
+                }
+              },
+              "errors": 0
+            }
+          }
+        },
+        {
+          "question": "When did Caroline give a speech at a school?",
+          "category": 2,
+          "n_correct_sessions": 1,
+          "n_corpus_sessions": 19,
+          "systems": {
+            "openclaw": {
+              "search_ms": 27003.155,
+              "index_ms": 31000.602,
+              "index_ms_net": 30108.71,
+              "ranked_sessions": [
+                "session_3",
+                "session_5",
+                "session_13",
+                "session_18",
+                "session_10",
+                "session_2",
+                "session_12",
+                "session_7",
+                "session_16",
+                "session_8"
+              ],
+              "metrics": {
+                "5": {
+                  "hit": 1.0,
+                  "recall_any": 1.0,
+                  "recall_all": 1.0,
+                  "mrr": 1.0,
+                  "ndcg": 1.0
+                },
+                "10": {
+                  "hit": 1.0,
+                  "recall_any": 1.0,
+                  "recall_all": 1.0,
+                  "mrr": 1.0,
+                  "ndcg": 1.0
+                }
+              },
+              "errors": 0
+            },
+            "memory-arch-v4": {
+              "search_ms": 5.413,
+              "index_ms": 3972.6,
+              "ranked_sessions": [
+                "session_3",
+                "session_18",
+                "session_2",
+                "session_14",
+                "session_13",
+                "session_5",
+                "session_7",
+                "session_17",
+                "session_12",
+                "session_10"
+              ],
+              "metrics": {
+                "5": {
+                  "hit": 1.0,
+                  "recall_any": 1.0,
+                  "recall_all": 1.0,
+                  "mrr": 1.0,
+                  "ndcg": 1.0
+                },
+                "10": {
+                  "hit": 1.0,
+                  "recall_any": 1.0,
+                  "recall_all": 1.0,
+                  "mrr": 1.0,
+                  "ndcg": 1.0
+                }
+              },
+              "errors": 0
+            }
+          }
+        },
+        {
+          "question": "What fields would Caroline be likely to pursue in her educaton?",
+          "category": 3,
+          "n_correct_sessions": 1,
+          "n_corpus_sessions": 19,
+          "systems": {
+            "openclaw": {
+              "search_ms": 26483.486,
+              "index_ms": 31000.602,
+              "index_ms_net": 30108.71,
+              "ranked_sessions": [
+                "session_7",
+                "session_10",
+                "session_18",
+                "session_4",
+                "session_13",
+                "session_9",
+                "session_8",
+                "session_2",
+                "session_19",
+                "session_14"
+              ],
+              "metrics": {
+                "5": {
+                  "hit": 0.0,
+                  "recall_any": 0.0,
+                  "recall_all": 0.0,
+                  "mrr": 0.0,
+                  "ndcg": 0.0
+                },
+                "10": {
+                  "hit": 0.0,
+                  "recall_any": 0.0,
+                  "recall_all": 0.0,
+                  "mrr": 0.0,
+                  "ndcg": 0.0
+                }
+              },
+              "errors": 0
+            },
+            "memory-arch-v4": {
+              "search_ms": 20.061,
+              "index_ms": 3972.6,
+              "ranked_sessions": [
+                "session_4",
+                "session_13",
+                "session_7",
+                "session_9",
+                "session_14",
+                "session_3",
+                "session_5",
+                "session_16",
+                "session_11",
+                "session_8"
+              ],
+              "metrics": {
+                "5": {
+                  "hit": 0.0,
+                  "recall_any": 0.0,
+                  "recall_all": 0.0,
+                  "mrr": 0.0,
+                  "ndcg": 0.0
+                },
+                "10": {
+                  "hit": 0.0,
+                  "recall_any": 0.0,
+                  "recall_all": 0.0,
+                  "mrr": 0.0,
+                  "ndcg": 0.0
+                }
+              },
+              "errors": 0
+            }
+          }
+        },
+        {
+          "question": "Would Caroline still want to pursue counseling as a career if she hadn't received support growing up?",
+          "category": 3,
+          "n_correct_sessions": 2,
+          "n_corpus_sessions": 19,
+          "systems": {
+            "openclaw": {
+              "search_ms": 26335.74,
+              "index_ms": 31000.602,
+              "index_ms_net": 30108.71,
+              "ranked_sessions": [
+                "session_4",
+                "session_7",
+                "session_5",
+                "session_1",
+                "session_3",
+                "session_17",
+                "session_2",
+                "session_12",
+                "session_10",
+                "session_14"
+              ],
+              "metrics": {
+                "5": {
+                  "hit": 1.0,
+                  "recall_any": 1.0,
+                  "recall_all": 1.0,
+                  "mrr": 1.0,
+                  "ndcg": 0.850345
+                },
+                "10": {
+                  "hit": 1.0,
+                  "recall_any": 1.0,
+                  "recall_all": 1.0,
+                  "mrr": 1.0,
+                  "ndcg": 0.850345
+                }
+              },
+              "errors": 0
+            },
+            "memory-arch-v4": {
+              "search_ms": 25.038,
+              "index_ms": 3972.6,
+              "ranked_sessions": [
+                "session_4",
+                "session_7",
+                "session_5",
+                "session_17",
+                "session_1",
+                "session_2",
+                "session_19",
+                "session_12",
+                "session_6",
+                "session_3"
+              ],
+              "metrics": {
+                "5": {
+                  "hit": 1.0,
+                  "recall_any": 1.0,
+                  "recall_all": 0.0,
+                  "mrr": 1.0,
+                  "ndcg": 1.0
+                },
+                "10": {
+                  "hit": 1.0,
+                  "recall_any": 1.0,
+                  "recall_all": 1.0,
+                  "mrr": 1.0,
+                  "ndcg": 0.790386
+                }
+              },
+              "errors": 0
+            }
+          }
+        },
+        {
+          "question": "Would Caroline likely have Dr. Seuss books on her bookshelf?",
+          "category": 3,
+          "n_correct_sessions": 1,
+          "n_corpus_sessions": 19,
+          "systems": {
+            "openclaw": {
+              "search_ms": 26571.68,
+              "index_ms": 31000.602,
+              "index_ms_net": 30108.71,
+              "ranked_sessions": [
+                "session_7",
+                "session_6",
+                "session_10",
+                "session_18",
+                "session_8",
+                "session_3",
+                "session_4",
+                "session_13",
+                "session_14",
+                "session_12"
+              ],
+              "metrics": {
+                "5": {
+                  "hit": 1.0,
+                  "recall_any": 1.0,
+                  "recall_all": 1.0,
+                  "mrr": 0.5,
+                  "ndcg": 0.63093
+                },
+                "10": {
+                  "hit": 1.0,
+                  "recall_any": 1.0,
+                  "recall_all": 1.0,
+                  "mrr": 0.5,
+                  "ndcg": 0.63093
+                }
+              },
+              "errors": 0
+            },
+            "memory-arch-v4": {
+              "search_ms": 25.684,
+              "index_ms": 3972.6,
+              "ranked_sessions": [
+                "session_6",
+                "session_7",
+                "session_17",
+                "session_13",
+                "session_9",
+                "session_14",
+                "session_3",
+                "session_4",
+                "session_16",
+                "session_5"
+              ],
+              "metrics": {
+                "5": {
+                  "hit": 1.0,
+                  "recall_any": 1.0,
+                  "recall_all": 1.0,
+                  "mrr": 1.0,
+                  "ndcg": 1.0
+                },
+                "10": {
+                  "hit": 1.0,
+                  "recall_any": 1.0,
+                  "recall_all": 1.0,
+                  "mrr": 1.0,
+                  "ndcg": 1.0
+                }
+              },
+              "errors": 0
+            }
+          }
+        },
+        {
+          "question": "Would Caroline pursue writing as a career option?",
+          "category": 3,
+          "n_correct_sessions": 1,
+          "n_corpus_sessions": 19,
+          "systems": {
+            "openclaw": {
+              "search_ms": 26701.395,
+              "index_ms": 31000.602,
+              "index_ms_net": 30108.71,
+              "ranked_sessions": [
+                "session_4",
+                "session_7",
+                "session_18",
+                "session_1",
+                "session_15",
+                "session_14",
+                "session_10",
+                "session_13",
+                "session_8",
+                "session_6"
+              ],
+              "metrics": {
+                "5": {
+                  "hit": 1.0,
+                  "recall_any": 1.0,
+                  "recall_all": 1.0,
+                  "mrr": 0.5,
+                  "ndcg": 0.63093
+                },
+                "10": {
+                  "hit": 1.0,
+                  "recall_any": 1.0,
+                  "recall_all": 1.0,
+                  "mrr": 0.5,
+                  "ndcg": 0.63093
+                }
+              },
+              "errors": 0
+            },
+            "memory-arch-v4": {
+              "search_ms": 23.833,
+              "index_ms": 3972.6,
+              "ranked_sessions": [
+                "session_1",
+                "session_4",
+                "session_7",
+                "session_13",
+                "session_9",
+                "session_15",
+                "session_3",
+                "session_11",
+                "session_2",
+                "session_14"
+              ],
+              "metrics": {
+                "5": {
+                  "hit": 1.0,
+                  "recall_any": 1.0,
+                  "recall_all": 1.0,
+                  "mrr": 0.333333,
+                  "ndcg": 0.5
+                },
+                "10": {
+                  "hit": 1.0,
+                  "recall_any": 1.0,
+                  "recall_all": 1.0,
+                  "mrr": 0.333333,
+                  "ndcg": 0.5
+                }
+              },
+              "errors": 0
+            }
+          }
+        },
+        {
+          "question": "Would Melanie be considered a member of the LGBTQ community?",
+          "category": 3,
+          "n_correct_sessions": 0,
+          "n_corpus_sessions": 19,
+          "systems": {
+            "openclaw": {
+              "search_ms": 26863.989,
+              "index_ms": 31000.602,
+              "index_ms_net": 30108.71,
+              "ranked_sessions": [
+                "session_18",
+                "session_3",
+                "session_5",
+                "session_7",
+                "session_14",
+                "session_10",
+                "session_11",
+                "session_15",
+                "session_9",
+                "session_16"
+              ],
+              "metrics": {
+                "5": {
+                  "hit": 0.0,
+                  "recall_any": 0.0,
+                  "recall_all": 0.0,
+                  "mrr": 0.0,
+                  "ndcg": 0.0
+                },
+                "10": {
+                  "hit": 0.0,
+                  "recall_any": 0.0,
+                  "recall_all": 0.0,
+                  "mrr": 0.0,
+                  "ndcg": 0.0
+                }
+              },
+              "errors": 0
+            },
+            "memory-arch-v4": {
+              "search_ms": 14.229,
+              "index_ms": 3972.6,
+              "ranked_sessions": [
+                "session_9",
+                "session_3",
+                "session_14",
+                "session_11",
+                "session_5",
+                "session_10",
+                "session_16",
+                "session_7",
+                "session_13",
+                "session_1"
+              ],
+              "metrics": {
+                "5": {
+                  "hit": 0.0,
+                  "recall_any": 0.0,
+                  "recall_all": 0.0,
+                  "mrr": 0.0,
+                  "ndcg": 0.0
+                },
+                "10": {
+                  "hit": 0.0,
+                  "recall_any": 0.0,
+                  "recall_all": 0.0,
+                  "mrr": 0.0,
+                  "ndcg": 0.0
+                }
+              },
+              "errors": 0
+            }
+          }
+        },
+        {
+          "question": "What did the charity race raise awareness for?",
+          "category": 4,
+          "n_correct_sessions": 1,
+          "n_corpus_sessions": 19,
+          "systems": {
+            "openclaw": {
+              "search_ms": 26345.078,
+              "index_ms": 31000.602,
+              "index_ms_net": 30108.71,
+              "ranked_sessions": [
+                "session_2",
+                "session_7",
+                "session_3",
+                "session_8",
+                "session_13",
+                "session_14",
+                "session_10",
+                "session_16",
+                "session_18",
+                "session_11"
+              ],
+              "metrics": {
+                "5": {
+                  "hit": 1.0,
+                  "recall_any": 1.0,
+                  "recall_all": 1.0,
+                  "mrr": 1.0,
+                  "ndcg": 1.0
+                },
+                "10": {
+                  "hit": 1.0,
+                  "recall_any": 1.0,
+                  "recall_all": 1.0,
+                  "mrr": 1.0,
+                  "ndcg": 1.0
+                }
+              },
+              "errors": 0
+            },
+            "memory-arch-v4": {
+              "search_ms": 16.509,
+              "index_ms": 3972.6,
+              "ranked_sessions": [
+                "session_2",
+                "session_3",
+                "session_7",
+                "session_6",
+                "session_10",
+                "session_16",
+                "session_9",
+                "session_13",
+                "session_15",
+                "session_12"
+              ],
+              "metrics": {
+                "5": {
+                  "hit": 1.0,
+                  "recall_any": 1.0,
+                  "recall_all": 1.0,
+                  "mrr": 1.0,
+                  "ndcg": 1.0
+                },
+                "10": {
+                  "hit": 1.0,
+                  "recall_any": 1.0,
+                  "recall_all": 1.0,
+                  "mrr": 1.0,
+                  "ndcg": 1.0
+                }
+              },
+              "errors": 0
+            }
+          }
+        },
+        {
+          "question": "What did Melanie realize after the charity race?",
+          "category": 4,
+          "n_correct_sessions": 1,
+          "n_corpus_sessions": 19,
+          "systems": {
+            "openclaw": {
+              "search_ms": 26733.74,
+              "index_ms": 31000.602,
+              "index_ms_net": 30108.71,
+              "ranked_sessions": [
+                "session_2",
+                "session_7",
+                "session_18",
+                "session_14",
+                "session_1",
+                "session_4",
+                "session_9",
+                "session_3",
+                "session_8",
+                "session_13"
+              ],
+              "metrics": {
+                "5": {
+                  "hit": 1.0,
+                  "recall_any": 1.0,
+                  "recall_all": 1.0,
+                  "mrr": 1.0,
+                  "ndcg": 1.0
+                },
+                "10": {
+                  "hit": 1.0,
+                  "recall_any": 1.0,
+                  "recall_all": 1.0,
+                  "mrr": 1.0,
+                  "ndcg": 1.0
+                }
+              },
+              "errors": 0
+            },
+            "memory-arch-v4": {
+              "search_ms": 22.279,
+              "index_ms": 3972.6,
+              "ranked_sessions": [
+                "session_2",
+                "session_7",
+                "session_8",
+                "session_15",
+                "session_11",
+                "session_10",
+                "session_14",
+                "session_4",
+                "session_18",
+                "session_6"
+              ],
+              "metrics": {
+                "5": {
+                  "hit": 1.0,
+                  "recall_any": 1.0,
+                  "recall_all": 1.0,
+                  "mrr": 1.0,
+                  "ndcg": 1.0
+                },
+                "10": {
+                  "hit": 1.0,
+                  "recall_any": 1.0,
+                  "recall_all": 1.0,
+                  "mrr": 1.0,
+                  "ndcg": 1.0
+                }
+              },
+              "errors": 0
+            }
+          }
+        },
+        {
+          "question": "How does Melanie prioritize self-care?",
+          "category": 4,
+          "n_correct_sessions": 1,
+          "n_corpus_sessions": 19,
+          "systems": {
+            "openclaw": {
+              "search_ms": 33751.051,
+              "index_ms": 31000.602,
+              "index_ms_net": 30108.71,
+              "ranked_sessions": [
+                "session_13",
+                "session_2",
+                "session_11",
+                "session_7",
+                "session_17",
+                "session_9",
+                "session_4",
+                "session_1",
+                "session_16",
+                "session_19"
+              ],
+              "metrics": {
+                "5": {
+                  "hit": 1.0,
+                  "recall_any": 1.0,
+                  "recall_all": 1.0,
+                  "mrr": 0.5,
+                  "ndcg": 0.63093
+                },
+                "10": {
+                  "hit": 1.0,
+                  "recall_any": 1.0,
+                  "recall_all": 1.0,
+                  "mrr": 0.5,
+                  "ndcg": 0.63093
+                }
+              },
+              "errors": 0
+            },
+            "memory-arch-v4": {
+              "search_ms": 25.26,
+              "index_ms": 3972.6,
+              "ranked_sessions": [
+                "session_2",
+                "session_7",
+                "session_15",
+                "session_10",
+                "session_14",
+                "session_8",
+                "session_11",
+                "session_6",
+                "session_4",
+                "session_1"
+              ],
+              "metrics": {
+                "5": {
+                  "hit": 1.0,
+                  "recall_any": 1.0,
+                  "recall_all": 1.0,
+                  "mrr": 1.0,
+                  "ndcg": 1.0
+                },
+                "10": {
+                  "hit": 1.0,
+                  "recall_any": 1.0,
+                  "recall_all": 1.0,
+                  "mrr": 1.0,
+                  "ndcg": 1.0
+                }
+              },
+              "errors": 0
+            }
+          }
+        },
+        {
+          "question": "What are Caroline's plans for the summer?",
+          "category": 4,
+          "n_correct_sessions": 1,
+          "n_corpus_sessions": 19,
+          "systems": {
+            "openclaw": {
+              "search_ms": 27509.13,
+              "index_ms": 31000.602,
+              "index_ms_net": 30108.71,
+              "ranked_sessions": [
+                "session_2",
+                "session_12",
+                "session_16",
+                "session_10",
+                "session_11",
+                "session_15",
+                "session_9",
+                "session_6",
+                "session_4",
+                "session_19"
+              ],
+              "metrics": {
+                "5": {
+                  "hit": 1.0,
+                  "recall_any": 1.0,
+                  "recall_all": 1.0,
+                  "mrr": 1.0,
+                  "ndcg": 1.0
+                },
+                "10": {
+                  "hit": 1.0,
+                  "recall_any": 1.0,
+                  "recall_all": 1.0,
+                  "mrr": 1.0,
+                  "ndcg": 1.0
+                }
+              },
+              "errors": 0
+            },
+            "memory-arch-v4": {
+              "search_ms": 24.159,
+              "index_ms": 3972.6,
+              "ranked_sessions": [
+                "session_2",
+                "session_12",
+                "session_16",
+                "session_7",
+                "session_15",
+                "session_11",
+                "session_10",
+                "session_14",
+                "session_17",
+                "session_5"
+              ],
+              "metrics": {
+                "5": {
+                  "hit": 1.0,
+                  "recall_any": 1.0,
+                  "recall_all": 1.0,
+                  "mrr": 1.0,
+                  "ndcg": 1.0
+                },
+                "10": {
+                  "hit": 1.0,
+                  "recall_any": 1.0,
+                  "recall_all": 1.0,
+                  "mrr": 1.0,
+                  "ndcg": 1.0
+                }
+              },
+              "errors": 0
+            }
+          }
+        },
+        {
+          "question": "What type of individuals does the adoption agency Caroline is considering support?",
+          "category": 4,
+          "n_correct_sessions": 1,
+          "n_corpus_sessions": 19,
+          "systems": {
+            "openclaw": {
+              "search_ms": 26641.36,
+              "index_ms": 31000.602,
+              "index_ms_net": 30108.71,
+              "ranked_sessions": [
+                "session_2",
+                "session_19",
+                "session_17",
+                "session_13",
+                "session_15",
+                "session_14",
+                "session_11",
+                "session_8",
+                "session_6",
+                "session_1"
+              ],
+              "metrics": {
+                "5": {
+                  "hit": 1.0,
+                  "recall_any": 1.0,
+                  "recall_all": 1.0,
+                  "mrr": 1.0,
+                  "ndcg": 1.0
+                },
+                "10": {
+                  "hit": 1.0,
+                  "recall_any": 1.0,
+                  "recall_all": 1.0,
+                  "mrr": 1.0,
+                  "ndcg": 1.0
+                }
+              },
+              "errors": 0
+            },
+            "memory-arch-v4": {
+              "search_ms": 26.243,
+              "index_ms": 3972.6,
+              "ranked_sessions": [
+                "session_2",
+                "session_19",
+                "session_13",
+                "session_17",
+                "session_15",
+                "session_11",
+                "session_14",
+                "session_18",
+                "session_6",
+                "session_8"
+              ],
+              "metrics": {
+                "5": {
+                  "hit": 1.0,
+                  "recall_any": 1.0,
+                  "recall_all": 1.0,
+                  "mrr": 1.0,
+                  "ndcg": 1.0
+                },
+                "10": {
+                  "hit": 1.0,
+                  "recall_any": 1.0,
+                  "recall_all": 1.0,
+                  "mrr": 1.0,
+                  "ndcg": 1.0
+                }
+              },
+              "errors": 0
+            }
+          }
+        }
+      ]
+    },
+    "longmemeval_cleaned": {
+      "dataset": "C:\\Users\\iT STORE\\.cache\\huggingface\\hub\\datasets--xiaowu0162--longmemeval-cleaned\\snapshots\\98d7416c24c778c2fee6e6f3006e7a073259d48f\\longmemeval_s_cleaned.json",
+      "repo": "xiaowu0162/longmemeval-cleaned",
+      "file": "longmemeval_s_cleaned.json",
+      "granularity": "session",
+      "total_questions_available": 500,
+      "probe": {
+        "question_id": "e47becba",
+        "index_ms": 32346.623,
+        "search_ms": 26557.612
+      },
+      "slice_rule": "per-question OpenClaw index+search 58904ms >= 20000ms -> 12 questions (2 per task type)",
+      "n_questions": 12,
+      "summary": {
+        "openclaw": {
+          "Recall_Any@5": 0.916667,
+          "Recall_Any@10": 0.916667,
+          "Recall_All@5": 0.833333,
+          "Recall_All@10": 0.833333,
+          "NDCG@5": 0.84742,
+          "NDCG@10": 0.848622,
+          "MRR@10": 0.833333,
+          "search_p50_ms": 29307.798,
+          "search_p95_ms": 37361.042,
+          "search_mean_ms": 30456.848,
+          "index_ms": 40050.252,
+          "index_ms_net_mean": 39158.36,
+          "errors": 0,
+          "questions": 12
+        },
+        "memory-arch-v4": {
+          "Recall_Any@5": 1.0,
+          "Recall_Any@10": 1.0,
+          "Recall_All@5": 0.916667,
+          "Recall_All@10": 0.916667,
+          "NDCG@5": 0.955622,
+          "NDCG@10": 0.941585,
+          "MRR@10": 0.944444,
+          "search_p50_ms": 14.878,
+          "search_p95_ms": 35.034,
+          "search_mean_ms": 17.447,
+          "index_ms": 7892.571,
+          "errors": 0,
+          "questions": 12
+        }
+      },
+      "per_task_type": {
+        "single-session-user": {
+          "n": 2,
+          "openclaw": {
+            "Recall_Any@5": 1.0,
+            "Recall_Any@10": 1.0,
+            "Recall_All@5": 1.0,
+            "Recall_All@10": 1.0,
+            "NDCG@5": 0.815465,
+            "NDCG@10": 0.815465
+          },
+          "memory-arch-v4": {
+            "Recall_Any@5": 1.0,
+            "Recall_Any@10": 1.0,
+            "Recall_All@5": 1.0,
+            "Recall_All@10": 1.0,
+            "NDCG@5": 1.0,
+            "NDCG@10": 1.0
+          }
+        },
+        "single-session-assistant": {
+          "n": 2,
+          "openclaw": {
+            "Recall_Any@5": 1.0,
+            "Recall_Any@10": 1.0,
+            "Recall_All@5": 1.0,
+            "Recall_All@10": 1.0,
+            "NDCG@5": 1.0,
+            "NDCG@10": 1.0
+          },
+          "memory-arch-v4": {
+            "Recall_Any@5": 1.0,
+            "Recall_Any@10": 1.0,
+            "Recall_All@5": 1.0,
+            "Recall_All@10": 1.0,
+            "NDCG@5": 1.0,
+            "NDCG@10": 1.0
+          }
+        },
+        "single-session-preference": {
+          "n": 2,
+          "openclaw": {
+            "Recall_Any@5": 0.5,
+            "Recall_Any@10": 0.5,
+            "Recall_All@5": 0.5,
+            "Recall_All@10": 0.5,
+            "NDCG@5": 0.5,
+            "NDCG@10": 0.5
+          },
+          "memory-arch-v4": {
+            "Recall_Any@5": 1.0,
+            "Recall_Any@10": 1.0,
+            "Recall_All@5": 1.0,
+            "Recall_All@10": 1.0,
+            "NDCG@5": 0.75,
+            "NDCG@10": 0.75
+          }
+        },
+        "multi-session": {
+          "n": 2,
+          "openclaw": {
+            "Recall_Any@5": 1.0,
+            "Recall_Any@10": 1.0,
+            "Recall_All@5": 0.5,
+            "Recall_All@10": 0.5,
+            "NDCG@5": 0.809195,
+            "NDCG@10": 0.816409
+          },
+          "memory-arch-v4": {
+            "Recall_Any@5": 1.0,
+            "Recall_Any@10": 1.0,
+            "Recall_All@5": 0.5,
+            "Recall_All@10": 0.5,
+            "NDCG@5": 0.983734,
+            "NDCG@10": 0.899512
+          }
+        },
+        "knowledge-update": {
+          "n": 2,
+          "openclaw": {
+            "Recall_Any@5": 1.0,
+            "Recall_Any@10": 1.0,
+            "Recall_All@5": 1.0,
+            "Recall_All@10": 1.0,
+            "NDCG@5": 1.0,
+            "NDCG@10": 1.0
+          },
+          "memory-arch-v4": {
+            "Recall_Any@5": 1.0,
+            "Recall_Any@10": 1.0,
+            "Recall_All@5": 1.0,
+            "Recall_All@10": 1.0,
+            "NDCG@5": 1.0,
+            "NDCG@10": 1.0
+          }
+        },
+        "temporal-reasoning": {
+          "n": 2,
+          "openclaw": {
+            "Recall_Any@5": 1.0,
+            "Recall_Any@10": 1.0,
+            "Recall_All@5": 1.0,
+            "Recall_All@10": 1.0,
+            "NDCG@5": 0.959861,
+            "NDCG@10": 0.959861
+          },
+          "memory-arch-v4": {
+            "Recall_Any@5": 1.0,
+            "Recall_Any@10": 1.0,
+            "Recall_All@5": 1.0,
+            "Recall_All@10": 1.0,
+            "NDCG@5": 1.0,
+            "NDCG@10": 1.0
+          }
+        }
+      },
+      "per_question": [
+        {
+          "question_id": "e47becba",
+          "question_type": "single-session-user",
+          "question": "What degree did I graduate with?",
+          "n_sessions": 53,
+          "n_correct_sessions": 1,
+          "systems": {
+            "openclaw": {
+              "index_ms": 31755.856,
+              "index_ms_net": 30863.963,
+              "search_ms": 26222.905,
+              "ranked_sessions": [
+                "ultrachat_214101",
+                "answer_280352e9",
+                "02bd2b90_3",
+                "f6859b48_2",
+                "5dac7cc2_1",
+                "sharegpt_Cr2tc1f_0",
+                "d94b721b",
+                "ultrachat_359984",
+                "41abc171_4",
+                "2ae4f277_2"
+              ],
+              "metrics": {
+                "5": {
+                  "hit": 1.0,
+                  "recall_any": 1.0,
+                  "recall_all": 1.0,
+                  "mrr": 0.5,
+                  "ndcg": 0.63093
+                },
+                "10": {
+                  "hit": 1.0,
+                  "recall_any": 1.0,
+                  "recall_all": 1.0,
+                  "mrr": 0.5,
+                  "ndcg": 0.63093
+                }
+              },
+              "errors": 0
+            },
+            "memory-arch-v4": {
+              "index_ms": 8447.53,
+              "search_ms": 4.368,
+              "ranked_sessions": [
+                "answer_280352e9",
+                "02bd2b90_3",
+                "e27891d3_2",
+                "sharegpt_PdnvIns_0",
+                "ultrachat_57566",
+                "3418b277_3",
+                "ultrachat_574556",
+                "2ae4f277_2",
+                "d414cac5_4",
+                "ultrachat_359984"
+              ],
+              "metrics": {
+                "5": {
+                  "hit": 1.0,
+                  "recall_any": 1.0,
+                  "recall_all": 1.0,
+                  "mrr": 1.0,
+                  "ndcg": 1.0
+                },
+                "10": {
+                  "hit": 1.0,
+                  "recall_any": 1.0,
+                  "recall_all": 1.0,
+                  "mrr": 1.0,
+                  "ndcg": 1.0
+                }
+              },
+              "errors": 0
+            }
+          }
+        },
+        {
+          "question_id": "118b2229",
+          "question_type": "single-session-user",
+          "question": "How long is my daily commute to work?",
+          "n_sessions": 45,
+          "n_correct_sessions": 1,
+          "systems": {
+            "openclaw": {
+              "index_ms": 31685.02,
+              "index_ms_net": 30793.127,
+              "search_ms": 26489.706,
+              "ranked_sessions": [
+                "answer_40a90d51",
+                "db73b7e4_4",
+                "db50c0f6",
+                "5dce60dd",
+                "afe04238_1",
+                "ultrachat_392094",
+                "ultrachat_498215",
+                "628c958c_7",
+                "9ee69ca6_2",
+                "5209e813_2"
+              ],
+              "metrics": {
+                "5": {
+                  "hit": 1.0,
+                  "recall_any": 1.0,
+                  "recall_all": 1.0,
+                  "mrr": 1.0,
+                  "ndcg": 1.0
+                },
+                "10": {
+                  "hit": 1.0,
+                  "recall_any": 1.0,
+                  "recall_all": 1.0,
+                  "mrr": 1.0,
+                  "ndcg": 1.0
+                }
+              },
+              "errors": 0
+            },
+            "memory-arch-v4": {
+              "index_ms": 7089.562,
+              "search_ms": 7.688,
+              "ranked_sessions": [
+                "answer_40a90d51",
+                "ultrachat_392094",
+                "db73b7e4_4",
+                "afe04238_1",
+                "5dce60dd",
+                "db50c0f6",
+                "5209e813_2",
+                "sharegpt_6poO9nA_41",
+                "ultrachat_311002",
+                "7d8b5834_1"
+              ],
+              "metrics": {
+                "5": {
+                  "hit": 1.0,
+                  "recall_any": 1.0,
+                  "recall_all": 1.0,
+                  "mrr": 1.0,
+                  "ndcg": 1.0
+                },
+                "10": {
+                  "hit": 1.0,
+                  "recall_any": 1.0,
+                  "recall_all": 1.0,
+                  "mrr": 1.0,
+                  "ndcg": 1.0
+                }
+              },
+              "errors": 0
+            }
+          }
+        },
+        {
+          "question_id": "7161e7e2",
+          "question_type": "single-session-assistant",
+          "question": "I'm checking our previous chat about the shift rotation sheet for GM social media agents. Can you remind me what was the rotation for Admon on a Sunday?",
+          "n_sessions": 48,
+          "n_correct_sessions": 1,
+          "systems": {
+            "openclaw": {
+              "index_ms": 32275.852,
+              "index_ms_net": 31383.959,
+              "search_ms": 31569.751,
+              "ranked_sessions": [
+                "answer_sharegpt_5Lzox6N_0",
+                "5850de18_2",
+                "ultrachat_68050",
+                "2bd9990a_3",
+                "dba97bb1_4",
+                "ultrachat_447051",
+                "3c3fee41",
+                "6b17c99b_2",
+                "sharegpt_6kDZTZ2_0",
+                "b4f63a70_3"
+              ],
+              "metrics": {
+                "5": {
+                  "hit": 1.0,
+                  "recall_any": 1.0,
+                  "recall_all": 1.0,
+                  "mrr": 1.0,
+                  "ndcg": 1.0
+                },
+                "10": {
+                  "hit": 1.0,
+                  "recall_any": 1.0,
+                  "recall_all": 1.0,
+                  "mrr": 1.0,
+                  "ndcg": 1.0
+                }
+              },
+              "errors": 0
+            },
+            "memory-arch-v4": {
+              "index_ms": 8301.708,
+              "search_ms": 31.897,
+              "ranked_sessions": [
+                "answer_sharegpt_5Lzox6N_0",
+                "5aed819f",
+                "sharegpt_yguSguz_0",
+                "3c3fee41",
+                "3b5d9c2d",
+                "6b17c99b_2",
+                "5850de18_2",
+                "de93e859",
+                "ultrachat_68050",
+                "ultrachat_89092"
+              ],
+              "metrics": {
+                "5": {
+                  "hit": 1.0,
+                  "recall_any": 1.0,
+                  "recall_all": 1.0,
+                  "mrr": 1.0,
+                  "ndcg": 1.0
+                },
+                "10": {
+                  "hit": 1.0,
+                  "recall_any": 1.0,
+                  "recall_all": 1.0,
+                  "mrr": 1.0,
+                  "ndcg": 1.0
+                }
+              },
+              "errors": 0
+            }
+          }
+        },
+        {
+          "question_id": "c4f10528",
+          "question_type": "single-session-assistant",
+          "question": "I'm planning to visit Bandung again and I was wondering if you could remind me of the name of that restaurant in Cihampelas Walk that serves a great Nasi Goreng?",
+          "n_sessions": 44,
+          "n_correct_sessions": 1,
+          "systems": {
+            "openclaw": {
+              "index_ms": 51504.488,
+              "index_ms_net": 50612.595,
+              "search_ms": 29634.27,
+              "ranked_sessions": [
+                "answer_ultrachat_234453",
+                "107d40f0",
+                "6cf1848e_2",
+                "de55485d_1",
+                "21ff9566_2",
+                "7613d5ec_1",
+                "c8c90a81_1",
+                "5ac7f9c5_2",
+                "689fec3d_1",
+                "51c89181_1"
+              ],
+              "metrics": {
+                "5": {
+                  "hit": 1.0,
+                  "recall_any": 1.0,
+                  "recall_all": 1.0,
+                  "mrr": 1.0,
+                  "ndcg": 1.0
+                },
+                "10": {
+                  "hit": 1.0,
+                  "recall_any": 1.0,
+                  "recall_all": 1.0,
+                  "mrr": 1.0,
+                  "ndcg": 1.0
+                }
+              },
+              "errors": 0
+            },
+            "memory-arch-v4": {
+              "index_ms": 7448.186,
+              "search_ms": 11.757,
+              "ranked_sessions": [
+                "answer_ultrachat_234453",
+                "6cf1848e_2",
+                "107d40f0",
+                "7613d5ec_1",
+                "51c89181_1",
+                "367b6c01",
+                "29116b50_1",
+                "e12cfbcd",
+                "21ff9566_2",
+                "689fec3d_1"
+              ],
+              "metrics": {
+                "5": {
+                  "hit": 1.0,
+                  "recall_any": 1.0,
+                  "recall_all": 1.0,
+                  "mrr": 1.0,
+                  "ndcg": 1.0
+                },
+                "10": {
+                  "hit": 1.0,
+                  "recall_any": 1.0,
+                  "recall_all": 1.0,
+                  "mrr": 1.0,
+                  "ndcg": 1.0
+                }
+              },
+              "errors": 0
+            }
+          }
+        },
+        {
+          "question_id": "8a2466db",
+          "question_type": "single-session-preference",
+          "question": "Can you recommend some resources where I can learn more about video editing?",
+          "n_sessions": 50,
+          "n_correct_sessions": 1,
+          "systems": {
+            "openclaw": {
+              "index_ms": 46026.324,
+              "index_ms_net": 45134.432,
+              "search_ms": 28981.325,
+              "ranked_sessions": [
+                "answer_edb03329",
+                "6dcf5fa0_1",
+                "6a5b5a78",
+                "d8b3e1c8_2",
+                "sharegpt_osTHjYi_0",
+                "84f2d563_1",
+                "76967d22",
+                "9f091256_1",
+                "898bef66",
+                "3392c0c7"
+              ],
+              "metrics": {
+                "5": {
+                  "hit": 1.0,
+                  "recall_any": 1.0,
+                  "recall_all": 1.0,
+                  "mrr": 1.0,
+                  "ndcg": 1.0
+                },
+                "10": {
+                  "hit": 1.0,
+                  "recall_any": 1.0,
+                  "recall_all": 1.0,
+                  "mrr": 1.0,
+                  "ndcg": 1.0
+                }
+              },
+              "errors": 0
+            },
+            "memory-arch-v4": {
+              "index_ms": 8985.106,
+              "search_ms": 23.164,
+              "ranked_sessions": [
+                "answer_edb03329",
+                "d8b3e1c8_2",
+                "6dcf5fa0_1",
+                "6a5b5a78",
+                "3392c0c7",
+                "6be54739_3",
+                "76967d22",
+                "84f2d563_1",
+                "898bef66",
+                "sharegpt_sfofrkM_7"
+              ],
+              "metrics": {
+                "5": {
+                  "hit": 1.0,
+                  "recall_any": 1.0,
+                  "recall_all": 1.0,
+                  "mrr": 1.0,
+                  "ndcg": 1.0
+                },
+                "10": {
+                  "hit": 1.0,
+                  "recall_any": 1.0,
+                  "recall_all": 1.0,
+                  "mrr": 1.0,
+                  "ndcg": 1.0
+                }
+              },
+              "errors": 0
+            }
+          }
+        },
+        {
+          "question_id": "06878be2",
+          "question_type": "single-session-preference",
+          "question": "Can you suggest some accessories that would complement my current photography setup?",
+          "n_sessions": 48,
+          "n_correct_sessions": 1,
+          "systems": {
+            "openclaw": {
+              "index_ms": 35611.992,
+              "index_ms_net": 34720.1,
+              "search_ms": 38785.395,
+              "ranked_sessions": [
+                "8fcfbe43_2",
+                "sharegpt_GSC090N_6",
+                "ultrachat_319509",
+                "63b51f8a_1",
+                "368276ab_3",
+                "3e9fce53_1",
+                "ultrachat_556731",
+                "ca929779_1",
+                "a6074da9_1",
+                "ultrachat_448784"
+              ],
+              "metrics": {
+                "5": {
+                  "hit": 0.0,
+                  "recall_any": 0.0,
+                  "recall_all": 0.0,
+                  "mrr": 0.0,
+                  "ndcg": 0.0
+                },
+                "10": {
+                  "hit": 0.0,
+                  "recall_any": 0.0,
+                  "recall_all": 0.0,
+                  "mrr": 0.0,
+                  "ndcg": 0.0
+                }
+              },
+              "errors": 0
+            },
+            "memory-arch-v4": {
+              "index_ms": 8131.436,
+              "search_ms": 38.869,
+              "ranked_sessions": [
+                "sharegpt_GSC090N_6",
+                "ultrachat_448784",
+                "answer_555dfb94",
+                "a6074da9_1",
+                "8fcfbe43_2",
+                "3e9fce53_1",
+                "465e7ef9",
+                "sharegpt_m8q9RaM_0",
+                "sharegpt_InRLwN7_0",
+                "ultrachat_319509"
+              ],
+              "metrics": {
+                "5": {
+                  "hit": 1.0,
+                  "recall_any": 1.0,
+                  "recall_all": 1.0,
+                  "mrr": 0.333333,
+                  "ndcg": 0.5
+                },
+                "10": {
+                  "hit": 1.0,
+                  "recall_any": 1.0,
+                  "recall_all": 1.0,
+                  "mrr": 0.333333,
+                  "ndcg": 0.5
+                }
+              },
+              "errors": 0
+            }
+          }
+        },
+        {
+          "question_id": "0a995998",
+          "question_type": "multi-session",
+          "question": "How many items of clothing do I need to pick up or return from a store?",
+          "n_sessions": 44,
+          "n_correct_sessions": 3,
+          "systems": {
+            "openclaw": {
+              "index_ms": 58453.352,
+              "index_ms_net": 57561.459,
+              "search_ms": 31018.539,
+              "ranked_sessions": [
+                "answer_afa9873b_1",
+                "answer_afa9873b_3",
+                "85846900_2",
+                "answer_afa9873b_2",
+                "25091584_1",
+                "fa46a10e",
+                "sharegpt_U3S02iq_0",
+                "e6790684_1",
+                "ultrachat_331531",
+                "afbd7193_2"
+              ],
+              "metrics": {
+                "5": {
+                  "hit": 1.0,
+                  "recall_any": 1.0,
+                  "recall_all": 1.0,
+                  "mrr": 1.0,
+                  "ndcg": 0.967468
+                },
+                "10": {
+                  "hit": 1.0,
+                  "recall_any": 1.0,
+                  "recall_all": 1.0,
+                  "mrr": 1.0,
+                  "ndcg": 0.967468
+                }
+              },
+              "errors": 0
+            },
+            "memory-arch-v4": {
+              "index_ms": 8407.438,
+              "search_ms": 15.806,
+              "ranked_sessions": [
+                "answer_afa9873b_1",
+                "answer_afa9873b_2",
+                "85846900_2",
+                "answer_afa9873b_3",
+                "ultrachat_331531",
+                "e6790684_1",
+                "25091584_1",
+                "fa46a10e",
+                "439f9ed8_3",
+                "3f05c474"
+              ],
+              "metrics": {
+                "5": {
+                  "hit": 1.0,
+                  "recall_any": 1.0,
+                  "recall_all": 1.0,
+                  "mrr": 1.0,
+                  "ndcg": 0.967468
+                },
+                "10": {
+                  "hit": 1.0,
+                  "recall_any": 1.0,
+                  "recall_all": 1.0,
+                  "mrr": 1.0,
+                  "ndcg": 0.967468
+                }
+              },
+              "errors": 0
+            }
+          }
+        },
+        {
+          "question_id": "6d550036",
+          "question_type": "multi-session",
+          "question": "How many projects have I led or am currently leading?",
+          "n_sessions": 47,
+          "n_correct_sessions": 4,
+          "systems": {
+            "openclaw": {
+              "index_ms": 34391.258,
+              "index_ms_net": 33499.366,
+              "search_ms": 36195.662,
+              "ranked_sessions": [
+                "f6246b5f",
+                "answer_ec904b3c_4",
+                "528f481d_5",
+                "answer_ec904b3c_1",
+                "ultrachat_184799",
+                "answer_ec904b3c_2",
+                "dae3906e_2",
+                "eb682e52_2",
+                "2e4430d8_2",
+                "sharegpt_zciCXP1_12"
+              ],
+              "metrics": {
+                "5": {
+                  "hit": 1.0,
+                  "recall_any": 1.0,
+                  "recall_all": 0.0,
+                  "mrr": 0.5,
+                  "ndcg": 0.650921
+                },
+                "10": {
+                  "hit": 1.0,
+                  "recall_any": 1.0,
+                  "recall_all": 0.0,
+                  "mrr": 0.5,
+                  "ndcg": 0.66535
+                }
+              },
+              "errors": 0
+            },
+            "memory-arch-v4": {
+              "index_ms": 5748.175,
+              "search_ms": 6.137,
+              "ranked_sessions": [
+                "answer_ec904b3c_1",
+                "f6246b5f",
+                "ultrachat_184799",
+                "sharegpt_J7ZAFLd_0",
+                "2e4430d8_2",
+                "answer_ec904b3c_4",
+                "a9981dc6_3",
+                "dae3906e_2",
+                "sharegpt_yzR1YLf_0",
+                "sharegpt_zciCXP1_12"
+              ],
+              "metrics": {
+                "5": {
+                  "hit": 1.0,
+                  "recall_any": 1.0,
+                  "recall_all": 0.0,
+                  "mrr": 1.0,
+                  "ndcg": 1.0
+                },
+                "10": {
+                  "hit": 1.0,
+                  "recall_any": 1.0,
+                  "recall_all": 0.0,
+                  "mrr": 1.0,
+                  "ndcg": 0.831555
+                }
+              },
+              "errors": 0
+            }
+          }
+        },
+        {
+          "question_id": "6a1eabeb",
+          "question_type": "knowledge-update",
+          "question": "What was my personal best time in the charity 5K run?",
+          "n_sessions": 40,
+          "n_correct_sessions": 2,
+          "systems": {
+            "openclaw": {
+              "index_ms": 38711.539,
+              "index_ms_net": 37819.647,
+              "search_ms": 30392.613,
+              "ranked_sessions": [
+                "answer_a25d4a91_2",
+                "answer_a25d4a91_1",
+                "9b3a7f2c_1",
+                "d03995c6",
+                "4aaf678f_3",
+                "86b8dc6e",
+                "59a6150d_1",
+                "5b71808d",
+                "d3ee5958_2",
+                "sharegpt_ZWqMvoL_178"
+              ],
+              "metrics": {
+                "5": {
+                  "hit": 1.0,
+                  "recall_any": 1.0,
+                  "recall_all": 1.0,
+                  "mrr": 1.0,
+                  "ndcg": 1.0
+                },
+                "10": {
+                  "hit": 1.0,
+                  "recall_any": 1.0,
+                  "recall_all": 1.0,
+                  "mrr": 1.0,
+                  "ndcg": 1.0
+                }
+              },
+              "errors": 0
+            },
+            "memory-arch-v4": {
+              "index_ms": 7993.608,
+              "search_ms": 12.964,
+              "ranked_sessions": [
+                "answer_a25d4a91_2",
+                "answer_a25d4a91_1",
+                "d03995c6",
+                "9b3a7f2c_1",
+                "59a6150d_1",
+                "4aaf678f_3",
+                "5b71808d",
+                "d8cc8b5c_5",
+                "sharegpt_AScF7Wc_0",
+                "d3ee5958_2"
+              ],
+              "metrics": {
+                "5": {
+                  "hit": 1.0,
+                  "recall_any": 1.0,
+                  "recall_all": 1.0,
+                  "mrr": 1.0,
+                  "ndcg": 1.0
+                },
+                "10": {
+                  "hit": 1.0,
+                  "recall_any": 1.0,
+                  "recall_all": 1.0,
+                  "mrr": 1.0,
+                  "ndcg": 1.0
+                }
+              },
+              "errors": 0
+            }
+          }
+        },
+        {
+          "question_id": "6aeb4375",
+          "question_type": "knowledge-update",
+          "question": "How many Korean restaurants have I tried in my city?",
+          "n_sessions": 47,
+          "n_correct_sessions": 2,
+          "systems": {
+            "openclaw": {
+              "index_ms": 49235.637,
+              "index_ms_net": 48343.744,
+              "search_ms": 28754.001,
+              "ranked_sessions": [
+                "answer_3f9693b7_1",
+                "answer_3f9693b7_2",
+                "e47d38f4_2",
+                "sharegpt_MWlvrvZ_0",
+                "1bc87711_1",
+                "2ed7c45e_2",
+                "sharegpt_wbbH6cZ_0",
+                "03105808_2",
+                "402e0082_5",
+                "29621a34"
+              ],
+              "metrics": {
+                "5": {
+                  "hit": 1.0,
+                  "recall_any": 1.0,
+                  "recall_all": 1.0,
+                  "mrr": 1.0,
+                  "ndcg": 1.0
+                },
+                "10": {
+                  "hit": 1.0,
+                  "recall_any": 1.0,
+                  "recall_all": 1.0,
+                  "mrr": 1.0,
+                  "ndcg": 1.0
+                }
+              },
+              "errors": 0
+            },
+            "memory-arch-v4": {
+              "index_ms": 8070.549,
+              "search_ms": 23.98,
+              "ranked_sessions": [
+                "answer_3f9693b7_2",
+                "answer_3f9693b7_1",
+                "sharegpt_MWlvrvZ_0",
+                "93bed3d8_1",
+                "29621a34",
+                "2e21c7d5",
+                "sharegpt_wbbH6cZ_0",
+                "1bc87711_1",
+                "e47d38f4_2",
+                "402e0082_5"
+              ],
+              "metrics": {
+                "5": {
+                  "hit": 1.0,
+                  "recall_any": 1.0,
+                  "recall_all": 1.0,
+                  "mrr": 1.0,
+                  "ndcg": 1.0
+                },
+                "10": {
+                  "hit": 1.0,
+                  "recall_any": 1.0,
+                  "recall_all": 1.0,
+                  "mrr": 1.0,
+                  "ndcg": 1.0
+                }
+              },
+              "errors": 0
+            }
+          }
+        },
+        {
+          "question_id": "gpt4_59149c77",
+          "question_type": "temporal-reasoning",
+          "question": "How many days passed between my visit to the Museum of Modern Art (MoMA) and the 'Ancient Civilizations' exhibit at the Metropolitan Museum of Art?",
+          "n_sessions": 48,
+          "n_correct_sessions": 2,
+          "systems": {
+            "openclaw": {
+              "index_ms": 33050.875,
+              "index_ms_net": 32158.983,
+              "search_ms": 28626.077,
+              "ranked_sessions": [
+                "answer_d00ba6d0_2",
+                "9e2c2a6c_2",
+                "answer_d00ba6d0_1",
+                "ultrachat_280434",
+                "6e672b84_1",
+                "148f87a0_2",
+                "sharegpt_XlNs8Lz_199",
+                "ultrachat_510339",
+                "8d952ece_2",
+                "9242fbe3_1"
+              ],
+              "metrics": {
+                "5": {
+                  "hit": 1.0,
+                  "recall_any": 1.0,
+                  "recall_all": 1.0,
+                  "mrr": 1.0,
+                  "ndcg": 0.919721
+                },
+                "10": {
+                  "hit": 1.0,
+                  "recall_any": 1.0,
+                  "recall_all": 1.0,
+                  "mrr": 1.0,
+                  "ndcg": 0.919721
+                }
+              },
+              "errors": 0
+            },
+            "memory-arch-v4": {
+              "index_ms": 8033.445,
+              "search_ms": 13.951,
+              "ranked_sessions": [
+                "answer_d00ba6d0_2",
+                "answer_d00ba6d0_1",
+                "9e2c2a6c_2",
+                "6e672b84_1",
+                "ultrachat_280434",
+                "sharegpt_XlNs8Lz_199",
+                "148f87a0_2",
+                "54a05e72_2",
+                "9242fbe3_1",
+                "sharegpt_khOmFug_0"
+              ],
+              "metrics": {
+                "5": {
+                  "hit": 1.0,
+                  "recall_any": 1.0,
+                  "recall_all": 1.0,
+                  "mrr": 1.0,
+                  "ndcg": 1.0
+                },
+                "10": {
+                  "hit": 1.0,
+                  "recall_any": 1.0,
+                  "recall_all": 1.0,
+                  "mrr": 1.0,
+                  "ndcg": 1.0
+                }
+              },
+              "errors": 0
+            }
+          }
+        },
+        {
+          "question_id": "gpt4_f49edff3",
+          "question_type": "temporal-reasoning",
+          "question": "Which three events happened in the order from first to last: the day I helped my friend prepare the nursery, the day I helped my cousin pick out stuff for her baby shower, and the day I ordered a customized phone case for my friend's birthday?",
+          "n_sessions": 47,
+          "n_correct_sessions": 3,
+          "systems": {
+            "openclaw": {
+              "index_ms": 37900.835,
+              "index_ms_net": 37008.942,
+              "search_ms": 28811.937,
+              "ranked_sessions": [
+                "answer_3e9fce53_2",
+                "answer_3e9fce53_3",
+                "answer_3e9fce53_1",
+                "7d33fcb4_1",
+                "64574780",
+                "dc7c53fa_4",
+                "ultrachat_369361",
+                "8e226a86",
+                "4376945f",
+                "1a29bf1f"
+              ],
+              "metrics": {
+                "5": {
+                  "hit": 1.0,
+                  "recall_any": 1.0,
+                  "recall_all": 1.0,
+                  "mrr": 1.0,
+                  "ndcg": 1.0
+                },
+                "10": {
+                  "hit": 1.0,
+                  "recall_any": 1.0,
+                  "recall_all": 1.0,
+                  "mrr": 1.0,
+                  "ndcg": 1.0
+                }
+              },
+              "errors": 0
+            },
+            "memory-arch-v4": {
+              "index_ms": 8054.105,
+              "search_ms": 18.785,
+              "ranked_sessions": [
+                "answer_3e9fce53_2",
+                "answer_3e9fce53_1",
+                "answer_3e9fce53_3",
+                "dc7c53fa_4",
+                "sharegpt_nbQ5RpR_0",
+                "7d33fcb4_1",
+                "5ed144a4",
+                "ultrachat_257206",
+                "8e226a86",
+                "cbc1588c_2"
+              ],
+              "metrics": {
+                "5": {
+                  "hit": 1.0,
+                  "recall_any": 1.0,
+                  "recall_all": 1.0,
+                  "mrr": 1.0,
+                  "ndcg": 1.0
+                },
+                "10": {
+                  "hit": 1.0,
+                  "recall_any": 1.0,
+                  "recall_all": 1.0,
+                  "mrr": 1.0,
+                  "ndcg": 1.0
+                }
+              },
+              "errors": 0
+            }
+          }
+        }
+      ]
+    }
+  },
+  "cleanup": {
+    "profile_removed": true,
+    "sqlite_removed": true
+  }
+}

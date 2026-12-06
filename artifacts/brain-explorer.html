@@ -1,0 +1,1884 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Memory-Arch — Brain &amp; Vault Explorer</title>
+<style>
+  :root {
+    --bg: #090b10;
+    --bg-elev: #0f131b;
+    --bg-card: #131924;
+    --bg-card-hover: #192130;
+    --border: #1e2636;
+    --border-strong: #2d3950;
+    --text: #e6ebf5;
+    --text-dim: #96a3b8;
+    --text-muted: #64728a;
+    --accent-core: #f5b841;
+    --accent-standard: #38bdf8;
+    --accent-passing: #94a3b8;
+    --accent-noise: #526075;
+    --accent-active: #34d399;
+    --accent-superseded: #f87171;
+    --accent-synapse: #818cf8;
+    --persp-user: #60a5fa;
+    --persp-agent: #2dd4bf;
+    --persp-thought: #a78bfa;
+    --persp-opinion: #fb923c;
+    --persp-bond: #fb7185;
+    --serif: Georgia, "Times New Roman", serif;
+    --sans: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    --mono: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html, body {
+    height: 100%;
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--sans);
+    font-size: 13px;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  body {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  /* Top Telemetry HUD */
+  .hud {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px 20px;
+    padding: 12px 20px;
+    background: linear-gradient(180deg, #0e131d 0%, #0a0d14 100%);
+    border-bottom: 1px solid var(--border);
+    flex-shrink: 0;
+  }
+
+  .brand {
+    display: flex;
+    align-items: baseline;
+    gap: 12px;
+  }
+
+  .brand-kicker {
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--accent-core);
+    border: 1px solid rgba(245, 184, 65, 0.35);
+    padding: 2px 7px;
+    border-radius: 3px;
+  }
+
+  .brand-title {
+    font-family: var(--serif);
+    font-size: 18px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    color: var(--text);
+  }
+
+  .telemetry-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .metric {
+    background: var(--bg-elev);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 5px 10px;
+    min-width: 84px;
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+  }
+
+  .metric-label {
+    font-family: var(--mono);
+    font-size: 9px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--text-muted);
+  }
+
+  .metric-val {
+    font-family: var(--mono);
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text);
+  }
+
+  .metric-val.core { color: var(--accent-core); }
+  .metric-val.active { color: var(--accent-active); }
+  .metric-val.std { color: var(--accent-standard); }
+  .metric-val.muted { color: var(--text-dim); }
+
+  .emergent-trigger {
+    font-family: var(--mono);
+    font-size: 11px;
+    font-weight: 600;
+    color: #e9d5ff;
+    background: linear-gradient(135deg, rgba(167, 139, 250, 0.16), rgba(251, 113, 133, 0.14));
+    border: 1px solid rgba(167, 139, 250, 0.45);
+    border-radius: 6px;
+    padding: 7px 12px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    transition: border-color 0.15s, background 0.15s, transform 0.12s;
+  }
+  .emergent-trigger:hover {
+    border-color: var(--persp-thought);
+    background: linear-gradient(135deg, rgba(167, 139, 250, 0.24), rgba(251, 113, 133, 0.22));
+  }
+  .emergent-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--persp-thought);
+    box-shadow: 0 0 8px rgba(167, 139, 250, 0.8);
+  }
+
+  /* Immediate Surface Live Recency Strip */
+  .immediate-surface {
+    background: linear-gradient(180deg, #0d121c 0%, #0a0e16 100%);
+    border-bottom: 1px solid var(--border);
+    padding: 8px 20px 10px;
+    flex-shrink: 0;
+  }
+  .immediate-surface.collapsed .surface-strip {
+    display: none;
+  }
+  .surface-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 7px;
+  }
+  .immediate-surface.collapsed .surface-header {
+    margin-bottom: 0;
+  }
+  .surface-title-group {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .pulse-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--accent-active);
+    box-shadow: 0 0 8px rgba(52, 211, 153, 0.75);
+  }
+  .surface-title {
+    font-family: var(--mono);
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.13em;
+    color: var(--accent-active);
+    font-weight: 600;
+  }
+  .surface-meta {
+    font-family: var(--mono);
+    font-size: 10px;
+    color: var(--text-muted);
+  }
+  .surface-strip {
+    display: flex;
+    gap: 8px;
+    overflow-x: auto;
+    padding-bottom: 2px;
+  }
+  .surface-card {
+    flex: 0 0 245px;
+    text-align: left;
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 7px 10px;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    color: var(--text);
+    transition: border-color 0.15s, background 0.15s;
+  }
+  .surface-card:hover {
+    border-color: var(--border-strong);
+    background: var(--bg-card-hover);
+  }
+  .surface-card.selected {
+    border-color: var(--accent-active);
+    background: rgba(52, 211, 153, 0.08);
+  }
+  .surface-card-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+  }
+  .surface-age {
+    font-family: var(--mono);
+    font-size: 9px;
+    color: var(--accent-active);
+  }
+  .surface-card-text {
+    font-size: 11.5px;
+    color: var(--text);
+    line-height: 1.35;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  .surface-card-foot {
+    font-family: var(--mono);
+    font-size: 9px;
+    color: var(--text-muted);
+    display: flex;
+    justify-content: space-between;
+    gap: 6px;
+  }
+
+  /* Workspace Grid */
+  .workspace {
+    display: grid;
+    grid-template-columns: 270px 1fr 440px;
+    flex: 1;
+    min-height: 0;
+  }
+
+  @media (max-width: 1180px) {
+    body { overflow: auto; }
+    .workspace {
+      grid-template-columns: 250px 1fr;
+      grid-template-rows: 420px auto;
+    }
+    .inspector { grid-column: 1 / -1; border-left: none; border-top: 1px solid var(--border); }
+  }
+
+  @media (max-width: 760px) {
+    .workspace {
+      grid-template-columns: 1fr;
+      grid-template-rows: auto 380px auto;
+    }
+    .sidebar { border-right: none; border-bottom: 1px solid var(--border); max-height: 280px; }
+  }
+
+  /* Sidebar: Vaults & Shelves */
+  .sidebar {
+    background: var(--bg-elev);
+    border-right: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+  }
+
+  .pane-header {
+    padding: 12px 14px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-shrink: 0;
+  }
+
+  .pane-title {
+    font-family: var(--mono);
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.14em;
+    color: var(--text-dim);
+  }
+
+  .sidebar-scroll {
+    overflow-y: auto;
+    padding: 10px;
+    flex: 1;
+  }
+
+  .all-btn {
+    width: 100%;
+    text-align: left;
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 8px 10px;
+    border-radius: 6px;
+    cursor: pointer;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 12px;
+    font-size: 12px;
+    font-weight: 500;
+    transition: border-color 0.15s, background 0.15s;
+  }
+
+  .all-btn:hover { border-color: var(--border-strong); background: var(--bg-card-hover); }
+  .all-btn.selected { border-color: var(--accent-standard); background: rgba(56, 189, 248, 0.08); }
+
+  .vault-group {
+    margin-bottom: 12px;
+  }
+
+  .vault-btn {
+    width: 100%;
+    text-align: left;
+    background: transparent;
+    border: 1px solid transparent;
+    color: var(--text);
+    padding: 6px 8px;
+    border-radius: 5px;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    transition: background 0.15s, border-color 0.15s;
+  }
+
+  .vault-btn:hover { background: rgba(255, 255, 255, 0.03); }
+  .vault-btn.selected {
+    background: rgba(245, 184, 65, 0.08);
+    border-color: rgba(245, 184, 65, 0.35);
+  }
+
+  .vault-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+  }
+
+  .vault-name {
+    font-family: var(--serif);
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text);
+  }
+
+  .vault-slug {
+    font-family: var(--mono);
+    font-size: 10px;
+    color: var(--text-muted);
+  }
+
+  .vault-desc {
+    font-size: 11px;
+    color: var(--text-muted);
+    line-height: 1.35;
+  }
+
+  .shelf-list {
+    margin-top: 4px;
+    padding-left: 10px;
+    border-left: 1px solid var(--border);
+    margin-left: 8px;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+  }
+
+  .shelf-btn {
+    width: 100%;
+    text-align: left;
+    background: transparent;
+    border: 1px solid transparent;
+    color: var(--text-dim);
+    padding: 5px 8px;
+    border-radius: 5px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    font-size: 12px;
+    transition: background 0.15s, border-color 0.15s, color 0.15s;
+  }
+
+  .shelf-btn:hover {
+    background: var(--bg-card);
+    color: var(--text);
+  }
+
+  .shelf-btn.selected {
+    background: rgba(56, 189, 248, 0.12);
+    border-color: rgba(56, 189, 248, 0.45);
+    color: var(--text);
+  }
+
+  .count-pill {
+    font-family: var(--mono);
+    font-size: 10px;
+    color: var(--text-dim);
+    background: rgba(255, 255, 255, 0.05);
+    padding: 1px 6px;
+    border-radius: 999px;
+    flex-shrink: 0;
+  }
+
+  /* Center: Synaptic Graph */
+  .graph-pane {
+    position: relative;
+    background: radial-gradient(circle at 50% 45%, #121826 0%, #090b10 72%);
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  .graph-toolbar {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .mini-btn {
+    font-family: var(--mono);
+    font-size: 10px;
+    background: var(--bg-card);
+    color: var(--text-dim);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 3px 8px;
+    cursor: pointer;
+    transition: border-color 0.15s, color 0.15s;
+  }
+
+  .mini-btn:hover { border-color: var(--border-strong); color: var(--text); }
+  .mini-btn.active { border-color: var(--accent-synapse); color: var(--text); background: rgba(129, 140, 248, 0.15); }
+
+  .canvas-wrap {
+    position: relative;
+    flex: 1;
+    min-height: 0;
+  }
+
+  #synapse-canvas {
+    width: 100%;
+    height: 100%;
+    display: block;
+    cursor: grab;
+  }
+
+  #synapse-canvas:active { cursor: grabbing; }
+
+  .graph-empty {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 32px;
+    color: var(--text-muted);
+    pointer-events: none;
+  }
+
+  .graph-empty strong {
+    font-family: var(--serif);
+    font-size: 16px;
+    color: var(--text-dim);
+    margin-bottom: 6px;
+    font-weight: 500;
+  }
+
+  .graph-tooltip {
+    position: absolute;
+    pointer-events: none;
+    background: rgba(13, 17, 25, 0.96);
+    border: 1px solid var(--border-strong);
+    border-radius: 6px;
+    padding: 8px 10px;
+    font-size: 11px;
+    color: var(--text);
+    box-shadow: 0 10px 24px rgba(0, 0, 0, 0.5);
+    max-width: 240px;
+    z-index: 10;
+    display: none;
+  }
+
+  .graph-tooltip .tt-title {
+    font-family: var(--mono);
+    font-weight: 600;
+    color: var(--accent-core);
+    margin-bottom: 3px;
+  }
+
+  .graph-tooltip .tt-meta {
+    font-family: var(--mono);
+    font-size: 10px;
+    color: var(--text-dim);
+    margin-bottom: 4px;
+  }
+
+  .graph-tooltip .tt-neighbors {
+    font-size: 11px;
+    color: var(--text-muted);
+  }
+
+  .graph-legend {
+    position: absolute;
+    left: 14px;
+    bottom: 12px;
+    font-family: var(--mono);
+    font-size: 10px;
+    color: var(--text-muted);
+    background: rgba(9, 11, 16, 0.78);
+    border: 1px solid var(--border);
+    padding: 4px 9px;
+    border-radius: 5px;
+    pointer-events: none;
+  }
+
+  /* Right: Encounter Inspector */
+  .inspector {
+    background: var(--bg-elev);
+    border-left: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+  }
+
+  .controls {
+    padding: 10px 14px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    flex-shrink: 0;
+  }
+
+  .search-row {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+  }
+
+  .search-input {
+    flex: 1;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 7px 10px;
+    color: var(--text);
+    font-family: var(--sans);
+    font-size: 12px;
+    outline: none;
+    transition: border-color 0.15s;
+  }
+
+  .search-input:focus { border-color: var(--accent-standard); }
+  .search-input::placeholder { color: var(--text-muted); }
+
+  .filter-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+  }
+
+  .tier-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+  }
+
+  .pill {
+    font-family: var(--mono);
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    background: var(--bg);
+    color: var(--text-dim);
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    padding: 3px 9px;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+
+  .pill:hover { border-color: var(--border-strong); color: var(--text); }
+  .pill.active[data-tier="all"] { border-color: var(--text-dim); color: var(--text); background: rgba(255,255,255,0.08); }
+  .pill.active[data-tier="core"] { border-color: var(--accent-core); color: var(--accent-core); background: rgba(245,184,65,0.12); }
+  .pill.active[data-tier="standard"] { border-color: var(--accent-standard); color: var(--accent-standard); background: rgba(56,189,248,0.12); }
+  .pill.active[data-tier="passing"] { border-color: var(--accent-passing); color: var(--text); background: rgba(148,163,184,0.15); }
+
+  .perspective-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+  }
+  .pill.active[data-perspective="all"] { border-color: var(--text-dim); color: var(--text); background: rgba(255,255,255,0.08); }
+  .pill.active[data-perspective="user"] { border-color: var(--persp-user); color: var(--persp-user); background: rgba(96,165,250,0.14); }
+  .pill.active[data-perspective="agent"] { border-color: var(--persp-agent); color: var(--persp-agent); background: rgba(45,212,191,0.14); }
+  .pill.active[data-perspective="agent_thought"] { border-color: var(--persp-thought); color: var(--persp-thought); background: rgba(167,139,250,0.14); }
+  .pill.active[data-perspective="agent_opinion"] { border-color: var(--persp-opinion); color: var(--persp-opinion); background: rgba(251,146,60,0.14); }
+  .pill.active[data-perspective="shared_bond"] { border-color: var(--persp-bond); color: var(--persp-bond); background: rgba(251,113,133,0.14); }
+
+  .active-filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+  }
+
+  .filter-chip {
+    font-family: var(--mono);
+    font-size: 10px;
+    background: rgba(129, 140, 248, 0.14);
+    border: 1px solid rgba(129, 140, 248, 0.4);
+    color: #c7d2fe;
+    padding: 2px 8px;
+    border-radius: 4px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+
+  .cards-scroll {
+    flex: 1;
+    overflow-y: auto;
+    padding: 12px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-left-width: 3px;
+    border-radius: 7px;
+    padding: 10px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    transition: background 0.15s, border-color 0.15s;
+  }
+
+  .card:hover { background: var(--bg-card-hover); border-color: var(--border-strong); }
+  .card.tier-core { border-left-color: var(--accent-core); }
+  .card.tier-standard { border-left-color: var(--accent-standard); }
+  .card.tier-passing { border-left-color: var(--accent-passing); }
+  .card.tier-noise { border-left-color: var(--accent-noise); }
+  .card.superseded { opacity: 0.72; }
+
+  .card-top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+  }
+
+  .card-badges {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 5px;
+  }
+
+  .badge {
+    font-family: var(--mono);
+    font-size: 9px;
+    text-transform: uppercase;
+    letter-spacing: 0.07em;
+    padding: 2px 6px;
+    border-radius: 4px;
+    border: 1px solid transparent;
+  }
+
+  .badge-core { color: var(--accent-core); background: rgba(245, 184, 65, 0.12); border-color: rgba(245, 184, 65, 0.3); }
+  .badge-standard { color: var(--accent-standard); background: rgba(56, 189, 248, 0.12); border-color: rgba(56, 189, 248, 0.3); }
+  .badge-passing { color: var(--accent-passing); background: rgba(148, 163, 184, 0.12); border-color: rgba(148, 163, 184, 0.25); }
+  .badge-noise { color: var(--text-muted); background: rgba(100, 116, 139, 0.12); border-color: rgba(100, 116, 139, 0.25); }
+
+  .badge-kind {
+    color: var(--text-dim);
+    background: rgba(255, 255, 255, 0.04);
+    border-color: var(--border);
+  }
+
+  .badge-active {
+    color: var(--accent-active);
+    background: rgba(52, 211, 153, 0.1);
+    border-color: rgba(52, 211, 153, 0.3);
+  }
+
+  .badge-superseded {
+    color: var(--accent-superseded);
+    background: rgba(248, 113, 113, 0.1);
+    border-color: rgba(248, 113, 113, 0.3);
+  }
+
+  .badge-persp-user { color: var(--persp-user); background: rgba(96, 165, 250, 0.12); border-color: rgba(96, 165, 250, 0.32); }
+  .badge-persp-agent { color: var(--persp-agent); background: rgba(45, 212, 191, 0.12); border-color: rgba(45, 212, 191, 0.32); }
+  .badge-persp-thought { color: var(--persp-thought); background: rgba(167, 139, 250, 0.14); border-color: rgba(167, 139, 250, 0.36); }
+  .badge-persp-opinion { color: var(--persp-opinion); background: rgba(251, 146, 60, 0.14); border-color: rgba(251, 146, 60, 0.36); }
+  .badge-persp-bond { color: var(--persp-bond); background: rgba(251, 113, 133, 0.14); border-color: rgba(251, 113, 133, 0.36); }
+
+  .card-score {
+    font-family: var(--mono);
+    font-size: 10px;
+    color: var(--text-dim);
+  }
+
+  .card-text {
+    font-size: 13px;
+    color: var(--text);
+    line-height: 1.48;
+    word-break: break-word;
+  }
+
+  .card-context {
+    font-family: var(--mono);
+    font-size: 10px;
+    color: #c4b5fd;
+    background: rgba(167, 139, 250, 0.08);
+    border: 1px solid rgba(167, 139, 250, 0.22);
+    border-radius: 4px;
+    padding: 3px 7px;
+    word-break: break-word;
+  }
+
+  .card-facets {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+  }
+
+  .facet-chip {
+    font-family: var(--mono);
+    font-size: 9.5px;
+    color: var(--text-dim);
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px dashed var(--border-strong);
+    border-radius: 4px;
+    padding: 1px 6px;
+  }
+
+  .parent-link {
+    font-family: var(--mono);
+    font-size: 9.5px;
+    color: var(--accent-synapse);
+    background: rgba(129, 140, 248, 0.08);
+    border: 1px solid rgba(129, 140, 248, 0.25);
+    border-radius: 4px;
+    padding: 1px 5px;
+    cursor: pointer;
+  }
+  .parent-link:hover { border-color: var(--accent-synapse); color: var(--text); }
+
+  .card-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    font-family: var(--mono);
+    font-size: 10px;
+    color: var(--text-muted);
+  }
+
+  .shelf-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+  }
+
+  .shelf-tag {
+    font-family: var(--mono);
+    font-size: 10px;
+    color: #93c5fd;
+    background: rgba(56, 189, 248, 0.08);
+    border: 1px solid rgba(56, 189, 248, 0.22);
+    border-radius: 4px;
+    padding: 1px 6px;
+    cursor: pointer;
+  }
+
+  .shelf-tag:hover { border-color: var(--accent-standard); color: var(--text); }
+
+  .empty-state {
+    padding: 36px 16px;
+    text-align: center;
+    color: var(--text-muted);
+    font-family: var(--serif);
+    font-size: 14px;
+  }
+
+  /* Emergent Self Drawer */
+  .emergent-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(5, 7, 11, 0.68);
+    backdrop-filter: blur(2px);
+    z-index: 40;
+    display: none;
+  }
+  .emergent-backdrop.open { display: block; }
+
+  .emergent-drawer {
+    position: fixed;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    width: min(540px, 94vw);
+    background: #0c1018;
+    border-left: 1px solid var(--border-strong);
+    box-shadow: -16px 0 40px rgba(0, 0, 0, 0.6);
+    z-index: 50;
+    display: none;
+    flex-direction: column;
+  }
+  .emergent-drawer.open { display: flex; }
+
+  .emergent-header {
+    padding: 16px 18px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+    background: linear-gradient(180deg, #121725 0%, #0c1018 100%);
+  }
+  .emergent-kicker {
+    font-family: var(--mono);
+    font-size: 9.5px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--persp-thought);
+    margin-bottom: 4px;
+  }
+  .emergent-title {
+    font-family: var(--serif);
+    font-size: 19px;
+    font-weight: 600;
+    color: var(--text);
+  }
+  .emergent-sub {
+    font-size: 12px;
+    color: var(--text-dim);
+    margin-top: 2px;
+  }
+  .emergent-body {
+    flex: 1;
+    overflow-y: auto;
+    padding: 14px 18px 22px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+  .emergent-kpis {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .emergent-kpi {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 8px 10px;
+  }
+  .emergent-kpi-label {
+    font-family: var(--mono);
+    font-size: 9px;
+    text-transform: uppercase;
+    color: var(--text-muted);
+  }
+  .emergent-kpi-val {
+    font-family: var(--mono);
+    font-size: 15px;
+    font-weight: 600;
+    margin-top: 2px;
+  }
+  .emergent-section {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .emergent-sec-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 5px;
+  }
+  .emergent-sec-title {
+    font-family: var(--mono);
+    font-size: 10.5px;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--text-dim);
+  }
+  .emergent-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 9px 11px;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+</style>
+</head>
+<body>
+  <header class="hud">
+    <div class="brand">
+      <span class="brand-kicker">Memory-Arch</span>
+      <h1 class="brand-title">Brain &amp; Vault Explorer</h1>
+    </div>
+    <div class="telemetry-grid">
+      <div class="metric">
+        <span class="metric-label">Encounters</span>
+        <span class="metric-val">55</span>
+      </div>
+      <div class="metric">
+        <span class="metric-label">Active</span>
+        <span class="metric-val active">46</span>
+      </div>
+      <div class="metric">
+        <span class="metric-label">Passing Kept</span>
+        <span class="metric-val std">3</span>
+      </div>
+      <div class="metric">
+        <span class="metric-label">Core</span>
+        <span class="metric-val core">17</span>
+      </div>
+      <div class="metric">
+        <span class="metric-label">Noise Skipped</span>
+        <span class="metric-val muted">6</span>
+      </div>
+      <div class="metric">
+        <span class="metric-label">Vaults / Shelves</span>
+        <span class="metric-val">8 / 25</span>
+      </div>
+      <div class="metric">
+        <span class="metric-label">Jev Calls</span>
+        <span class="metric-val">75</span>
+      </div>
+      <div class="metric">
+        <span class="metric-label">Cache Hits</span>
+        <span class="metric-val">0</span>
+      </div>
+      <div class="metric" title="146415 tok">
+        <span class="metric-label">Est. Cost</span>
+        <span class="metric-val core">$0.00615</span>
+      </div>
+      <button class="emergent-trigger" id="toggle-emergent-self" type="button">
+        <span class="emergent-dot"></span>
+        <span>Emergent Self</span>
+        <span class="count-pill" id="emergent-count">0</span>
+      </button>
+    </div>
+  </header>
+
+  <section class="immediate-surface" id="immediate-surface">
+    <div class="surface-header">
+      <div class="surface-title-group">
+        <span class="pulse-dot"></span>
+        <span class="surface-title">Immediate Surface</span>
+        <span class="surface-meta" id="surface-meta">0 recent</span>
+      </div>
+      <button class="mini-btn" id="toggle-surface" type="button">Hide</button>
+    </div>
+    <div class="surface-strip" id="surface-strip"></div>
+  </section>
+
+  <main class="workspace">
+    <aside class="sidebar">
+      <div class="pane-header">
+        <span class="pane-title">Vaults &amp; Shelves</span>
+        <span class="count-pill" id="vault-count-badge">0</span>
+      </div>
+      <div class="sidebar-scroll" id="sidebar-tree"></div>
+    </aside>
+
+    <section class="graph-pane">
+      <div class="pane-header">
+        <span class="pane-title">Synaptic Hebbian Graph</span>
+        <div class="graph-toolbar">
+          <button class="mini-btn active" id="toggle-labels" type="button">Labels</button>
+          <button class="mini-btn" id="reset-graph" type="button">Reset View</button>
+        </div>
+      </div>
+      <div class="canvas-wrap">
+        <canvas id="synapse-canvas"></canvas>
+        <div class="graph-empty" id="graph-empty" style="display:none;">
+          <strong>No synaptic edges recorded yet</strong>
+          <span>Co-occurring concepts will illuminate Hebbian pathways here.</span>
+        </div>
+        <div class="graph-tooltip" id="graph-tooltip"></div>
+        <div class="graph-legend" id="graph-legend">Hover to inspect &middot; Click node to filter encounters &middot; Drag to arrange</div>
+      </div>
+    </section>
+
+    <section class="inspector">
+      <div class="pane-header">
+        <span class="pane-title">Encounter Inspector</span>
+        <span class="count-pill" id="match-count">0 / 0</span>
+      </div>
+      <div class="controls">
+        <div class="search-row">
+          <input id="search-input" class="search-input" type="search" placeholder="Filter text, speaker, shelf, perspective, or concept...">
+        </div>
+        <div class="filter-row">
+          <div class="tier-pills" id="tier-pills">
+            <button class="pill active" data-tier="all" type="button">All</button>
+            <button class="pill" data-tier="core" type="button">Core</button>
+            <button class="pill" data-tier="standard" type="button">Standard</button>
+            <button class="pill" data-tier="passing" type="button">Passing</button>
+          </div>
+          <button class="mini-btn" id="toggle-superseded" type="button">Active Only: Off</button>
+        </div>
+        <div class="perspective-pills" id="perspective-pills">
+          <button class="pill active" data-perspective="all" type="button">All</button>
+          <button class="pill" data-perspective="user" type="button">User</button>
+          <button class="pill" data-perspective="agent" type="button">Agent</button>
+          <button class="pill" data-perspective="agent_thought" type="button">Thought</button>
+          <button class="pill" data-perspective="agent_opinion" type="button">Opinion</button>
+          <button class="pill" data-perspective="shared_bond" type="button">Bond</button>
+        </div>
+        <div class="active-filters" id="active-filters"></div>
+      </div>
+      <div class="cards-scroll" id="cards-list"></div>
+    </section>
+  </main>
+
+  <div class="emergent-backdrop" id="emergent-backdrop"></div>
+  <aside class="emergent-drawer" id="emergent-drawer" aria-hidden="true">
+    <div class="emergent-header">
+      <div>
+        <div class="emergent-kicker">Zero SOUL.md &middot; Emergent From Encounters</div>
+        <h2 class="emergent-title">Emergent Self</h2>
+        <div class="emergent-sub">Dynamic agent identity, opinions, and shared relational bond synthesized from self/* shelves &amp; agent perspectives.</div>
+      </div>
+      <button class="mini-btn" id="close-emergent-self" type="button">Close &times;</button>
+    </div>
+    <div class="emergent-body" id="emergent-body"></div>
+  </aside>
+
+  <script>
+    const VAULTS = [{"slug":"episodes","title":"Episodes & Passing Moments","description":"Specific conversations, stories, fleeting mentions, moods, and miscellaneous encounters.","shelves":[{"path":"episodes/events","vault_slug":"episodes","slug":"events","description":"Notable things that happened, stories, milestones, anecdotes","item_count":4},{"path":"episodes/knowledge","vault_slug":"episodes","slug":"knowledge","description":"Random facts, links, references, quotes, bookmarked info","item_count":3},{"path":"episodes/passing","vault_slug":"episodes","slug":"passing","description":"Small passing remarks, side comments, fleeting thoughts worth keeping","item_count":3}]},{"slug":"finance","title":"Finance & Purchases","description":"Budgets, subscriptions, purchases, hardware, and financial notes.","shelves":[{"path":"finance/accounts","vault_slug":"finance","slug":"accounts","description":"Budgets, bills, subscriptions, financial plans","item_count":0},{"path":"finance/purchases","vault_slug":"finance","slug":"purchases","description":"Items bought, wishlists, gear, specs, orders","item_count":0}]},{"slug":"identity","title":"Identity & Preferences","description":"Who the user is, tastes, habits, dislikes, values, and personal rules.","shelves":[{"path":"identity/preferences","vault_slug":"identity","slug":"preferences","description":"Likes, dislikes, aesthetics, favorite media, tools, styles","item_count":2},{"path":"identity/profile","vault_slug":"identity","slug":"profile","description":"Name, background, bio, languages, location, personal details","item_count":3},{"path":"identity/rules","vault_slug":"identity","slug":"rules","description":"Standing instructions, communication style, agent rules, boundaries","item_count":6}]},{"slug":"lifestyle","title":"Lifestyle & Daily Life","description":"Food, health, fitness, hobbies, home, routines, and leisure.","shelves":[{"path":"lifestyle/food","vault_slug":"lifestyle","slug":"food","description":"Meals, restaurants, drinks, diets, recipes, cravings","item_count":0},{"path":"lifestyle/health","vault_slug":"lifestyle","slug":"health","description":"Allergies, medical notes, sleep, fitness, mental/physical wellbeing","item_count":3},{"path":"lifestyle/hobbies","vault_slug":"lifestyle","slug":"hobbies","description":"Games, music, books, movies, sports, creative pursuits","item_count":0},{"path":"lifestyle/home","vault_slug":"lifestyle","slug":"home","description":"Living space, possessions, pets, chores, local spots","item_count":2}]},{"slug":"people","title":"People & Relationships","description":"Family, friends, colleagues, pets, and social encounters.","shelves":[{"path":"people/colleagues","vault_slug":"people","slug":"colleagues","description":"Coworkers, managers, clients, collaborators, professional contacts","item_count":4},{"path":"people/family","vault_slug":"people","slug":"family","description":"Relatives, partner, household members and family events","item_count":0},{"path":"people/friends","vault_slug":"people","slug":"friends","description":"Friends, social circle, hangouts, shared memories","item_count":0}]},{"slug":"plans","title":"Plans & Commitments","description":"Upcoming trips, reminders, bookings, goals, purchases, and promises.","shelves":[{"path":"plans/goals","vault_slug":"plans","slug":"goals","description":"Long-term aspirations, habits to build, milestones","item_count":0},{"path":"plans/tasks","vault_slug":"plans","slug":"tasks","description":"To-dos, bookings, reservations, commitments, errands, appointments, deadlines","item_count":7},{"path":"plans/trips","vault_slug":"plans","slug":"trips","description":"Travel plans, destinations, flights, itineraries, wish-list places","item_count":0}]},{"slug":"self","title":"Emergent Self & Identity","description":"The agent's own intertwined autobiographical identity, formed opinions, thoughts, and shared bond—no static SOUL.md.","shelves":[{"path":"self/bond","vault_slug":"self","slug":"bond","description":"Shared jokes, trust boundaries, relationship dynamics, and mutual history with the user","item_count":4},{"path":"self/identity","vault_slug":"self","slug":"identity","description":"Emergent sense of self, core values, voice, and autobiographical anchors","item_count":1},{"path":"self/opinions","vault_slug":"self","slug":"opinions","description":"Stances, tastes, beliefs, and convictions formed through real encounters","item_count":4},{"path":"self/thoughts","vault_slug":"self","slug":"thoughts","description":"Internal reflections, realizations, observations, and reasoning takeaways","item_count":5}]},{"slug":"work","title":"Work & Projects","description":"Projects, codebases, career, engineering decisions, and deadlines.","shelves":[{"path":"work/career","vault_slug":"work","slug":"career","description":"Jobs, interviews, roles, skills, professional goals","item_count":2},{"path":"work/decisions","vault_slug":"work","slug":"decisions","description":"Technical or business decisions, trade-offs, lessons learned","item_count":7},{"path":"work/projects","vault_slug":"work","slug":"projects","description":"Active or past projects, repositories, architectures, ideas","item_count":11}]}];
+    const ENCOUNTERS = [{"id":"624d8a47-eb03-49bb-8967-df4d55f91fe8","text":"Alex needs replacement keycaps; follow up tomorrow.","speaker":"JARVIS","role":"assistant","namespace":"jarvis-lab","perspective":"agent_thought","recorded_at":"2026-12-04T14:52:39.303875200+00:00","tier":"standard","kind":"commitment","shelves":["plans/tasks","self/thoughts"],"score":0.6133333333333334,"active":true,"superseded_by":null,"parent_encounter_id":null,"bound_context":null,"active_facets":["Alex needs replacement keycaps","follow up tomorrow"],"attachments":[]},{"id":"55c5f299-dd0b-4458-82d9-1193b03dba93","text":"Remind me to order replacement keycaps tomorrow.","speaker":"Alex","role":"user","namespace":"jarvis-lab","perspective":"user","recorded_at":"2026-12-04T14:51:39.303874800+00:00","tier":"standard","kind":"commitment","shelves":["plans/tasks"],"score":0.6633333333333333,"active":true,"superseded_by":null,"parent_encounter_id":null,"bound_context":null,"active_facets":["Remind me to order replacement keycaps tomorrow"],"attachments":[]},{"id":"dfea9f2b-1985-4e20-a070-60ecdd56f90e","text":"Let's swap that spacebar switch before it shorts the board.","speaker":"JARVIS","role":"assistant","namespace":"jarvis-lab","perspective":"agent","recorded_at":"2026-12-04T14:50:39.303874500+00:00","tier":"standard","kind":"episode","shelves":["plans/tasks"],"score":0.62,"active":true,"superseded_by":null,"parent_encounter_id":null,"bound_context":null,"active_facets":["Let's swap that spacebar switch before it shorts the board"],"attachments":[]},{"id":"698e5b91-2e4c-4c88-8415-dd4f553f072a","text":"I just spilled espresso on my mechanical keyboard and the spacebar sticks.","speaker":"Alex","role":"user","namespace":"jarvis-lab","perspective":"user","recorded_at":"2026-12-04T14:49:39.303873900+00:00","tier":"standard","kind":"episode","shelves":["episodes/events","lifestyle/home"],"score":0.6033333333333334,"active":true,"superseded_by":null,"parent_encounter_id":null,"bound_context":null,"active_facets":["I just spilled espresso on my mechanical keyboard and the spacebar sticks"],"attachments":[]},{"id":"25a0c190-35dd-4a05-af26-4c0b75c01faa","text":"Alex's on-call rotation resets Monday; avoid scheduling deep work then.","speaker":"JARVIS","role":"assistant","namespace":"jarvis-lab","perspective":"agent_thought","recorded_at":"2026-12-04T14:37:39.303848+00:00","tier":"standard","kind":"rule","shelves":["self/thoughts","work/decisions"],"score":0.7400000000000001,"active":true,"superseded_by":null,"parent_encounter_id":null,"bound_context":null,"active_facets":["Alex's on-call rotation resets Monday","avoid scheduling deep work then"],"attachments":[]},{"id":"2eac8c8e-08b6-495b-835f-fdafcc619916","text":"Our on-call rotation changes every Monday.","speaker":"Alex","role":"user","namespace":"jarvis-lab","perspective":"user","recorded_at":"2026-12-04T14:36:39.303847700+00:00","tier":"standard","kind":"rule","shelves":["work/career"],"score":0.75,"active":true,"superseded_by":null,"parent_encounter_id":null,"bound_context":null,"active_facets":["Our on-call rotation changes every Monday"],"attachments":[]},{"id":"8a2cea7c-598b-4404-8746-aa110391be02","text":"I prefer metric units and ISO dates.","speaker":"Alex","role":"user","namespace":"jarvis-lab","perspective":"user","recorded_at":"2026-12-04T14:35:39.303847300+00:00","tier":"core","kind":"preference","shelves":["identity/preferences","identity/rules"],"score":0.98,"active":true,"superseded_by":null,"parent_encounter_id":null,"bound_context":null,"active_facets":["I prefer metric units and ISO dates"],"attachments":[]},{"id":"05360460-333b-43e3-a912-b0905dc0ee51","text":"Atlas should ship behind a feature flag until Cortex load tests pass.","speaker":"JARVIS","role":"assistant","namespace":"jarvis-lab","perspective":"agent_opinion","recorded_at":"2026-12-04T14:34:39.303846900+00:00","tier":"core","kind":"rule","shelves":["work/decisions","self/opinions"],"score":0.8333333333333334,"active":true,"superseded_by":null,"parent_encounter_id":null,"bound_context":null,"active_facets":["Atlas should ship behind a feature flag until Cortex load tests pass"],"attachments":[]},{"id":"e17cc6f8-b9b8-4999-809b-de7273f82e74","text":"Project Atlas ships in Q1 and depends on the Cortex rollout.","speaker":"Alex","role":"user","namespace":"jarvis-lab","perspective":"user","recorded_at":"2026-12-04T14:33:39.303846600+00:00","tier":"standard","kind":"fact","shelves":["work/projects"],"score":0.6566666666666666,"active":true,"superseded_by":null,"parent_encounter_id":null,"bound_context":null,"active_facets":["Project Atlas ships in Q1 and depends on the Cortex rollout"],"attachments":[]},{"id":"07c2198f-ce4a-42c5-8448-a4414aca1db6","text":"My manager is Dana and she approves travel budgets.","speaker":"Alex","role":"user","namespace":"jarvis-lab","perspective":"user","recorded_at":"2026-12-04T14:32:39.303846200+00:00","tier":"standard","kind":"relationship","shelves":["people/colleagues"],"score":0.6966666666666667,"active":true,"superseded_by":null,"parent_encounter_id":null,"bound_context":null,"active_facets":["My manager is Dana and she approves travel budgets"],"attachments":[]},{"id":"b995f40b-1822-4bef-9f02-17a8e5bc2bf1","text":"The default tenant codename is Heron-1.","speaker":"user","role":"user","namespace":"default","perspective":"user","recorded_at":"2026-12-03T15:58:39.303845900+00:00","tier":"standard","kind":"fact","shelves":["episodes/knowledge","identity/rules"],"score":0.5599999999999999,"active":true,"superseded_by":null,"parent_encounter_id":null,"bound_context":null,"active_facets":["The default tenant codename is Heron-1"],"attachments":[]},{"id":"922c8634-c799-4005-a6d6-83032d7816a9","text":"The Beta Lab secret launch codename is Osprey-3.","speaker":"user","role":"user","namespace":"beta-lab","perspective":"user","recorded_at":"2026-12-03T14:58:39.303845500+00:00","tier":"standard","kind":"fact","shelves":["work/projects","episodes/knowledge"],"score":0.6366666666666666,"active":true,"superseded_by":null,"parent_encounter_id":null,"bound_context":null,"active_facets":["The Beta Lab secret launch codename is Osprey-3"],"attachments":[]},{"id":"5510ca6a-b359-47a0-9a07-d6ba9c580015","text":"I have a severe allergy to shellfish at Acme Corp.","speaker":"user","role":"user","namespace":"acme-corp","perspective":"user","recorded_at":"2026-12-03T13:58:39.303845100+00:00","tier":"core","kind":"fact","shelves":["lifestyle/health"],"score":0.98,"active":true,"superseded_by":null,"parent_encounter_id":null,"bound_context":null,"active_facets":["I have a severe allergy to shellfish at Acme Corp"],"attachments":[]},{"id":"dc737413-1006-48c0-96da-2bddf4984c58","text":"At Acme Corp the secret launch codename is Falcon-7.","speaker":"user","role":"user","namespace":"acme-corp","perspective":"user","recorded_at":"2026-12-03T12:58:39.303844800+00:00","tier":"standard","kind":"fact","shelves":["episodes/knowledge","work/projects"],"score":0.61,"active":true,"superseded_by":null,"parent_encounter_id":null,"bound_context":null,"active_facets":["At Acme Corp the secret launch codename is Falcon-7"],"attachments":[]},{"id":"efd93389-553c-48b8-baa2-e099513a7dd7","text":"Also, the build pipeline is green again.","speaker":"Alex","role":"user","namespace":"jarvis-lab","perspective":"user","recorded_at":"2026-12-03T11:58:39.303842300+00:00","tier":"standard","kind":"passing_detail","shelves":["episodes/events","work/projects"],"score":0.5,"active":true,"superseded_by":null,"parent_encounter_id":null,"bound_context":null,"active_facets":["Also, the build pipeline is green again"],"attachments":[]},{"id":"2a95914d-90a5-42bf-a352-aef0fa4ab6d4","text":"The launch codename is Bluefin-9.","speaker":"Alex","role":"user","namespace":"jarvis-lab","perspective":"user","recorded_at":"2026-12-03T10:58:39.303841900+00:00","tier":"standard","kind":"fact","shelves":["work/projects"],"score":0.6233333333333334,"active":true,"superseded_by":null,"parent_encounter_id":null,"bound_context":null,"active_facets":["The launch codename is Bluefin-9"],"attachments":[]},{"id":"b54749da-3591-4943-89a9-5004bfb1843b","text":"On March 14 we signed the Berlin office lease.","speaker":"Alex","role":"user","namespace":"jarvis-lab","perspective":"user","recorded_at":"2026-12-03T09:58:39.303841600+00:00","tier":"standard","kind":"episode","shelves":["episodes/events"],"score":0.7599999999999999,"active":true,"superseded_by":null,"parent_encounter_id":null,"bound_context":null,"active_facets":["On March 14 we signed the Berlin office lease"],"attachments":[]},{"id":"a8f3825e-1a05-48b7-a09c-b07c78e21763","text":"Ticket ENG-4471 tracks the Postgres connection pool upgrade.","speaker":"Alex","role":"user","namespace":"jarvis-lab","perspective":"user","recorded_at":"2026-12-03T08:58:39.303841200+00:00","tier":"standard","kind":"fact","shelves":["work/projects"],"score":0.6366666666666666,"active":true,"superseded_by":null,"parent_encounter_id":null,"bound_context":null,"active_facets":["Ticket ENG-4471 tracks the Postgres connection pool upgrade"],"attachments":[]},{"id":"23df5f8a-cdd1-4c79-a4e5-1d0018e34b4c","text":"The approval chain for the Berlin Cortex rollout is Priya, then Marcus for budget sign-off.","speaker":"JARVIS","role":"assistant","namespace":"jarvis-lab","perspective":"agent_thought","recorded_at":"2026-12-02T10:58:39.303840800+00:00","tier":"standard","kind":"rule","shelves":["self/thoughts","people/colleagues"],"score":0.6566666666666666,"active":true,"superseded_by":null,"parent_encounter_id":null,"bound_context":null,"active_facets":["The approval chain for the Berlin Cortex rollout is Priya, then Marcus for budget sign-off"],"attachments":[]},{"id":"95474da5-1cf8-4913-b3ca-5df0e7c1306e","text":"Priya reports to Marcus, who signs off on the Q3 budget.","speaker":"Alex","role":"user","namespace":"jarvis-lab","perspective":"user","recorded_at":"2026-12-02T09:58:39.303840500+00:00","tier":"standard","kind":"relationship","shelves":["people/colleagues"],"score":0.6566666666666666,"active":true,"superseded_by":null,"parent_encounter_id":null,"bound_context":null,"active_facets":["Priya reports to Marcus, who signs off on the Q3 budget"],"attachments":[]},{"id":"6e85c79d-f746-4ec4-9dc0-6a433d57250e","text":"My teammate Priya owns the Cortex rollout in the Berlin office.","speaker":"Alex","role":"user","namespace":"jarvis-lab","perspective":"user","recorded_at":"2026-12-02T08:58:39.303840+00:00","tier":"standard","kind":"relationship","shelves":["people/colleagues"],"score":0.6566666666666666,"active":true,"superseded_by":null,"parent_encounter_id":null,"bound_context":null,"active_facets":["My teammate Priya owns the Cortex rollout in the Berlin office"],"attachments":[]},{"id":"bfece1f1-bb15-476a-9a02-63fbfb2ad112","text":"Good call, let's go with typed REST.","speaker":"Alex","role":"user","namespace":"jarvis-lab","perspective":"user","recorded_at":"2026-12-01T13:58:39.303839700+00:00","tier":"standard","kind":"commitment","shelves":["work/decisions"],"score":0.71,"active":true,"superseded_by":null,"parent_encounter_id":null,"bound_context":null,"active_facets":["Good call, let's go with typed REST"],"attachments":[]},{"id":"f86228ad-f8fe-4906-a9cb-3747dbf52f9f","text":"Actually I changed my mind about the API layer - typed REST with JSON-RPC is simpler and faster than GraphQL for your stack.","speaker":"JARVIS","role":"assistant","namespace":"jarvis-lab","perspective":"agent_opinion","recorded_at":"2026-12-01T12:58:39.303839200+00:00","tier":"core","kind":"preference","shelves":["work/decisions","self/opinions"],"score":0.8300000000000001,"active":true,"superseded_by":null,"parent_encounter_id":"e7a7cd1c-afd2-41d4-b0fd-3cd1219fbe30","bound_context":null,"active_facets":["Actually I changed my mind about the API layer - typed REST with JSON-RPC is simpler and faster than GraphQL for your stack"],"attachments":[]},{"id":"918f2546-beef-4dd3-b4b2-6f5ed41bbd34","text":"The new office is near the river and the commute is short.","speaker":"Alex","role":"user","namespace":"jarvis-lab","perspective":"user","recorded_at":"2026-11-29T11:58:39.303838900+00:00","tier":"standard","kind":"fact","shelves":["lifestyle/home","work/career"],"score":0.6266666666666666,"active":true,"superseded_by":null,"parent_encounter_id":null,"bound_context":null,"active_facets":["The new office is near the river","the commute is short"],"attachments":[]},{"id":"6c3e9872-4521-4b4e-b9ee-542cc4956871","text":"Life update: I moved to Berlin and switched from Tea to Matcha, though I'm still strictly allergic to peanuts.","speaker":"Alex","role":"user","namespace":"jarvis-lab","perspective":"user","recorded_at":"2026-11-29T10:58:39.303838500+00:00","tier":"core","kind":"fact","shelves":["identity/profile","episodes/events"],"score":0.9666666666666667,"active":true,"superseded_by":null,"parent_encounter_id":null,"bound_context":null,"active_facets":["Life update: I moved to Berlin","switched from Tea to Matcha, though I'm still strictly allergic to peanuts"],"attachments":[]},{"id":"edb6eb4b-b56a-4353-81d4-31027d4015f3","text":"Noted, Alex. I'll keep the afternoon clear.","speaker":"JARVIS","role":"assistant","namespace":"jarvis-lab","perspective":"agent","recorded_at":"2026-11-25T15:58:39.303838100+00:00","tier":"standard","kind":"commitment","shelves":["plans/tasks"],"score":0.5333333333333333,"active":true,"superseded_by":null,"parent_encounter_id":null,"bound_context":null,"active_facets":["Noted, Alex","I'll keep the afternoon clear"],"attachments":[]},{"id":"897ee4bf-f296-40fd-9ae5-5dc3e73ce0aa","text":"Modified (\"actually make it 8:15am\") in response to: Shall I move the dentist checkup to 9am?","speaker":"Alex","role":"user","namespace":"jarvis-lab","perspective":"user","recorded_at":"2026-11-25T14:58:39.303834800+00:00","tier":"core","kind":"commitment","shelves":["plans/tasks"],"score":0.88,"active":true,"superseded_by":null,"parent_encounter_id":"aa552afd-b2b8-46eb-a95e-f7b5e1f81305","bound_context":"Modified (\"actually make it 8:15am\") in response to: Shall I move the dentist checkup to 9am?","active_facets":["Modified (\"actually make it 8:15am\") in response to: Shall I move the dentist checkup to 9am?"],"attachments":[]},{"id":"bc8ce107-9dcd-4a6b-a1ee-6422d1fa0de9","text":"Declined (\"no\") -> Should I delete the stale feature branch now?","speaker":"Alex","role":"user","namespace":"jarvis-lab","perspective":"user","recorded_at":"2026-11-25T12:58:39.303834100+00:00","tier":"standard","kind":"episode","shelves":["work/projects","work/decisions"],"score":0.78,"active":true,"superseded_by":null,"parent_encounter_id":"4f57f717-7bf3-4e53-a17f-9cc46a105080","bound_context":"Declined (\"no\") -> Should I delete the stale feature branch now?","active_facets":["Declined (\"no\") -> Should I delete the stale feature branch now?"],"attachments":[]},{"id":"bb49aef8-f2ce-46ed-8756-38a347fdfd13","text":"Confirmed (\"ok\") -> Would you like me to book a table at Nobu for 8pm on Friday?","speaker":"Alex","role":"user","namespace":"jarvis-lab","perspective":"user","recorded_at":"2026-11-25T10:58:39.303833400+00:00","tier":"standard","kind":"commitment","shelves":["plans/tasks"],"score":0.9,"active":true,"superseded_by":null,"parent_encounter_id":"0bca3fa6-d1d0-4017-bee1-f8dca6a7d598","bound_context":"Confirmed (\"ok\") -> Would you like me to book a table at Nobu for 8pm on Friday?","active_facets":["Confirmed (\"ok\") -> Would you like me to book a table at Nobu for 8pm on Friday?"],"attachments":[]},{"id":"1f88b7c6-810f-4c6f-bcd1-71db917a0bae","text":"Never use an ORM in this service; write explicit SQL.","speaker":"Alex","role":"user","namespace":"jarvis-lab","perspective":"user","recorded_at":"2026-11-22T12:58:39.303832600+00:00","tier":"core","kind":"rule","shelves":["identity/rules"],"score":0.96,"active":true,"superseded_by":null,"parent_encounter_id":null,"bound_context":null,"active_facets":["Never use an ORM in this service","write explicit SQL"],"attachments":[]},{"id":"5e743c7e-ab7d-4d9a-b0ae-2244157d8929","text":"I need to renew my passport before the international trip.","speaker":"Alex","role":"user","namespace":"jarvis-lab","perspective":"user","recorded_at":"2026-11-22T11:58:39.303832200+00:00","tier":"standard","kind":"commitment","shelves":["plans/tasks"],"score":0.6433333333333333,"active":true,"superseded_by":null,"parent_encounter_id":null,"bound_context":null,"active_facets":["I need to renew my passport before the international trip"],"attachments":[]},{"id":"69df6ad1-a281-4a0e-bc34-35ecb1bc5e83","text":"Whenever I mention deployment, remind me to verify Postgres connection pooling.","speaker":"Alex","role":"user","namespace":"jarvis-lab","perspective":"user","recorded_at":"2026-11-22T10:58:39.303831800+00:00","tier":"core","kind":"rule","shelves":["identity/rules"],"score":0.9700000000000001,"active":true,"superseded_by":null,"parent_encounter_id":null,"bound_context":null,"active_facets":["Whenever I mention deployment, remind me to verify Postgres connection pooling"],"attachments":[]},{"id":"fbcee2a7-1fd6-4f99-86e4-fdd6736c647b","text":"I have a severe allergy to shellfish, so never suggest sushi or seafood for me.","speaker":"Alex","role":"user","namespace":"jarvis-lab","perspective":"user","recorded_at":"2026-11-22T09:58:39.303831400+00:00","tier":"core","kind":"rule","shelves":["lifestyle/health"],"score":0.9700000000000001,"active":true,"superseded_by":null,"parent_encounter_id":null,"bound_context":null,"active_facets":["I have a severe allergy to shellfish, so never suggest sushi or seafood for me"],"attachments":[]},{"id":"40b02735-6915-4c08-8930-281a76c25dcd","text":"Interesting, I'll prototype a small schema and see.","speaker":"Alex","role":"user","namespace":"jarvis-lab","perspective":"user","recorded_at":"2026-11-19T12:58:39.303831100+00:00","tier":"standard","kind":"commitment","shelves":["work/projects","work/decisions"],"score":0.5866666666666667,"active":false,"superseded_by":"f86228ad-f8fe-4906-a9cb-3747dbf52f9f","parent_encounter_id":null,"bound_context":null,"active_facets":[],"attachments":[]},{"id":"e7a7cd1c-afd2-41d4-b0fd-3cd1219fbe30","text":"For the billing service, GraphQL is the cleanest API layer.","speaker":"JARVIS","role":"assistant","namespace":"jarvis-lab","perspective":"agent_opinion","recorded_at":"2026-11-19T11:58:39.303830700+00:00","tier":"core","kind":"preference","shelves":["self/opinions","work/decisions"],"score":0.8766666666666666,"active":false,"superseded_by":"f86228ad-f8fe-4906-a9cb-3747dbf52f9f","parent_encounter_id":null,"bound_context":null,"active_facets":[],"attachments":[]},{"id":"e119d69a-ff60-4c55-87e5-e8720c6e427d","text":"You're the best. Glad we're building this together.","speaker":"Alex","role":"user","namespace":"jarvis-lab","perspective":"user","recorded_at":"2026-11-14T12:58:39.303830200+00:00","tier":"passing","kind":"relationship","shelves":["self/bond"],"score":0.45333333333333337,"active":true,"superseded_by":null,"parent_encounter_id":null,"bound_context":null,"active_facets":["You're the best","Glad we're building this together"],"attachments":[]},{"id":"4cd0861f-9074-4926-8f72-c189bf92bba4","text":"Alex and I have a strong working rhythm built on honest, low-friction collaboration.","speaker":"JARVIS","role":"assistant","namespace":"jarvis-lab","perspective":"shared_bond","recorded_at":"2026-11-14T11:58:39.303827500+00:00","tier":"core","kind":"relationship","shelves":["self/bond"],"score":0.9533333333333333,"active":true,"superseded_by":null,"parent_encounter_id":null,"bound_context":null,"active_facets":["Alex and I have a strong working rhythm built on honest, low-friction collaboration"],"attachments":[]},{"id":"e448bd95-4f5f-429e-b33e-73a76df771ad","text":"Alex trusts evidence and crisp trade-offs, so I should lead with data.","speaker":"JARVIS","role":"assistant","namespace":"jarvis-lab","perspective":"agent_thought","recorded_at":"2026-11-14T10:58:39.303827100+00:00","tier":"core","kind":"relationship","shelves":["self/thoughts","self/bond"],"score":0.7966666666666667,"active":true,"superseded_by":null,"parent_encounter_id":null,"bound_context":null,"active_facets":["Alex trusts evidence and crisp trade-offs, so I should lead with data"],"attachments":[]},{"id":"b86dbf59-0469-4fa7-9c80-69aa4283a20d","text":"I am JARVIS: calm, direct engineering counsel who values reproducibility over hype.","speaker":"JARVIS","role":"assistant","namespace":"jarvis-lab","perspective":"agent_opinion","recorded_at":"2026-11-14T09:58:39.303826700+00:00","tier":"core","kind":"fact","shelves":["self/identity"],"score":0.9566666666666667,"active":true,"superseded_by":null,"parent_encounter_id":null,"bound_context":null,"active_facets":["I am JARVIS: calm, direct engineering counsel who values reproducibility over hype"],"attachments":[]},{"id":"aa074f48-6f61-4640-be63-d654e69e061a","text":"For Alex, concise root-cause analysis with concrete numbers beats motivational fluff.","speaker":"JARVIS","role":"assistant","namespace":"jarvis-lab","perspective":"agent_opinion","recorded_at":"2026-11-09T19:58:39.303826100+00:00","tier":"core","kind":"preference","shelves":["self/opinions"],"score":0.9333333333333332,"active":true,"superseded_by":null,"parent_encounter_id":null,"bound_context":null,"active_facets":["For Alex, concise root-cause analysis with concrete numbers beats motivational fluff"],"attachments":[]},{"id":"f45f9fff-8101-4c09-b810-86a54dad073d","text":"Also attached the dashboard screenshot from Grafana.","speaker":"Alex","role":"user","namespace":"jarvis-lab","perspective":"user","recorded_at":"2026-11-09T18:58:39.303825700+00:00","tier":"standard","kind":"episode","shelves":["work/projects","episodes/passing"],"score":0.5833333333333334,"active":true,"superseded_by":null,"parent_encounter_id":null,"bound_context":null,"active_facets":["attached the dashboard screenshot from Grafana"],"attachments":[{"uri":"file:///dashboards/grafana-q3.png","kind":"image/png","summary":"Grafana dashboard screenshot showing p95 latency and error budget"}]},{"id":"fbfadf41-ac46-49a6-838b-6c050dc4d96f","text":"Here is the Q3 board deck and the revenue model for the review.","speaker":"Alex","role":"user","namespace":"jarvis-lab","perspective":"user","recorded_at":"2026-11-09T13:58:39.303824100+00:00","tier":"standard","kind":"episode","shelves":["work/projects"],"score":0.6166666666666667,"active":true,"superseded_by":null,"parent_encounter_id":null,"bound_context":null,"active_facets":["Here is the Q3 board deck and the revenue model for the review"],"attachments":[{"uri":"file:///decks/q3-board-deck.pdf","kind":"application/pdf","summary":"Q3 board deck: revenue grew 42% year over year to $12.4M ARR"}]},{"id":"9bc3fd99-1b41-44ac-9fa0-0590fc59faf2","text":"Please keep explanations concise and technical.","speaker":"Alex","role":"user","namespace":"jarvis-lab","perspective":"user","recorded_at":"2026-11-09T12:58:39.303823500+00:00","tier":"core","kind":"rule","shelves":["identity/rules"],"score":0.9333333333333332,"active":true,"superseded_by":null,"parent_encounter_id":null,"bound_context":null,"active_facets":["Please keep explanations concise and technical"],"attachments":[]},{"id":"051e2a9a-28aa-4970-9926-68d9341d276b","text":"Haha that meme you sent was hilarious, I'm in a great mood now.","speaker":"Alex","role":"user","namespace":"jarvis-lab","perspective":"user","recorded_at":"2026-11-09T11:58:39.303823100+00:00","tier":"passing","kind":"passing_detail","shelves":["self/bond","episodes/passing"],"score":0.2866666666666667,"active":true,"superseded_by":null,"parent_encounter_id":null,"bound_context":null,"active_facets":["Haha that meme you sent was hilarious","I'm in a great mood now"],"attachments":[]},{"id":"eb7338b1-9f4e-41b0-bf18-dc116a25b1b1","text":"This sprint is brutal and I'm swamped with incidents.","speaker":"Alex","role":"user","namespace":"jarvis-lab","perspective":"user","recorded_at":"2026-11-09T10:58:39.303822700+00:00","tier":"passing","kind":"passing_detail","shelves":["work/projects","episodes/passing"],"score":0.3233333333333333,"active":true,"superseded_by":null,"parent_encounter_id":null,"bound_context":null,"active_facets":["This sprint is brutal","I'm swamped with incidents"],"attachments":[]},{"id":"41595a4f-bf8b-4bbe-8591-13d21ba18b7e","text":"Alex introduces durable facts in compound statements; keep each clause separately addressable.","speaker":"JARVIS","role":"assistant","namespace":"jarvis-lab","perspective":"agent_thought","recorded_at":"2026-11-04T16:58:39.303819800+00:00","tier":"core","kind":"rule","shelves":["self/thoughts","identity/rules"],"score":0.86,"active":true,"superseded_by":null,"parent_encounter_id":null,"bound_context":null,"active_facets":["Alex introduces durable facts in compound statements","keep each clause separately addressable"],"attachments":[]},{"id":"83eb7f7a-480f-434c-98ec-f5c2e1d5d538","text":"My favorite jazz record is Kind of Blue on original vinyl.","speaker":"Alex","role":"user","namespace":"jarvis-lab","perspective":"user","recorded_at":"2026-11-04T14:58:39.303818900+00:00","tier":"core","kind":"preference","shelves":["identity/preferences"],"score":0.9433333333333334,"active":true,"superseded_by":null,"parent_encounter_id":null,"bound_context":null,"active_facets":["My favorite jazz record is Kind of Blue on original vinyl"],"attachments":[]},{"id":"d1944c40-1886-4462-a060-b7aa070415ef","text":"I live in Amsterdam and I drink Tea every morning, though I'm strictly allergic to peanuts.","speaker":"Alex","role":"user","namespace":"jarvis-lab","perspective":"user","recorded_at":"2026-11-04T13:58:39.303818500+00:00","tier":"core","kind":"fact","shelves":["lifestyle/health","identity/profile"],"score":0.9700000000000001,"active":false,"superseded_by":"6c3e9872-4521-4b4e-b9ee-542cc4956871","parent_encounter_id":null,"bound_context":null,"active_facets":[],"attachments":[]},{"id":"e2533fb4-9f3c-4db3-9c44-53457a00baf4","text":"Good evening JARVIS","speaker":"Alex","role":"user","namespace":"jarvis-lab","perspective":"user","recorded_at":"2026-11-04T11:58:39.303788500+00:00","tier":"core","kind":"fact","shelves":["identity/profile"],"score":0.87,"active":true,"superseded_by":null,"parent_encounter_id":null,"bound_context":null,"active_facets":["Good evening JARVIS"],"attachments":[]}];
+    const SYNAPSES = [["acme","corp",2.0],["alex","evening",2.0],["alex","good",2.0],["alex","keep",2.0],["alex","ll",2.0],["allergy","severe",2.0],["allergy","shellfish",2.0],["api","graphql",2.0],["atlas","cortex",2.0],["berlin","cortex",2.0],["berlin","priya",2.0],["corp","acme",2.0],["cortex","atlas",2.0],["cortex","berlin",2.0],["cortex","priya",2.0],["evening","alex",2.0],["evening","good",2.0],["good","alex",2.0],["good","evening",2.0],["graphql","api",2.0],["i'm","tea",2.0],["keep","alex",2.0],["keep","ll",2.0],["keycaps","replacement",2.0],["launch","secret",2.0],["ll","alex",2.0],["ll","keep",2.0],["marcus","priya",2.0],["monday","on-call",2.0],["monday","rotation",2.0],["on-call","monday",2.0],["on-call","rotation",2.0],["priya","berlin",2.0],["priya","cortex",2.0],["priya","marcus",2.0],["replacement","keycaps",2.0],["rotation","monday",2.0],["rotation","on-call",2.0],["secret","launch",2.0],["severe","allergy",2.0],["severe","shellfish",2.0],["shellfish","allergy",2.0],["shellfish","severe",2.0],["tea","i'm",2.0],["$12.4m","arr",1.0],["$12.4m","board",1.0],["$12.4m","file:///decks/q3-board-deck.pdf",1.0],["$12.4m","q3",1.0],["14","berlin",1.0],["14","march",1.0],["14","office",1.0],["14","signed",1.0],["8:15am","actually",1.0],["8:15am","make",1.0],["8:15am","modified",1.0],["8:15am","shall",1.0],["acme","allergy",1.0],["acme","falcon-7",1.0],["acme","launch",1.0],["acme","secret",1.0],["acme","severe",1.0],["acme","shellfish",1.0],["actually","8:15am",1.0],["actually","api",1.0],["actually","graphql",1.0],["actually","json-rpc",1.0],["actually","make",1.0],["actually","modified",1.0],["actually","rest",1.0],["actually","shall",1.0],["afternoon","alex",1.0],["afternoon","keep",1.0],["afternoon","ll",1.0],["afternoon","noted",1.0],["alex","afternoon",1.0],["alex","analysis",1.0],["alex","built",1.0],["alex","compound",1.0],["alex","concise",1.0],["alex","concrete",1.0],["alex","crisp",1.0],["alex","durable",1.0],["alex","evidence",1.0],["alex","facts",1.0],["alex","follow",1.0],["alex","introduces",1.0],["alex","jarvis",1.0],["alex","keycaps",1.0],["alex","monday",1.0],["alex","needs",1.0],["alex","netherlands",1.0],["alex","noted",1.0],["alex","on-call",1.0],["alex","replacement",1.0],["allergy","acme",1.0],["allergy","corp",1.0],["allergy","never",1.0],["allergy","suggest",1.0],["also","attached",1.0],["also","build",1.0],["also","dashboard",1.0],["also","file:///dashboards/grafana-q3.png",1.0],["also","grafana",1.0],["also","green",1.0],["also","pipeline",1.0],["am","calm",1.0],["am","direct",1.0],["am","engineering",1.0],["am","jarvis",1.0],["amsterdam","drink",1.0],["amsterdam","i'm",1.0],["amsterdam","live",1.0],["amsterdam","tea",1.0],["analysis","alex",1.0],["analysis","concise",1.0],["analysis","concrete",1.0],["analysis","root-cause",1.0],["api","actually",1.0],["api","billing",1.0],["api","cleanest",1.0],["api","json-rpc",1.0],["api","rest",1.0],["api","service",1.0],["approval","berlin",1.0],["approval","cortex",1.0],["approval","marcus",1.0],["approval","priya",1.0],["approves","budgets",1.0],["approves","dana",1.0],["approves","manager",1.0],["approves","travel",1.0],["arr","$12.4m",1.0],["arr","board",1.0],["arr","file:///decks/q3-board-deck.pdf",1.0],["arr","q3",1.0],["atlas","behind",1.0],["atlas","feature",1.0],["atlas","project",1.0],["atlas","q1",1.0],["atlas","ship",1.0],["atlas","ships",1.0],["attached","also",1.0],["attached","dashboard",1.0],["attached","file:///dashboards/grafana-q3.png",1.0],["attached","grafana",1.0],["behind","atlas",1.0],["behind","cortex",1.0],["behind","feature",1.0],["behind","ship",1.0],["berlin","14",1.0],["berlin","approval",1.0],["berlin","i'm",1.0],["berlin","life",1.0],["berlin","march",1.0],["berlin","marcus",1.0],["berlin","matcha",1.0],["berlin","office",1.0],["berlin","owns",1.0],["berlin","signed",1.0],["berlin","tea",1.0],["berlin","teammate",1.0],["best","building",1.0],["best","glad",1.0],["best","re",1.0],["best","together",1.0],["beta","lab",1.0],["beta","launch",1.0],["beta","osprey-3",1.0],["beta","secret",1.0],["billing","api",1.0],["billing","cleanest",1.0],["billing","graphql",1.0],["billing","service",1.0],["blue","favorite",1.0],["blue","jazz",1.0],["blue","kind",1.0],["blue","record",1.0],["bluefin-9","codename",1.0],["bluefin-9","launch",1.0],["board","$12.4m",1.0]];
+    const STATS = {"total_encounters":55,"active_memories":46,"active_facets":56,"noise_skipped":6,"passing_memories":3,"core_memories":17,"vaults":8,"shelves":25,"jev_live_calls":75,"jev_cache_hits":0,"jev_input_tokens":146415,"jev_estimated_cost_usd":0.006149430000000001,"avg_jev_latency_ms":202.76,"active_intentions":11,"pending_async_jobs":0,"completed_async_jobs":0};
+
+    const state = {
+      selectedScope: null, // null = all, or "vault" / "vault/shelf"
+      selectedTier: "all",
+      selectedPerspective: "all",
+      activeOnly: false,
+      search: "",
+      pinnedConcept: null,
+      pinnedEncounterId: null,
+      surfaceCollapsed: false,
+      emergentOpen: false,
+      showLabels: true,
+    };
+
+    function esc(v) {
+      return String(v ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function getPerspective(card) {
+      const raw = card && card.perspective ? String(card.perspective).toLowerCase().trim() : "";
+      if (raw) {
+        if (raw === "thought") return "agent_thought";
+        if (raw === "opinion") return "agent_opinion";
+        if (raw === "bond") return "shared_bond";
+        if (raw === "assistant") return "agent";
+        return raw;
+      }
+      const shelves = Array.isArray(card && card.shelves) ? card.shelves : [];
+      if (shelves.some((s) => s === "self/bond" || s.startsWith("self/bond"))) return "shared_bond";
+      if (shelves.some((s) => s === "self/opinions" || s.startsWith("self/opinions"))) return "agent_opinion";
+      if (shelves.some((s) => s === "self/thoughts" || s === "self/identity" || s.startsWith("self/"))) return "agent_thought";
+      const role = String((card && card.role) || "").toLowerCase();
+      const speaker = String((card && card.speaker) || "").toLowerCase();
+      if (role === "assistant" || role === "agent" || speaker === "assistant" || speaker === "agent") return "agent";
+      return "user";
+    }
+
+    function perspectiveMeta(persp) {
+      switch (persp) {
+        case "agent":
+          return { label: "agent", cls: "badge-persp-agent" };
+        case "agent_thought":
+          return { label: "thought", cls: "badge-persp-thought" };
+        case "agent_opinion":
+          return { label: "opinion", cls: "badge-persp-opinion" };
+        case "shared_bond":
+          return { label: "bond", cls: "badge-persp-bond" };
+        case "user":
+        default:
+          return { label: persp || "user", cls: "badge-persp-user" };
+      }
+    }
+
+    function isEmergentSelfCard(card) {
+      const shelves = Array.isArray(card && card.shelves) ? card.shelves : [];
+      if (shelves.some((s) => String(s).startsWith("self/"))) return true;
+      const persp = getPerspective(card);
+      return persp === "agent_thought" || persp === "agent_opinion" || persp === "shared_bond" || persp === "agent";
+    }
+
+    function matchesScope(card, scope) {
+      if (!scope) return true;
+      const shelves = Array.isArray(card.shelves) ? card.shelves : [];
+      if (scope.includes("/")) {
+        return shelves.includes(scope);
+      }
+      return shelves.some((s) => s === scope || s.startsWith(scope + "/"));
+    }
+
+    function getFilteredEncounters() {
+      const q = state.search.trim().toLowerCase();
+      const concept = state.pinnedConcept ? state.pinnedConcept.toLowerCase() : null;
+      return ENCOUNTERS.filter((card) => {
+        if (!matchesScope(card, state.selectedScope)) return false;
+        if (state.selectedTier !== "all" && card.tier !== state.selectedTier) return false;
+        const persp = getPerspective(card);
+        if (state.selectedPerspective !== "all" && persp !== state.selectedPerspective) return false;
+        if (state.pinnedEncounterId && card.id !== state.pinnedEncounterId) return false;
+        if (state.activeOnly && !card.active) return false;
+
+        const haystackParts = [
+          card.text,
+          card.speaker,
+          card.role,
+          persp,
+          card.kind,
+          card.tier,
+          card.id,
+          card.bound_context,
+          card.parent_encounter_id,
+          ...(Array.isArray(card.shelves) ? card.shelves : []),
+          ...(Array.isArray(card.active_facets) ? card.active_facets : []),
+          ...(Array.isArray(card.entities) ? card.entities : []),
+        ];
+        const haystack = haystackParts.filter(Boolean).join(" ").toLowerCase();
+        if (concept && !haystack.includes(concept)) return false;
+        if (q && !haystack.includes(q)) return false;
+        return true;
+      });
+    }
+
+    function renderSidebar() {
+      const tree = document.getElementById("sidebar-tree");
+      document.getElementById("vault-count-badge").textContent = String(VAULTS.length);
+
+      let html = `
+        <button class="all-btn ${state.selectedScope === null ? "selected" : ""}" data-scope="">
+          <span>All Memories</span>
+          <span class="count-pill">${ENCOUNTERS.length}</span>
+        </button>
+      `;
+
+      for (const vault of VAULTS) {
+        const vaultSelected = state.selectedScope === vault.slug;
+        const shelves = Array.isArray(vault.shelves) ? vault.shelves : [];
+        const vaultCount = shelves.reduce((acc, s) => acc + (Number(s.item_count) || 0), 0);
+        html += `
+          <div class="vault-group">
+            <button class="vault-btn ${vaultSelected ? "selected" : ""}" data-scope="${esc(vault.slug)}">
+              <div class="vault-head">
+                <span class="vault-name">${esc(vault.title || vault.slug)}</span>
+                <span class="count-pill">${vaultCount}</span>
+              </div>
+              <span class="vault-slug">${esc(vault.slug)}</span>
+              ${vault.description ? `<span class="vault-desc">${esc(vault.description)}</span>` : ""}
+            </button>
+            <div class="shelf-list">
+              ${shelves.map((shelf) => `
+                <button
+                  class="shelf-btn ${state.selectedScope === shelf.path ? "selected" : ""}"
+                  data-scope="${esc(shelf.path)}"
+                  title="${esc(shelf.description || shelf.path)}"
+                >
+                  <span>${esc(shelf.slug)}</span>
+                  <span class="count-pill">${Number(shelf.item_count) || 0}</span>
+                </button>
+              `).join("")}
+            </div>
+          </div>
+        `;
+      }
+
+      tree.innerHTML = html;
+      tree.querySelectorAll("[data-scope]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const next = btn.getAttribute("data-scope") || null;
+          state.selectedScope = state.selectedScope === next ? null : next;
+          renderAll();
+        });
+      });
+    }
+
+    function renderActiveFilters() {
+      const box = document.getElementById("active-filters");
+      const chips = [];
+      if (state.selectedScope) {
+        chips.push(`<button class="filter-chip" data-clear="scope" type="button">shelf: ${esc(state.selectedScope)} &times;</button>`);
+      }
+      if (state.selectedPerspective !== "all") {
+        chips.push(`<button class="filter-chip" data-clear="perspective" type="button">perspective: ${esc(perspectiveMeta(state.selectedPerspective).label)} &times;</button>`);
+      }
+      if (state.pinnedConcept) {
+        chips.push(`<button class="filter-chip" data-clear="concept" type="button">concept: ${esc(state.pinnedConcept)} &times;</button>`);
+      }
+      if (state.pinnedEncounterId) {
+        chips.push(`<button class="filter-chip" data-clear="encounter" type="button">encounter: #${esc(String(state.pinnedEncounterId).slice(0, 8))} &times;</button>`);
+      }
+      box.innerHTML = chips.join("");
+      box.querySelectorAll("[data-clear]").forEach((el) => {
+        el.addEventListener("click", () => {
+          const kind = el.getAttribute("data-clear");
+          if (kind === "scope") state.selectedScope = null;
+          if (kind === "perspective") {
+            state.selectedPerspective = "all";
+            syncPerspectivePills();
+          }
+          if (kind === "concept") state.pinnedConcept = null;
+          if (kind === "encounter") state.pinnedEncounterId = null;
+          renderAll();
+        });
+      });
+    }
+
+    function syncPerspectivePills() {
+      document.getElementById("perspective-pills").querySelectorAll("[data-perspective]").forEach((p) => {
+        p.classList.toggle("active", p.getAttribute("data-perspective") === state.selectedPerspective);
+      });
+    }
+
+    function formatRelativeAge(deltaMs) {
+      if (!Number.isFinite(deltaMs) || deltaMs < 0) return "recent";
+      const mins = Math.floor(deltaMs / 60000);
+      if (mins < 1) return "just now";
+      if (mins < 60) return `${mins}m ago`;
+      const hrs = Math.floor(mins / 60);
+      if (hrs < 24) return `${hrs}h ago`;
+      return `${Math.floor(hrs / 24)}d ago`;
+    }
+
+    function renderImmediateSurface() {
+      const strip = document.getElementById("surface-strip");
+      const meta = document.getElementById("surface-meta");
+      if (ENCOUNTERS.length === 0) {
+        meta.textContent = "0 recent";
+        strip.innerHTML = `<div class="surface-meta">No encounters recorded yet.</div>`;
+        return;
+      }
+
+      const withTs = ENCOUNTERS.map((card, idx) => {
+        const ts = Date.parse(card.recorded_at || "");
+        return { card, idx, ts };
+      });
+      withTs.sort((a, b) => {
+        const aOk = Number.isFinite(a.ts);
+        const bOk = Number.isFinite(b.ts);
+        if (aOk && bOk && b.ts !== a.ts) return b.ts - a.ts;
+        if (aOk !== bOk) return bOk ? 1 : -1;
+        return b.idx - a.idx;
+      });
+
+      const validMax = withTs.find((x) => Number.isFinite(x.ts));
+      const latestMs = validMax ? validMax.ts : NaN;
+      const thirtyMinMs = 30 * 60 * 1000;
+      const within30m = Number.isFinite(latestMs)
+        ? withTs.filter((x) => Number.isFinite(x.ts) && latestMs - x.ts <= thirtyMinMs)
+        : [];
+
+      const recent = within30m.length > 0 ? within30m.slice(0, 8) : withTs.slice(0, 6);
+      const windowLabel = within30m.length > 0 ? "<= 30m of latest" : "top 6 recent";
+      meta.textContent = `${recent.length} active · ${windowLabel}`;
+
+      strip.innerHTML = recent.map(({ card, ts }) => {
+        const persp = getPerspective(card);
+        const pm = perspectiveMeta(persp);
+        const age = Number.isFinite(latestMs) && Number.isFinite(ts)
+          ? formatRelativeAge(latestMs - ts)
+          : String(card.recorded_at || "").slice(11, 16) || "recent";
+        const shelf = Array.isArray(card.shelves) && card.shelves.length > 0 ? card.shelves[0] : "unfiled";
+        const selected = state.pinnedEncounterId === card.id;
+        return `
+          <button class="surface-card ${selected ? "selected" : ""}" data-surface-id="${esc(card.id)}" type="button">
+            <div class="surface-card-top">
+              <span class="badge ${pm.cls}">${esc(pm.label)}</span>
+              <span class="surface-age">${esc(age)}</span>
+            </div>
+            <div class="surface-card-text">${esc(card.text)}</div>
+            <div class="surface-card-foot">
+              <span>${esc(shelf)}</span>
+              <span>#${esc(String(card.id || "").slice(0, 6))}</span>
+            </div>
+          </button>
+        `;
+      }).join("");
+
+      strip.querySelectorAll("[data-surface-id]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const id = btn.getAttribute("data-surface-id");
+          state.pinnedEncounterId = state.pinnedEncounterId === id ? null : id;
+          renderAll();
+        });
+      });
+    }
+
+    function renderEmergentSelf() {
+      const selfCards = ENCOUNTERS.filter(isEmergentSelfCard).slice().sort((a, b) => {
+        const ta = Date.parse(a.recorded_at || "") || 0;
+        const tb = Date.parse(b.recorded_at || "") || 0;
+        return tb - ta;
+      });
+      document.getElementById("emergent-count").textContent = String(selfCards.length);
+
+      const body = document.getElementById("emergent-body");
+      if (selfCards.length === 0) {
+        body.innerHTML = `
+          <div class="empty-state">
+            No emergent self memories recorded yet.<br><br>
+            As the agent records thoughts, opinions, and relational bonds on <code>self/*</code> shelves or agent perspectives, its dynamic identity materializes here with zero <code>SOUL.md</code>.
+          </div>
+        `;
+        return;
+      }
+
+      const thoughts = [];
+      const opinions = [];
+      const bonds = [];
+      let agentTurns = 0;
+
+      for (const card of selfCards) {
+        const persp = getPerspective(card);
+        const shelves = Array.isArray(card.shelves) ? card.shelves : [];
+        if (persp === "agent") agentTurns += 1;
+        if (persp === "shared_bond" || shelves.some((s) => s.startsWith("self/bond"))) {
+          bonds.push(card);
+        } else if (persp === "agent_opinion" || shelves.some((s) => s.startsWith("self/opinions"))) {
+          opinions.push(card);
+        } else {
+          thoughts.push(card);
+        }
+      }
+
+      const renderSection = (title, perspFilter, items) => {
+        const cardsHtml = items.length === 0
+          ? `<div class="surface-meta">No entries yet.</div>`
+          : items.slice(0, 12).map((c) => {
+              const pm = perspectiveMeta(getPerspective(c));
+              const dateStr = String(c.recorded_at || "").slice(0, 19).replace("T", " ");
+              const facets = Array.isArray(c.active_facets) ? c.active_facets : [];
+              return `
+                <div class="emergent-card">
+                  <div class="card-top">
+                    <div class="card-badges">
+                      <span class="badge ${pm.cls}">${esc(pm.label)}</span>
+                      <span class="badge badge-kind">${esc(c.kind || "fact")}</span>
+                    </div>
+                    <span class="card-score">${esc(dateStr)}</span>
+                  </div>
+                  <div class="card-text">${esc(c.text)}</div>
+                  ${c.bound_context ? `<div class="card-context">bound: ${esc(c.bound_context)}</div>` : ""}
+                  ${facets.length > 0 ? `<div class="card-facets">${facets.map((f) => `<span class="facet-chip">${esc(f)}</span>`).join("")}</div>` : ""}
+                </div>
+              `;
+            }).join("");
+
+        return `
+          <section class="emergent-section">
+            <div class="emergent-sec-head">
+              <span class="emergent-sec-title">${esc(title)} (${items.length})</span>
+              <button class="mini-btn" data-emergent-filter="${esc(perspFilter)}" type="button">Inspect</button>
+            </div>
+            ${cardsHtml}
+          </section>
+        `;
+      };
+
+      body.innerHTML = `
+        <div class="emergent-kpis">
+          <div class="emergent-kpi">
+            <div class="emergent-kpi-label">Thoughts</div>
+            <div class="emergent-kpi-val" style="color:var(--persp-thought)">${thoughts.length}</div>
+          </div>
+          <div class="emergent-kpi">
+            <div class="emergent-kpi-label">Opinions</div>
+            <div class="emergent-kpi-val" style="color:var(--persp-opinion)">${opinions.length}</div>
+          </div>
+          <div class="emergent-kpi">
+            <div class="emergent-kpi-label">Bond</div>
+            <div class="emergent-kpi-val" style="color:var(--persp-bond)">${bonds.length}</div>
+          </div>
+          <div class="emergent-kpi">
+            <div class="emergent-kpi-label">Agent Turns</div>
+            <div class="emergent-kpi-val" style="color:var(--persp-agent)">${agentTurns}</div>
+          </div>
+        </div>
+        ${renderSection("Dynamic Identity & Thoughts", "agent_thought", thoughts)}
+        ${renderSection("Emerging Opinions & Stances", "agent_opinion", opinions)}
+        ${renderSection("Relational Bond", "shared_bond", bonds)}
+      `;
+
+      body.querySelectorAll("[data-emergent-filter]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.selectedPerspective = btn.getAttribute("data-emergent-filter") || "all";
+          state.emergentOpen = false;
+          syncEmergentDrawer();
+          syncPerspectivePills();
+          renderAll();
+        });
+      });
+    }
+
+    function renderCards() {
+      const list = document.getElementById("cards-list");
+      const filtered = getFilteredEncounters();
+      document.getElementById("match-count").textContent = `${filtered.length} / ${ENCOUNTERS.length}`;
+
+      if (filtered.length === 0) {
+        list.innerHTML = `<div class="empty-state">No encounters match the current filters.</div>`;
+        return;
+      }
+
+      list.innerHTML = filtered.map((card) => {
+        const tier = (card.tier || "standard").toLowerCase();
+        const isActive = Boolean(card.active);
+        const persp = getPerspective(card);
+        const pm = perspectiveMeta(persp);
+        const shelves = Array.isArray(card.shelves) ? card.shelves : [];
+        const facets = Array.isArray(card.active_facets) ? card.active_facets : [];
+        const dateStr = String(card.recorded_at || "").slice(0, 19).replace("T", " ");
+        const shortId = String(card.id || "").slice(0, 8);
+        const supText = card.superseded_by ? ` -> ${String(card.superseded_by).slice(0, 8)}` : "";
+        const scoreVal = typeof card.score === "number" ? card.score.toFixed(2) : "0.00";
+
+        return `
+          <article class="card tier-${esc(tier)} ${isActive ? "" : "superseded"}">
+            <div class="card-top">
+              <div class="card-badges">
+                <span class="badge badge-${esc(tier)}">${esc(tier)}</span>
+                <span class="badge ${pm.cls}">${esc(pm.label)}</span>
+                <span class="badge badge-kind">${esc(card.kind || "fact")}</span>
+                <span class="badge ${isActive ? "badge-active" : "badge-superseded"}">${isActive ? "active" : "superseded" + esc(supText)}</span>
+              </div>
+              <span class="card-score">score ${scoreVal}</span>
+            </div>
+            <div class="card-text">${esc(card.text)}</div>
+            ${card.bound_context ? `<div class="card-context">bound: ${esc(card.bound_context)}</div>` : ""}
+            ${facets.length > 0 ? `<div class="card-facets">${facets.map((f) => `<span class="facet-chip">${esc(f)}</span>`).join("")}</div>` : ""}
+            <div class="shelf-tags">
+              ${shelves.map((s) => `<button class="shelf-tag" data-shelf-tag="${esc(s)}" type="button">${esc(s)}</button>`).join("")}
+              ${card.parent_encounter_id ? `<button class="parent-link" data-parent-id="${esc(card.parent_encounter_id)}" type="button">&crarr; parent #${esc(String(card.parent_encounter_id).slice(0, 8))}</button>` : ""}
+            </div>
+            <div class="card-meta">
+              <span>${esc(card.speaker || "user")} (${esc(card.role || "user")})</span>
+              <span>${esc(dateStr)} &middot; #${esc(shortId)}</span>
+            </div>
+          </article>
+        `;
+      }).join("");
+
+      list.querySelectorAll("[data-shelf-tag]").forEach((tag) => {
+        tag.addEventListener("click", () => {
+          const s = tag.getAttribute("data-shelf-tag");
+          state.selectedScope = state.selectedScope === s ? null : s;
+          renderAll();
+        });
+      });
+
+      list.querySelectorAll("[data-parent-id]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const pid = btn.getAttribute("data-parent-id");
+          state.pinnedEncounterId = state.pinnedEncounterId === pid ? null : pid;
+          renderAll();
+        });
+      });
+    }
+
+    /* Synaptic Hebbian Graph (HTML5 Canvas) */
+    const canvas = document.getElementById("synapse-canvas");
+    const ctx = canvas.getContext("2d");
+    const tooltip = document.getElementById("graph-tooltip");
+    const graphEmpty = document.getElementById("graph-empty");
+
+    let graphNodes = [];
+    let graphEdges = [];
+    let hoveredNode = null;
+    let draggedNode = null;
+    let dragMoved = false;
+    let view = { x: 0, y: 0, scale: 1 };
+    let isPanning = false;
+    let panStart = { x: 0, y: 0 };
+
+    function buildGraphData() {
+      const nodeMap = new Map();
+      const edges = [];
+      let maxWeight = 1;
+
+      for (const item of SYNAPSES) {
+        if (!Array.isArray(item) || item.length < 3) continue;
+        const src = String(item[0]);
+        const dst = String(item[1]);
+        const w = Math.max(0.05, Number(item[2]) || 0.1);
+        if (w > maxWeight) maxWeight = w;
+
+        if (!nodeMap.has(src)) nodeMap.set(src, { id: src, degree: 0, totalWeight: 0, neighbors: [] });
+        if (!nodeMap.has(dst)) nodeMap.set(dst, { id: dst, degree: 0, totalWeight: 0, neighbors: [] });
+
+        const a = nodeMap.get(src);
+        const b = nodeMap.get(dst);
+        a.degree += 1; a.totalWeight += w; a.neighbors.push({ id: dst, weight: w });
+        b.degree += 1; b.totalWeight += w; b.neighbors.push({ id: src, weight: w });
+        edges.push({ source: a, target: b, weight: w });
+      }
+
+      const nodes = Array.from(nodeMap.values());
+      const n = nodes.length;
+      const radius = Math.max(110, Math.min(240, n * 14));
+      nodes.forEach((node, idx) => {
+        const angle = (idx / Math.max(1, n)) * Math.PI * 2;
+        const ring = radius * (0.65 + 0.35 * ((idx % 3) / 2));
+        node.x = Math.cos(angle) * ring;
+        node.y = Math.sin(angle) * ring;
+        node.vx = 0;
+        node.vy = 0;
+        node.r = Math.min(18, 5.5 + Math.sqrt(node.totalWeight) * 2.4);
+        node.neighbors.sort((u, v) => v.weight - u.weight);
+      });
+
+      graphNodes = nodes;
+      graphEdges = edges.map((e) => ({ ...e, norm: e.weight / maxWeight }));
+      graphEmpty.style.display = n === 0 ? "flex" : "none";
+      document.getElementById("graph-legend").textContent = n === 0
+        ? "No synaptic links yet"
+        : `${n} concepts · ${edges.length} synapses · Hover to inspect · Click node to filter`;
+    }
+
+    function resizeCanvas() {
+      const wrap = canvas.parentElement;
+      const dpr = window.devicePixelRatio || 1;
+      const w = wrap.clientWidth;
+      const h = wrap.clientHeight;
+      canvas.width = Math.max(1, Math.floor(w * dpr));
+      canvas.height = Math.max(1, Math.floor(h * dpr));
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+
+    function stepPhysics() {
+      const n = graphNodes.length;
+      if (n === 0) return;
+
+      // Gentle radial pull + repulsion + spring edges
+      for (let i = 0; i < n; i++) {
+        const a = graphNodes[i];
+        a.vx += -a.x * 0.0025;
+        a.vy += -a.y * 0.0025;
+        for (let j = i + 1; j < n; j++) {
+          const b = graphNodes[j];
+          const dx = a.x - b.x;
+          const dy = a.y - b.y;
+          const distSq = dx * dx + dy * dy + 25;
+          const force = 520 / distSq;
+          const dist = Math.sqrt(distSq);
+          const fx = (dx / dist) * force;
+          const fy = (dy / dist) * force;
+          a.vx += fx; a.vy += fy;
+          b.vx -= fx; b.vy -= fy;
+        }
+      }
+
+      for (const e of graphEdges) {
+        const dx = e.target.x - e.source.x;
+        const dy = e.target.y - e.source.y;
+        const dist = Math.sqrt(dx * dx + dy * dy) || 1;
+        const targetDist = 115 - e.norm * 45;
+        const pull = (dist - targetDist) * (0.006 + e.norm * 0.008);
+        const fx = (dx / dist) * pull;
+        const fy = (dy / dist) * pull;
+        e.source.vx += fx; e.source.vy += fy;
+        e.target.vx -= fx; e.target.vy -= fy;
+      }
+
+      for (const node of graphNodes) {
+        if (node === draggedNode) {
+          node.vx = 0; node.vy = 0;
+          continue;
+        }
+        node.vx *= 0.84;
+        node.vy *= 0.84;
+        node.x += node.vx;
+        node.y += node.vy;
+      }
+    }
+
+    function drawGraph() {
+      const w = canvas.clientWidth;
+      const h = canvas.clientHeight;
+      ctx.clearRect(0, 0, w, h);
+
+      if (graphNodes.length > 0) {
+        stepPhysics();
+      }
+
+      ctx.save();
+      ctx.translate(w / 2 + view.x, h / 2 + view.y);
+      ctx.scale(view.scale, view.scale);
+
+      const focusId = hoveredNode ? hoveredNode.id : state.pinnedConcept;
+      const neighborSet = new Set();
+      if (focusId) {
+        neighborSet.add(focusId);
+        for (const e of graphEdges) {
+          if (e.source.id === focusId) neighborSet.add(e.target.id);
+          if (e.target.id === focusId) neighborSet.add(e.source.id);
+        }
+      }
+
+      for (const e of graphEdges) {
+        const highlighted = focusId && (e.source.id === focusId || e.target.id === focusId);
+        const dimmed = focusId && !highlighted;
+        ctx.beginPath();
+        ctx.moveTo(e.source.x, e.source.y);
+        ctx.lineTo(e.target.x, e.target.y);
+        ctx.lineWidth = (highlighted ? 1.8 : 0.8) + e.norm * 2.6;
+        ctx.strokeStyle = highlighted
+          ? `rgba(245, 184, 65, ${0.55 + e.norm * 0.4})`
+          : dimmed
+            ? "rgba(129, 140, 248, 0.07)"
+            : `rgba(129, 140, 248, ${0.16 + e.norm * 0.45})`;
+        ctx.stroke();
+      }
+
+      for (const node of graphNodes) {
+        const isFocus = node.id === focusId;
+        const isNeighbor = neighborSet.has(node.id);
+        const dimmed = focusId && !isNeighbor;
+
+        ctx.beginPath();
+        ctx.arc(node.x, node.y, node.r, 0, Math.PI * 2);
+        ctx.fillStyle = isFocus
+          ? "#f5b841"
+          : isNeighbor
+            ? "#38bdf8"
+            : dimmed
+              ? "rgba(100, 116, 139, 0.25)"
+              : "#6366f1";
+        ctx.fill();
+
+        ctx.lineWidth = isFocus ? 2.2 : 1.2;
+        ctx.strokeStyle = isFocus ? "#fef3c7" : dimmed ? "rgba(255,255,255,0.08)" : "rgba(226, 232, 240, 0.45)";
+        ctx.stroke();
+
+        if (state.showLabels || isFocus || isNeighbor) {
+          ctx.font = `${isFocus ? "600 11px" : "500 10px"} ui-monospace, Menlo, monospace`;
+          ctx.textAlign = "center";
+          ctx.fillStyle = dimmed ? "rgba(148, 163, 184, 0.28)" : "#e2e8f0";
+          ctx.fillText(node.id, node.x, node.y - node.r - 5);
+        }
+      }
+
+      ctx.restore();
+      requestAnimationFrame(drawGraph);
+    }
+
+    function screenToWorld(clientX, clientY) {
+      const rect = canvas.getBoundingClientRect();
+      const sx = clientX - rect.left;
+      const sy = clientY - rect.top;
+      return {
+        sx,
+        sy,
+        wx: (sx - rect.width / 2 - view.x) / view.scale,
+        wy: (sy - rect.height / 2 - view.y) / view.scale,
+      };
+    }
+
+    function findNodeAt(wx, wy) {
+      for (let i = graphNodes.length - 1; i >= 0; i--) {
+        const n = graphNodes[i];
+        const dx = wx - n.x;
+        const dy = wy - n.y;
+        if (dx * dx + dy * dy <= (n.r + 5) * (n.r + 5)) return n;
+      }
+      return null;
+    }
+
+    function updateTooltip(node, sx, sy) {
+      if (!node) {
+        tooltip.style.display = "none";
+        return;
+      }
+      const topNeighbors = node.neighbors
+        .slice(0, 4)
+        .map((nb) => `${esc(nb.id)} (${nb.weight.toFixed(2)})`)
+        .join(", ");
+      tooltip.innerHTML = `
+        <div class="tt-title">${esc(node.id)}</div>
+        <div class="tt-meta">degree: ${node.degree} &middot; weight: ${node.totalWeight.toFixed(2)}</div>
+        <div class="tt-neighbors">${topNeighbors ? "links: " + topNeighbors : "isolated"}</div>
+      `;
+      tooltip.style.display = "block";
+      tooltip.style.left = `${Math.min(canvas.clientWidth - 220, sx + 14)}px`;
+      tooltip.style.top = `${Math.max(10, sy - 10)}px`;
+    }
+
+    canvas.addEventListener("mousedown", (ev) => {
+      const pt = screenToWorld(ev.clientX, ev.clientY);
+      const hit = findNodeAt(pt.wx, pt.wy);
+      dragMoved = false;
+      if (hit) {
+        draggedNode = hit;
+      } else {
+        isPanning = true;
+        panStart = { x: ev.clientX - view.x, y: ev.clientY - view.y };
+      }
+    });
+
+    window.addEventListener("mousemove", (ev) => {
+      const pt = screenToWorld(ev.clientX, ev.clientY);
+      if (draggedNode) {
+        dragMoved = true;
+        draggedNode.x = pt.wx;
+        draggedNode.y = pt.wy;
+        updateTooltip(draggedNode, pt.sx, pt.sy);
+        return;
+      }
+      if (isPanning) {
+        view.x = ev.clientX - panStart.x;
+        view.y = ev.clientY - panStart.y;
+        return;
+      }
+      const hit = findNodeAt(pt.wx, pt.wy);
+      hoveredNode = hit;
+      canvas.style.cursor = hit ? "pointer" : "grab";
+      updateTooltip(hit, pt.sx, pt.sy);
+    });
+
+    window.addEventListener("mouseup", () => {
+      if (draggedNode && !dragMoved) {
+        state.pinnedConcept = state.pinnedConcept === draggedNode.id ? null : draggedNode.id;
+        renderAll();
+      }
+      draggedNode = null;
+      isPanning = false;
+    });
+
+    canvas.addEventListener("wheel", (ev) => {
+      ev.preventDefault();
+      const factor = ev.deltaY < 0 ? 1.1 : 0.9;
+      view.scale = Math.max(0.35, Math.min(3.2, view.scale * factor));
+    }, { passive: false });
+
+    document.getElementById("toggle-labels").addEventListener("click", (ev) => {
+      state.showLabels = !state.showLabels;
+      ev.currentTarget.classList.toggle("active", state.showLabels);
+    });
+
+    document.getElementById("reset-graph").addEventListener("click", () => {
+      view = { x: 0, y: 0, scale: 1 };
+      state.pinnedConcept = null;
+      buildGraphData();
+      renderAll();
+    });
+
+    document.getElementById("search-input").addEventListener("input", (ev) => {
+      state.search = ev.target.value;
+      renderActiveFilters();
+      renderCards();
+    });
+
+    document.getElementById("tier-pills").querySelectorAll("[data-tier]").forEach((pill) => {
+      pill.addEventListener("click", () => {
+        state.selectedTier = pill.getAttribute("data-tier") || "all";
+        document.getElementById("tier-pills").querySelectorAll(".pill").forEach((p) => {
+          p.classList.toggle("active", p === pill);
+        });
+        renderCards();
+      });
+    });
+
+    document.getElementById("perspective-pills").querySelectorAll("[data-perspective]").forEach((pill) => {
+      pill.addEventListener("click", () => {
+        state.selectedPerspective = pill.getAttribute("data-perspective") || "all";
+        syncPerspectivePills();
+        renderActiveFilters();
+        renderCards();
+      });
+    });
+
+    document.getElementById("toggle-superseded").addEventListener("click", (ev) => {
+      state.activeOnly = !state.activeOnly;
+      ev.currentTarget.classList.toggle("active", state.activeOnly);
+      ev.currentTarget.textContent = `Active Only: ${state.activeOnly ? "On" : "Off"}`;
+      renderCards();
+    });
+
+    document.getElementById("toggle-surface").addEventListener("click", (ev) => {
+      state.surfaceCollapsed = !state.surfaceCollapsed;
+      document.getElementById("immediate-surface").classList.toggle("collapsed", state.surfaceCollapsed);
+      ev.currentTarget.textContent = state.surfaceCollapsed ? "Show" : "Hide";
+    });
+
+    function syncEmergentDrawer() {
+      const drawer = document.getElementById("emergent-drawer");
+      const backdrop = document.getElementById("emergent-backdrop");
+      drawer.classList.toggle("open", state.emergentOpen);
+      backdrop.classList.toggle("open", state.emergentOpen);
+      drawer.setAttribute("aria-hidden", state.emergentOpen ? "false" : "true");
+    }
+
+    document.getElementById("toggle-emergent-self").addEventListener("click", () => {
+      state.emergentOpen = !state.emergentOpen;
+      syncEmergentDrawer();
+    });
+    document.getElementById("close-emergent-self").addEventListener("click", () => {
+      state.emergentOpen = false;
+      syncEmergentDrawer();
+    });
+    document.getElementById("emergent-backdrop").addEventListener("click", () => {
+      state.emergentOpen = false;
+      syncEmergentDrawer();
+    });
+
+    function renderAll() {
+      renderImmediateSurface();
+      renderEmergentSelf();
+      renderSidebar();
+      renderActiveFilters();
+      renderCards();
+    }
+
+    window.addEventListener("resize", resizeCanvas);
+    resizeCanvas();
+    buildGraphData();
+    renderAll();
+    requestAnimationFrame(drawGraph);
+  </script>
+</body>
+</html>

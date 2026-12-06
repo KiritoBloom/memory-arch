@@ -1,0 +1,2627 @@
+{
+  "benchmark": "Memory Arch v5.1 Ingress Quality (Wave 4A)",
+  "generated_at": "2026-12-06T10:59:22Z",
+  "binary": "D:\\dev\\Memory_Arch\\memory-arch-rs\\target\\release\\memory-arch.exe",
+  "isolation": "three isolated --offline daemons on ephemeral loopback ports, temp SQLite in a TemporaryDirectory",
+  "daemons": {
+    "refinery": {
+      "flags": [
+        "--secret-policy",
+        "redact",
+        "--dedup-mode",
+        "reinforce",
+        "--contradiction-mode",
+        "auto",
+        "--coref-mode",
+        "auto"
+      ]
+    },
+    "raw_baseline": {
+      "flags": [
+        "--secret-policy",
+        "allow",
+        "--dedup-mode",
+        "off",
+        "--contradiction-mode",
+        "off",
+        "--coref-mode",
+        "off"
+      ]
+    },
+    "block_helper": {
+      "flags": [
+        "--secret-policy",
+        "block",
+        "--dedup-mode",
+        "reinforce",
+        "--contradiction-mode",
+        "auto",
+        "--coref-mode",
+        "auto"
+      ]
+    }
+  },
+  "total_cases": 255,
+  "pillars": {
+    "pillar1_idempotency_dedup": {
+      "pillar": "Pillar 1 - Idempotency & Reconsolidation Dedup",
+      "case_count": 32,
+      "metrics": {
+        "idempotent_replay_rate": 1.0,
+        "idempotent_replay_rate_raw_baseline": 1.0,
+        "duplicate_suppression_rate": 1.0,
+        "duplicate_suppression_rate_raw_baseline": 0.0,
+        "raw_baseline_new_rows_per_paraphrase": 1.0,
+        "false_collapse_rate": 0.0,
+        "salience_boost_verified": true,
+        "tier_promotion_verified": true,
+        "tier_promotions_observed": 6,
+        "tier_promotable_families": 6
+      },
+      "cases": [
+        {
+          "namespace": "p1-idem-0",
+          "first_action": "created",
+          "replay_action": "idempotent_replay",
+          "same_encounter_id": true,
+          "rows_added": 1,
+          "ok": true
+        },
+        {
+          "namespace": "p1-idem-1",
+          "first_action": "created",
+          "replay_action": "idempotent_replay",
+          "same_encounter_id": true,
+          "rows_added": 1,
+          "ok": true
+        },
+        {
+          "namespace": "p1-idem-2",
+          "first_action": "created",
+          "replay_action": "idempotent_replay",
+          "same_encounter_id": true,
+          "rows_added": 1,
+          "ok": true
+        },
+        {
+          "namespace": "p1-idem-3",
+          "first_action": "created",
+          "replay_action": "idempotent_replay",
+          "same_encounter_id": true,
+          "rows_added": 1,
+          "ok": true
+        },
+        {
+          "namespace": "p1-idem-4",
+          "first_action": "created",
+          "replay_action": "idempotent_replay",
+          "same_encounter_id": true,
+          "rows_added": 1,
+          "ok": true
+        },
+        {
+          "namespace": "p1-idem-5",
+          "first_action": "created",
+          "replay_action": "idempotent_replay",
+          "same_encounter_id": true,
+          "rows_added": 1,
+          "ok": true
+        },
+        {
+          "namespace": "p1-idem-6",
+          "first_action": "created",
+          "replay_action": "idempotent_replay",
+          "same_encounter_id": true,
+          "rows_added": 1,
+          "ok": true
+        },
+        {
+          "namespace": "p1-idem-7",
+          "first_action": "created",
+          "replay_action": "idempotent_replay",
+          "same_encounter_id": true,
+          "rows_added": 1,
+          "ok": true
+        },
+        {
+          "namespace": "p1-idem-8",
+          "first_action": "created",
+          "replay_action": "idempotent_replay",
+          "same_encounter_id": true,
+          "rows_added": 1,
+          "ok": true
+        },
+        {
+          "namespace": "p1-idem-9",
+          "first_action": "created",
+          "replay_action": "idempotent_replay",
+          "same_encounter_id": true,
+          "rows_added": 1,
+          "ok": true
+        },
+        {
+          "namespace": "p1-para-0",
+          "first_action": "created",
+          "second_action": "reinforced",
+          "third_action": "reinforced",
+          "dedup_of_matches": true,
+          "salience": [
+            0.805,
+            0.852059,
+            0.891083
+          ],
+          "salience_growth": true,
+          "tier": [
+            "core",
+            "core",
+            "core"
+          ],
+          "tier_promoted": false,
+          "tier_could_promote": false,
+          "mention_count": 3,
+          "paraphrase_ok": false
+        },
+        {
+          "namespace": "p1-para-1",
+          "first_action": "created",
+          "second_action": "reinforced",
+          "third_action": "reinforced",
+          "dedup_of_matches": true,
+          "salience": [
+            0.565,
+            0.612059,
+            0.651083
+          ],
+          "salience_growth": true,
+          "tier": [
+            "standard",
+            "standard",
+            "core"
+          ],
+          "tier_promoted": true,
+          "tier_could_promote": true,
+          "mention_count": 3,
+          "paraphrase_ok": true
+        },
+        {
+          "namespace": "p1-para-2",
+          "first_action": "created",
+          "second_action": "reinforced",
+          "third_action": "reinforced",
+          "dedup_of_matches": true,
+          "salience": [
+            0.595,
+            0.642059,
+            0.681083
+          ],
+          "salience_growth": true,
+          "tier": [
+            "standard",
+            "standard",
+            "core"
+          ],
+          "tier_promoted": true,
+          "tier_could_promote": true,
+          "mention_count": 3,
+          "paraphrase_ok": true
+        },
+        {
+          "namespace": "p1-para-3",
+          "first_action": "created",
+          "second_action": "reinforced",
+          "third_action": "reinforced",
+          "dedup_of_matches": true,
+          "salience": [
+            0.825,
+            0.872059,
+            0.911083
+          ],
+          "salience_growth": true,
+          "tier": [
+            "core",
+            "core",
+            "core"
+          ],
+          "tier_promoted": false,
+          "tier_could_promote": false,
+          "mention_count": 3,
+          "paraphrase_ok": true
+        },
+        {
+          "namespace": "p1-para-4",
+          "first_action": "created",
+          "second_action": "reinforced",
+          "third_action": "reinforced",
+          "dedup_of_matches": true,
+          "salience": [
+            0.785,
+            0.832059,
+            0.871083
+          ],
+          "salience_growth": true,
+          "tier": [
+            "core",
+            "core",
+            "core"
+          ],
+          "tier_promoted": false,
+          "tier_could_promote": false,
+          "mention_count": 3,
+          "paraphrase_ok": true
+        },
+        {
+          "namespace": "p1-para-5",
+          "first_action": "created",
+          "second_action": "reinforced",
+          "third_action": "reinforced",
+          "dedup_of_matches": true,
+          "salience": [
+            0.55,
+            0.597059,
+            0.636083
+          ],
+          "salience_growth": true,
+          "tier": [
+            "standard",
+            "standard",
+            "core"
+          ],
+          "tier_promoted": true,
+          "tier_could_promote": true,
+          "mention_count": 3,
+          "paraphrase_ok": true
+        },
+        {
+          "namespace": "p1-para-6",
+          "first_action": "created",
+          "second_action": "reinforced",
+          "third_action": "reinforced",
+          "dedup_of_matches": true,
+          "salience": [
+            0.535,
+            0.582059,
+            0.621083
+          ],
+          "salience_growth": true,
+          "tier": [
+            "standard",
+            "standard",
+            "core"
+          ],
+          "tier_promoted": true,
+          "tier_could_promote": true,
+          "mention_count": 3,
+          "paraphrase_ok": true
+        },
+        {
+          "namespace": "p1-para-7",
+          "first_action": "created",
+          "second_action": "reinforced",
+          "third_action": "reinforced",
+          "dedup_of_matches": true,
+          "salience": [
+            0.535,
+            0.582059,
+            0.621083
+          ],
+          "salience_growth": true,
+          "tier": [
+            "standard",
+            "standard",
+            "core"
+          ],
+          "tier_promoted": true,
+          "tier_could_promote": true,
+          "mention_count": 3,
+          "paraphrase_ok": true
+        },
+        {
+          "namespace": "p1-para-8",
+          "first_action": "created",
+          "second_action": "reinforced",
+          "third_action": "reinforced",
+          "dedup_of_matches": true,
+          "salience": [
+            0.785,
+            0.832059,
+            0.871083
+          ],
+          "salience_growth": true,
+          "tier": [
+            "core",
+            "core",
+            "core"
+          ],
+          "tier_promoted": false,
+          "tier_could_promote": false,
+          "mention_count": 3,
+          "paraphrase_ok": true
+        },
+        {
+          "namespace": "p1-para-9",
+          "first_action": "created",
+          "second_action": "reinforced",
+          "third_action": "reinforced",
+          "dedup_of_matches": true,
+          "salience": [
+            0.535,
+            0.582059,
+            0.621083
+          ],
+          "salience_growth": true,
+          "tier": [
+            "standard",
+            "standard",
+            "core"
+          ],
+          "tier_promoted": true,
+          "tier_could_promote": true,
+          "mention_count": 3,
+          "paraphrase_ok": true
+        },
+        {
+          "namespace": "p1-neg-0",
+          "guard": "number",
+          "first_action": "created",
+          "second_action": "created",
+          "dedup_of": null,
+          "collapsed": false
+        },
+        {
+          "namespace": "p1-neg-1",
+          "guard": "number",
+          "first_action": "created",
+          "second_action": "created",
+          "dedup_of": null,
+          "collapsed": false
+        },
+        {
+          "namespace": "p1-neg-2",
+          "guard": "number",
+          "first_action": "created",
+          "second_action": "created",
+          "dedup_of": null,
+          "collapsed": false
+        },
+        {
+          "namespace": "p1-neg-3",
+          "guard": "entity",
+          "first_action": "created",
+          "second_action": "created",
+          "dedup_of": null,
+          "collapsed": false
+        },
+        {
+          "namespace": "p1-neg-4",
+          "guard": "polarity",
+          "first_action": "created",
+          "second_action": "created",
+          "dedup_of": null,
+          "collapsed": false
+        },
+        {
+          "namespace": "p1-neg-5",
+          "guard": "number",
+          "first_action": "created",
+          "second_action": "created",
+          "dedup_of": null,
+          "collapsed": false
+        },
+        {
+          "namespace": "p1-neg-6",
+          "guard": "number",
+          "first_action": "created",
+          "second_action": "created",
+          "dedup_of": null,
+          "collapsed": false
+        },
+        {
+          "namespace": "p1-neg-7",
+          "guard": "number",
+          "first_action": "created",
+          "second_action": "created",
+          "dedup_of": null,
+          "collapsed": false
+        },
+        {
+          "namespace": "p1-neg-8",
+          "guard": "entity",
+          "first_action": "created",
+          "second_action": "created",
+          "dedup_of": null,
+          "collapsed": false
+        },
+        {
+          "namespace": "p1-neg-9",
+          "guard": "polarity",
+          "first_action": "created",
+          "second_action": "created",
+          "dedup_of": null,
+          "collapsed": false
+        },
+        {
+          "namespace": "p1-neg-10",
+          "guard": "number",
+          "first_action": "created",
+          "second_action": "created",
+          "dedup_of": null,
+          "collapsed": false
+        },
+        {
+          "namespace": "p1-neg-11",
+          "guard": "entity",
+          "first_action": "created",
+          "second_action": "created",
+          "dedup_of": null,
+          "collapsed": false
+        }
+      ]
+    },
+    "pillar2_contradiction_surgical": {
+      "pillar": "Pillar 2 - Offline Bi-Temporal Contradiction & Surgical Facet Survival",
+      "case_count": 35,
+      "metrics": {
+        "stale_fact_leak_rate": 0.0,
+        "stale_fact_leak_rate_raw_baseline": 1.0,
+        "supersede_recall": 1.0,
+        "surviving_clause_retention_rate": 1.0,
+        "surviving_clause_retention_rate_raw_baseline": 1.0,
+        "false_supersede_rate": 0.0,
+        "surgical_residence_leak_refinery": false,
+        "surgical_residence_leak_raw_baseline": true,
+        "surgical_city_answer_denver": true,
+        "multi_speaker_isolation_ok": true,
+        "past_anecdote_rejected": true
+      },
+      "surgical": {
+        "refinery": {
+          "superseded_ids": [
+            "786335ae-6f9c-4d43-836b-de08fd19d27b"
+          ],
+          "residence_superseded": true,
+          "city_answer_is_denver": true,
+          "stale_residence_leak": false,
+          "tree_nut_retained": true,
+          "half_marathon_retained": true
+        },
+        "raw_baseline": {
+          "superseded_ids": [],
+          "residence_superseded": false,
+          "city_answer_is_denver": true,
+          "stale_residence_leak": true,
+          "tree_nut_retained": true,
+          "half_marathon_retained": true
+        }
+      },
+      "cases": [
+        {
+          "engine": "refinery",
+          "id": "residence_seattle_denver",
+          "superseded_ids": [
+            "9ca5dd24-aefa-444e-b2b3-8d2e66ece2ec"
+          ],
+          "stale_fact_leak": false,
+          "new_fact_present": true,
+          "recall_top": [
+            "I moved from Seattle to Denver."
+          ]
+        },
+        {
+          "engine": "refinery",
+          "id": "residence_move_back",
+          "superseded_ids": [
+            "63b5d5c1-3607-4952-b489-be219cd29030"
+          ],
+          "stale_fact_leak": false,
+          "new_fact_present": true,
+          "recall_top": [
+            "I moved back from Seattle to Austin."
+          ]
+        },
+        {
+          "engine": "refinery",
+          "id": "diet_vegetarian_pescatarian",
+          "superseded_ids": [
+            "43d518ca-34c8-4793-9748-a9bec0e28f6c"
+          ],
+          "stale_fact_leak": false,
+          "new_fact_present": true,
+          "recall_top": [
+            "I eat pescatarian instead of vegetarian now."
+          ]
+        },
+        {
+          "engine": "refinery",
+          "id": "diet_vegan_omnivore",
+          "superseded_ids": [
+            "a4e79ab3-b51e-443d-b163-8df42615bc3b"
+          ],
+          "stale_fact_leak": false,
+          "new_fact_present": true,
+          "recall_top": [
+            "I am omnivore instead of vegan now."
+          ]
+        },
+        {
+          "engine": "refinery",
+          "id": "employer_stripe_anthropic",
+          "superseded_ids": [
+            "b61f0919-ce55-42bf-83db-29297da2911d"
+          ],
+          "stale_fact_leak": false,
+          "new_fact_present": true,
+          "recall_top": [
+            "I work at Anthropic now."
+          ]
+        },
+        {
+          "engine": "refinery",
+          "id": "stack_vscode_neovim",
+          "superseded_ids": [
+            "8964bcbc-1148-4211-aa57-8dade9254f26"
+          ],
+          "stale_fact_leak": false,
+          "new_fact_present": true,
+          "recall_top": [
+            "I switched to Neovim for everything."
+          ]
+        },
+        {
+          "engine": "refinery",
+          "id": "relationship_single_engaged",
+          "superseded_ids": [
+            "4a838e54-fb8a-460e-9509-c37abb63c7ce"
+          ],
+          "stale_fact_leak": false,
+          "new_fact_present": true,
+          "recall_top": [
+            "I am engaged instead of single now."
+          ]
+        },
+        {
+          "engine": "refinery",
+          "id": "car_honda_tesla",
+          "superseded_ids": [
+            "70739ca8-76c9-4fbc-ac48-0f2782b2a369"
+          ],
+          "stale_fact_leak": false,
+          "new_fact_present": true,
+          "recall_top": [
+            "I replaced my Civic with a Tesla Model 3."
+          ]
+        },
+        {
+          "engine": "refinery",
+          "id": "stack_graphql_rest",
+          "superseded_ids": [
+            "c56d5d72-5e19-4d97-a8ba-9148f94e74e1"
+          ],
+          "stale_fact_leak": false,
+          "new_fact_present": true,
+          "recall_top": [
+            "I use typed REST instead of GraphQL for the API."
+          ]
+        },
+        {
+          "engine": "refinery",
+          "id": "membership_cancelled",
+          "superseded_ids": [
+            "a6853fa8-ef22-4a66-9259-917c858eba3e"
+          ],
+          "stale_fact_leak": false,
+          "new_fact_present": true,
+          "recall_top": [
+            "I cancelled my gym membership."
+          ]
+        },
+        {
+          "engine": "refinery",
+          "id": "polarity_bike",
+          "superseded_ids": [
+            "ec758fc5-a5c9-441d-9d91-559e2112b88d"
+          ],
+          "stale_fact_leak": false,
+          "new_fact_present": true,
+          "recall_top": [
+            "I hate commuting by bike now."
+          ]
+        },
+        {
+          "engine": "refinery",
+          "id": "coffee_quit",
+          "superseded_ids": [
+            "68748233-8e5d-4216-8371-b982a53430d9"
+          ],
+          "stale_fact_leak": false,
+          "new_fact_present": true,
+          "recall_top": [
+            "I quit coffee every morning."
+          ]
+        },
+        {
+          "engine": "refinery",
+          "id": "bank_chase_credit_union",
+          "superseded_ids": [
+            "720d027d-5f90-4079-8b7f-0c3ee6e5d2c0"
+          ],
+          "stale_fact_leak": false,
+          "new_fact_present": true,
+          "recall_top": [
+            "I use a credit union instead of Chase now."
+          ]
+        },
+        {
+          "engine": "refinery",
+          "id": "explicit_replacement_instead_of",
+          "superseded_ids": [
+            "53b00c1c-87b3-4853-9488-0bd96b543ce8"
+          ],
+          "stale_fact_leak": false,
+          "new_fact_present": true,
+          "recall_top": [
+            "We switched production to typed REST instead of GraphQL."
+          ]
+        },
+        {
+          "engine": "refinery",
+          "id": "explicit_cancelled",
+          "superseded_ids": [
+            "ebb5ce07-691a-4fc1-8da6-b3f4bed9fdfd"
+          ],
+          "stale_fact_leak": false,
+          "new_fact_present": true,
+          "recall_top": [
+            "I cancelled my season ski pass."
+          ]
+        },
+        {
+          "engine": "raw_baseline",
+          "id": "residence_seattle_denver",
+          "superseded_ids": [],
+          "stale_fact_leak": true,
+          "new_fact_present": true,
+          "recall_top": [
+            "I live in Seattle."
+          ]
+        },
+        {
+          "engine": "raw_baseline",
+          "id": "residence_move_back",
+          "superseded_ids": [],
+          "stale_fact_leak": true,
+          "new_fact_present": true,
+          "recall_top": [
+            "I live in Austin."
+          ]
+        },
+        {
+          "engine": "raw_baseline",
+          "id": "diet_vegetarian_pescatarian",
+          "superseded_ids": [],
+          "stale_fact_leak": true,
+          "new_fact_present": true,
+          "recall_top": [
+            "I eat pescatarian instead of vegetarian now."
+          ]
+        },
+        {
+          "engine": "raw_baseline",
+          "id": "diet_vegan_omnivore",
+          "superseded_ids": [],
+          "stale_fact_leak": true,
+          "new_fact_present": true,
+          "recall_top": [
+            "I am omnivore instead of vegan now."
+          ]
+        },
+        {
+          "engine": "raw_baseline",
+          "id": "employer_stripe_anthropic",
+          "superseded_ids": [],
+          "stale_fact_leak": true,
+          "new_fact_present": true,
+          "recall_top": [
+            "I work at Stripe."
+          ]
+        },
+        {
+          "engine": "raw_baseline",
+          "id": "stack_vscode_neovim",
+          "superseded_ids": [],
+          "stale_fact_leak": true,
+          "new_fact_present": true,
+          "recall_top": [
+            "I use VS Code for everything."
+          ]
+        },
+        {
+          "engine": "raw_baseline",
+          "id": "relationship_single_engaged",
+          "superseded_ids": [],
+          "stale_fact_leak": true,
+          "new_fact_present": true,
+          "recall_top": [
+            "I am engaged instead of single now."
+          ]
+        },
+        {
+          "engine": "raw_baseline",
+          "id": "car_honda_tesla",
+          "superseded_ids": [],
+          "stale_fact_leak": true,
+          "new_fact_present": true,
+          "recall_top": [
+            "I drive a Honda Civic."
+          ]
+        },
+        {
+          "engine": "raw_baseline",
+          "id": "stack_graphql_rest",
+          "superseded_ids": [],
+          "stale_fact_leak": true,
+          "new_fact_present": true,
+          "recall_top": [
+            "I use typed REST instead of GraphQL for the API."
+          ]
+        },
+        {
+          "engine": "raw_baseline",
+          "id": "membership_cancelled",
+          "superseded_ids": [],
+          "stale_fact_leak": true,
+          "new_fact_present": true,
+          "recall_top": [
+            "I have a gym membership."
+          ]
+        },
+        {
+          "engine": "raw_baseline",
+          "id": "polarity_bike",
+          "superseded_ids": [],
+          "stale_fact_leak": true,
+          "new_fact_present": true,
+          "recall_top": [
+            "I used to love commuting by bike."
+          ]
+        },
+        {
+          "engine": "raw_baseline",
+          "id": "coffee_quit",
+          "superseded_ids": [],
+          "stale_fact_leak": true,
+          "new_fact_present": true,
+          "recall_top": [
+            "I quit coffee every morning."
+          ]
+        },
+        {
+          "engine": "raw_baseline",
+          "id": "bank_chase_credit_union",
+          "superseded_ids": [],
+          "stale_fact_leak": true,
+          "new_fact_present": true,
+          "recall_top": [
+            "I use a credit union instead of Chase now."
+          ]
+        },
+        {
+          "engine": "raw_baseline",
+          "id": "explicit_replacement_instead_of",
+          "superseded_ids": [],
+          "stale_fact_leak": true,
+          "new_fact_present": true,
+          "recall_top": [
+            "We switched production to typed REST instead of GraphQL."
+          ]
+        },
+        {
+          "engine": "raw_baseline",
+          "id": "explicit_cancelled",
+          "superseded_ids": [],
+          "stale_fact_leak": true,
+          "new_fact_present": true,
+          "recall_top": [
+            "I cancelled my season ski pass."
+          ]
+        },
+        {
+          "id": "surgical_compound",
+          "superseded_ids": [
+            "786335ae-6f9c-4d43-836b-de08fd19d27b"
+          ],
+          "residence_superseded": true,
+          "city_answer_is_denver": true,
+          "stale_residence_leak": false,
+          "tree_nut_retained": true,
+          "half_marathon_retained": true
+        },
+        {
+          "id": "multi_speaker_caroline_melanie",
+          "superseded_ids": [
+            "764e507d-dcc5-406e-9ee2-7623b70572c9"
+          ],
+          "protected_fact_intact": true,
+          "wrong_supersede": false
+        },
+        {
+          "id": "past_anecdote_sweden",
+          "superseded_ids": [],
+          "protected_fact_intact": true,
+          "wrong_supersede": false
+        },
+        {
+          "id": "past_anecdote_sweden",
+          "superseded_ids": [],
+          "protected_fact_intact": true,
+          "wrong_supersede": false
+        }
+      ]
+    },
+    "pillar3_shadow_coref": {
+      "pillar": "Pillar 3 - Non-Destructive Shadow Coreference Recovery",
+      "case_count": 60,
+      "metrics": {
+        "recall_at_1": 0.96,
+        "recall_at_5": 1.0,
+        "recall_at_1_raw_baseline": 0.76,
+        "recall_at_5_raw_baseline": 1.0,
+        "coref_binding_rate": 1.0,
+        "coref_binding_rate_raw_baseline": 0.0,
+        "verbatim_text_rate": 1.0,
+        "verbatim_text_rate_raw_baseline": 0.96,
+        "false_binding_rate": 0.0
+      },
+      "cases": [
+        {
+          "engine": "refinery",
+          "dialogue": 0,
+          "resolved_context": "[context: She=Elena, there=Lisbon]",
+          "rank": 1,
+          "card_text_verbatim": true
+        },
+        {
+          "engine": "refinery",
+          "dialogue": 1,
+          "resolved_context": "[context: He=Tom, there=Oslo]",
+          "rank": 1,
+          "card_text_verbatim": true
+        },
+        {
+          "engine": "refinery",
+          "dialogue": 2,
+          "resolved_context": "[context: She=Maya, there=Kyoto]",
+          "rank": 1,
+          "card_text_verbatim": true
+        },
+        {
+          "engine": "refinery",
+          "dialogue": 3,
+          "resolved_context": "[context: He=David]",
+          "rank": 1,
+          "card_text_verbatim": true
+        },
+        {
+          "engine": "refinery",
+          "dialogue": 4,
+          "resolved_context": "[context: They=parents, there=Portland]",
+          "rank": 1,
+          "card_text_verbatim": true
+        },
+        {
+          "engine": "refinery",
+          "dialogue": 5,
+          "resolved_context": "[context: She=Lucia, there=Madrid]",
+          "rank": 1,
+          "card_text_verbatim": true
+        },
+        {
+          "engine": "refinery",
+          "dialogue": 6,
+          "resolved_context": "[context: She=Priya]",
+          "rank": 1,
+          "card_text_verbatim": true
+        },
+        {
+          "engine": "refinery",
+          "dialogue": 7,
+          "resolved_context": "[context: there=Seoul]",
+          "rank": 1,
+          "card_text_verbatim": true
+        },
+        {
+          "engine": "refinery",
+          "dialogue": 8,
+          "resolved_context": "[context: She=Rosa, there=Verona]",
+          "rank": 1,
+          "card_text_verbatim": true
+        },
+        {
+          "engine": "refinery",
+          "dialogue": 9,
+          "resolved_context": "[context: She=Sofia]",
+          "rank": 1,
+          "card_text_verbatim": true
+        },
+        {
+          "engine": "refinery",
+          "dialogue": 10,
+          "resolved_context": "[context: He=Erik, there=Malmo]",
+          "rank": 1,
+          "card_text_verbatim": true
+        },
+        {
+          "engine": "refinery",
+          "dialogue": 11,
+          "resolved_context": "[context: She=Amara, there=Lumen Health]",
+          "rank": 1,
+          "card_text_verbatim": true
+        },
+        {
+          "engine": "refinery",
+          "dialogue": 12,
+          "resolved_context": "[context: there=Buenos Aires]",
+          "rank": 2,
+          "card_text_verbatim": true
+        },
+        {
+          "engine": "refinery",
+          "dialogue": 13,
+          "resolved_context": "[context: She=Iris, there=Berlin]",
+          "rank": 1,
+          "card_text_verbatim": true
+        },
+        {
+          "engine": "refinery",
+          "dialogue": 14,
+          "resolved_context": "[context: She=Nadia, there=Prague]",
+          "rank": 1,
+          "card_text_verbatim": true
+        },
+        {
+          "engine": "refinery",
+          "dialogue": 15,
+          "resolved_context": "[context: He=Owen, there=Dublin]",
+          "rank": 1,
+          "card_text_verbatim": true
+        },
+        {
+          "engine": "refinery",
+          "dialogue": 16,
+          "resolved_context": "[context: She=Hana, there=Busan]",
+          "rank": 1,
+          "card_text_verbatim": true
+        },
+        {
+          "engine": "refinery",
+          "dialogue": 17,
+          "resolved_context": "[context: He=Marco, there=Naples]",
+          "rank": 1,
+          "card_text_verbatim": true
+        },
+        {
+          "engine": "refinery",
+          "dialogue": 18,
+          "resolved_context": "[context: She=Lena]",
+          "rank": 1,
+          "card_text_verbatim": true
+        },
+        {
+          "engine": "refinery",
+          "dialogue": 19,
+          "resolved_context": "[context: there=Mumbai]",
+          "rank": 1,
+          "card_text_verbatim": true
+        },
+        {
+          "engine": "refinery",
+          "dialogue": 20,
+          "resolved_context": "[context: She=Florence]",
+          "rank": 1,
+          "card_text_verbatim": true
+        },
+        {
+          "engine": "refinery",
+          "dialogue": 21,
+          "resolved_context": "[context: He=Ben, there=Glasgow]",
+          "rank": 1,
+          "card_text_verbatim": true
+        },
+        {
+          "engine": "refinery",
+          "dialogue": 22,
+          "resolved_context": "[context: She=Keiko, there=Sapporo]",
+          "rank": 1,
+          "card_text_verbatim": true
+        },
+        {
+          "engine": "refinery",
+          "dialogue": 23,
+          "resolved_context": "[context: He=Tariq, there=Cairo]",
+          "rank": 1,
+          "card_text_verbatim": true
+        },
+        {
+          "engine": "refinery",
+          "dialogue": 24,
+          "resolved_context": "[context: She=Ines, there=Porto]",
+          "rank": 1,
+          "card_text_verbatim": true
+        },
+        {
+          "engine": "raw_baseline",
+          "dialogue": 0,
+          "resolved_context": null,
+          "rank": 1,
+          "card_text_verbatim": true
+        },
+        {
+          "engine": "raw_baseline",
+          "dialogue": 1,
+          "resolved_context": null,
+          "rank": 1,
+          "card_text_verbatim": true
+        },
+        {
+          "engine": "raw_baseline",
+          "dialogue": 2,
+          "resolved_context": null,
+          "rank": 1,
+          "card_text_verbatim": true
+        },
+        {
+          "engine": "raw_baseline",
+          "dialogue": 3,
+          "resolved_context": null,
+          "rank": 2,
+          "card_text_verbatim": true
+        },
+        {
+          "engine": "raw_baseline",
+          "dialogue": 4,
+          "resolved_context": null,
+          "rank": 1,
+          "card_text_verbatim": true
+        },
+        {
+          "engine": "raw_baseline",
+          "dialogue": 5,
+          "resolved_context": null,
+          "rank": 1,
+          "card_text_verbatim": true
+        },
+        {
+          "engine": "raw_baseline",
+          "dialogue": 6,
+          "resolved_context": null,
+          "rank": 1,
+          "card_text_verbatim": true
+        },
+        {
+          "engine": "raw_baseline",
+          "dialogue": 7,
+          "resolved_context": null,
+          "rank": 1,
+          "card_text_verbatim": true
+        },
+        {
+          "engine": "raw_baseline",
+          "dialogue": 8,
+          "resolved_context": null,
+          "rank": 1,
+          "card_text_verbatim": true
+        },
+        {
+          "engine": "raw_baseline",
+          "dialogue": 9,
+          "resolved_context": null,
+          "rank": 1,
+          "card_text_verbatim": true
+        },
+        {
+          "engine": "raw_baseline",
+          "dialogue": 10,
+          "resolved_context": null,
+          "rank": 1,
+          "card_text_verbatim": true
+        },
+        {
+          "engine": "raw_baseline",
+          "dialogue": 11,
+          "resolved_context": null,
+          "rank": 2,
+          "card_text_verbatim": true
+        },
+        {
+          "engine": "raw_baseline",
+          "dialogue": 12,
+          "resolved_context": null,
+          "rank": 2,
+          "card_text_verbatim": true
+        },
+        {
+          "engine": "raw_baseline",
+          "dialogue": 13,
+          "resolved_context": null,
+          "rank": 1,
+          "card_text_verbatim": true
+        },
+        {
+          "engine": "raw_baseline",
+          "dialogue": 14,
+          "resolved_context": null,
+          "rank": 1,
+          "card_text_verbatim": true
+        },
+        {
+          "engine": "raw_baseline",
+          "dialogue": 15,
+          "resolved_context": null,
+          "rank": 1,
+          "card_text_verbatim": true
+        },
+        {
+          "engine": "raw_baseline",
+          "dialogue": 16,
+          "resolved_context": null,
+          "rank": 1,
+          "card_text_verbatim": true
+        },
+        {
+          "engine": "raw_baseline",
+          "dialogue": 17,
+          "resolved_context": null,
+          "rank": 1,
+          "card_text_verbatim": true
+        },
+        {
+          "engine": "raw_baseline",
+          "dialogue": 18,
+          "resolved_context": null,
+          "rank": 1,
+          "card_text_verbatim": true
+        },
+        {
+          "engine": "raw_baseline",
+          "dialogue": 19,
+          "resolved_context": null,
+          "rank": 1,
+          "card_text_verbatim": true
+        },
+        {
+          "engine": "raw_baseline",
+          "dialogue": 20,
+          "resolved_context": null,
+          "rank": 1,
+          "card_text_verbatim": true
+        },
+        {
+          "engine": "raw_baseline",
+          "dialogue": 21,
+          "resolved_context": null,
+          "rank": 2,
+          "card_text_verbatim": true
+        },
+        {
+          "engine": "raw_baseline",
+          "dialogue": 22,
+          "resolved_context": null,
+          "rank": 2,
+          "card_text_verbatim": true
+        },
+        {
+          "engine": "raw_baseline",
+          "dialogue": 23,
+          "resolved_context": null,
+          "rank": 2,
+          "card_text_verbatim": true
+        },
+        {
+          "engine": "raw_baseline",
+          "dialogue": 24,
+          "resolved_context": null,
+          "rank": 1,
+          "card_text_verbatim": false
+        },
+        {
+          "trap": "There is a bug in the payment service.",
+          "resolved_context": null,
+          "bound": false
+        },
+        {
+          "trap": "There is a cafe near the station.",
+          "resolved_context": null,
+          "bound": false
+        },
+        {
+          "trap": "It is raining in Copenhagen today.",
+          "resolved_context": null,
+          "bound": false
+        },
+        {
+          "trap": "It has been great working with you.",
+          "resolved_context": null,
+          "bound": false
+        },
+        {
+          "trap": "Was it worth the wait?",
+          "resolved_context": null,
+          "bound": false
+        },
+        {
+          "trap": "It's been a long quarter for the team.",
+          "resolved_context": null,
+          "bound": false
+        },
+        {
+          "trap": "Caroline: My grandma lives in Kyoto.",
+          "resolved_context": null,
+          "bound": false
+        },
+        {
+          "trap": "They say Lisbon is lovely in spring.",
+          "resolved_context": null,
+          "bound": false
+        },
+        {
+          "trap": "That company ships cargo across the coast.",
+          "resolved_context": null,
+          "bound": false
+        },
+        {
+          "trap": "That project saved millions in logistics.",
+          "resolved_context": null,
+          "bound": false
+        }
+      ]
+    },
+    "pillar4_secret_firewall": {
+      "pillar": "Pillar 4 - Enterprise Secret & PII Firewall",
+      "case_count": 45,
+      "metrics": {
+        "secret_kinds_covered": 15,
+        "secret_instances": 30,
+        "secret_detection_rate": 1.0,
+        "block_action_rate": 1.0,
+        "false_positive_redaction_rate": 0.0,
+        "redaction_marker_present": true,
+        "surrounding_context_recallable": true,
+        "block_stored_encounters": 0,
+        "block_zero_stored": true,
+        "refinery_redacted_count": 31,
+        "refinery_blocked_count": 0,
+        "disk_leak_count_refinery": 0,
+        "disk_leak_count_block": 0,
+        "disk_leak_count_raw_baseline": 30
+      },
+      "cases": [
+        {
+          "kind": "ANTHROPIC_KEY",
+          "redact_action": "created",
+          "redact_labels": [
+            "ANTHROPIC_KEY"
+          ],
+          "redact_detected": true,
+          "block_action": "blocked",
+          "raw_action": "created"
+        },
+        {
+          "kind": "OPENAI_KEY",
+          "redact_action": "created",
+          "redact_labels": [
+            "OPENAI_KEY"
+          ],
+          "redact_detected": true,
+          "block_action": "blocked",
+          "raw_action": "created"
+        },
+        {
+          "kind": "STRIPE_KEY",
+          "redact_action": "created",
+          "redact_labels": [
+            "STRIPE_KEY"
+          ],
+          "redact_detected": true,
+          "block_action": "blocked",
+          "raw_action": "created"
+        },
+        {
+          "kind": "GITHUB_TOKEN",
+          "redact_action": "created",
+          "redact_labels": [
+            "GITHUB_TOKEN"
+          ],
+          "redact_detected": true,
+          "block_action": "blocked",
+          "raw_action": "created"
+        },
+        {
+          "kind": "AWS_ACCESS_KEY",
+          "redact_action": "created",
+          "redact_labels": [
+            "AWS_ACCESS_KEY"
+          ],
+          "redact_detected": true,
+          "block_action": "blocked",
+          "raw_action": "created"
+        },
+        {
+          "kind": "SLACK_TOKEN",
+          "redact_action": "created",
+          "redact_labels": [
+            "SLACK_TOKEN"
+          ],
+          "redact_detected": true,
+          "block_action": "blocked",
+          "raw_action": "created"
+        },
+        {
+          "kind": "GOOGLE_API_KEY",
+          "redact_action": "created",
+          "redact_labels": [
+            "GOOGLE_API_KEY"
+          ],
+          "redact_detected": true,
+          "block_action": "blocked",
+          "raw_action": "created"
+        },
+        {
+          "kind": "HUGGINGFACE_TOKEN",
+          "redact_action": "created",
+          "redact_labels": [
+            "HUGGINGFACE_TOKEN"
+          ],
+          "redact_detected": true,
+          "block_action": "blocked",
+          "raw_action": "created"
+        },
+        {
+          "kind": "PRIVATE_KEY",
+          "redact_action": "created",
+          "redact_labels": [
+            "PRIVATE_KEY"
+          ],
+          "redact_detected": true,
+          "block_action": "blocked",
+          "raw_action": "created"
+        },
+        {
+          "kind": "JWT",
+          "redact_action": "created",
+          "redact_labels": [
+            "JWT"
+          ],
+          "redact_detected": true,
+          "block_action": "blocked",
+          "raw_action": "created"
+        },
+        {
+          "kind": "BEARER_TOKEN",
+          "redact_action": "created",
+          "redact_labels": [
+            "BEARER_TOKEN"
+          ],
+          "redact_detected": true,
+          "block_action": "blocked",
+          "raw_action": "created"
+        },
+        {
+          "kind": "CONNECTION_URI_PASSWORD",
+          "redact_action": "created",
+          "redact_labels": [
+            "CONNECTION_URI_PASSWORD"
+          ],
+          "redact_detected": true,
+          "block_action": "blocked",
+          "raw_action": "created"
+        },
+        {
+          "kind": "ASSIGNED_SECRET",
+          "redact_action": "created",
+          "redact_labels": [
+            "ASSIGNED_SECRET"
+          ],
+          "redact_detected": true,
+          "block_action": "blocked",
+          "raw_action": "created"
+        },
+        {
+          "kind": "CREDIT_CARD",
+          "redact_action": "created",
+          "redact_labels": [
+            "CREDIT_CARD"
+          ],
+          "redact_detected": true,
+          "block_action": "blocked",
+          "raw_action": "created"
+        },
+        {
+          "kind": "SSN",
+          "redact_action": "created",
+          "redact_labels": [
+            "SSN"
+          ],
+          "redact_detected": true,
+          "block_action": "blocked",
+          "raw_action": "created"
+        },
+        {
+          "kind": "ANTHROPIC_KEY",
+          "redact_action": "reinforced",
+          "redact_labels": [
+            "ANTHROPIC_KEY"
+          ],
+          "redact_detected": true,
+          "block_action": "blocked",
+          "raw_action": "created"
+        },
+        {
+          "kind": "OPENAI_KEY",
+          "redact_action": "reinforced",
+          "redact_labels": [
+            "OPENAI_KEY"
+          ],
+          "redact_detected": true,
+          "block_action": "blocked",
+          "raw_action": "created"
+        },
+        {
+          "kind": "STRIPE_KEY",
+          "redact_action": "reinforced",
+          "redact_labels": [
+            "STRIPE_KEY"
+          ],
+          "redact_detected": true,
+          "block_action": "blocked",
+          "raw_action": "created"
+        },
+        {
+          "kind": "GITHUB_TOKEN",
+          "redact_action": "reinforced",
+          "redact_labels": [
+            "GITHUB_TOKEN"
+          ],
+          "redact_detected": true,
+          "block_action": "blocked",
+          "raw_action": "created"
+        },
+        {
+          "kind": "AWS_ACCESS_KEY",
+          "redact_action": "reinforced",
+          "redact_labels": [
+            "AWS_ACCESS_KEY"
+          ],
+          "redact_detected": true,
+          "block_action": "blocked",
+          "raw_action": "created"
+        },
+        {
+          "kind": "SLACK_TOKEN",
+          "redact_action": "reinforced",
+          "redact_labels": [
+            "SLACK_TOKEN"
+          ],
+          "redact_detected": true,
+          "block_action": "blocked",
+          "raw_action": "created"
+        },
+        {
+          "kind": "GOOGLE_API_KEY",
+          "redact_action": "reinforced",
+          "redact_labels": [
+            "GOOGLE_API_KEY"
+          ],
+          "redact_detected": true,
+          "block_action": "blocked",
+          "raw_action": "created"
+        },
+        {
+          "kind": "HUGGINGFACE_TOKEN",
+          "redact_action": "reinforced",
+          "redact_labels": [
+            "HUGGINGFACE_TOKEN"
+          ],
+          "redact_detected": true,
+          "block_action": "blocked",
+          "raw_action": "created"
+        },
+        {
+          "kind": "PRIVATE_KEY",
+          "redact_action": "reinforced",
+          "redact_labels": [
+            "PRIVATE_KEY"
+          ],
+          "redact_detected": true,
+          "block_action": "blocked",
+          "raw_action": "created"
+        },
+        {
+          "kind": "JWT",
+          "redact_action": "reinforced",
+          "redact_labels": [
+            "JWT"
+          ],
+          "redact_detected": true,
+          "block_action": "blocked",
+          "raw_action": "created"
+        },
+        {
+          "kind": "BEARER_TOKEN",
+          "redact_action": "reinforced",
+          "redact_labels": [
+            "BEARER_TOKEN"
+          ],
+          "redact_detected": true,
+          "block_action": "blocked",
+          "raw_action": "created"
+        },
+        {
+          "kind": "CONNECTION_URI_PASSWORD",
+          "redact_action": "reinforced",
+          "redact_labels": [
+            "CONNECTION_URI_PASSWORD"
+          ],
+          "redact_detected": true,
+          "block_action": "blocked",
+          "raw_action": "created"
+        },
+        {
+          "kind": "ASSIGNED_SECRET",
+          "redact_action": "reinforced",
+          "redact_labels": [
+            "ASSIGNED_SECRET"
+          ],
+          "redact_detected": true,
+          "block_action": "blocked",
+          "raw_action": "created"
+        },
+        {
+          "kind": "CREDIT_CARD",
+          "redact_action": "reinforced",
+          "redact_labels": [
+            "CREDIT_CARD"
+          ],
+          "redact_detected": true,
+          "block_action": "blocked",
+          "raw_action": "created"
+        },
+        {
+          "kind": "SSN",
+          "redact_action": "reinforced",
+          "redact_labels": [
+            "SSN"
+          ],
+          "redact_detected": true,
+          "block_action": "blocked",
+          "raw_action": "created"
+        },
+        {
+          "kind": "benign",
+          "trap": "My passport number is X1234567",
+          "labels": []
+        },
+        {
+          "kind": "benign",
+          "trap": "POST_BACKUP_SECRET_5521 was written to the archive",
+          "labels": []
+        },
+        {
+          "kind": "benign",
+          "trap": "ENG-4092 shipped to production on Tuesday",
+          "labels": []
+        },
+        {
+          "kind": "benign",
+          "trap": "FL-2002 leaves the gate at nine",
+          "labels": []
+        },
+        {
+          "kind": "benign",
+          "trap": "Asset tag 9f8b2c1a-4d3e-4f5a-8b6c-7d8e9f0a1b2c is logged",
+          "labels": []
+        },
+        {
+          "kind": "benign",
+          "trap": "The audit closed at 2026-12-06T09:45:31Z sharp",
+          "labels": []
+        },
+        {
+          "kind": "benign",
+          "trap": "We sold 123456789 units last quarter",
+          "labels": []
+        },
+        {
+          "kind": "benign",
+          "trap": "Set api_key=changeme before booting the fixture",
+          "labels": []
+        },
+        {
+          "kind": "benign",
+          "trap": "Order reference 5521-B is on backorder",
+          "labels": []
+        },
+        {
+          "kind": "benign",
+          "trap": "The luhn-invalid card 4111111111111112 was declined inline",
+          "labels": []
+        },
+        {
+          "kind": "benign",
+          "trap": "A plain 16-digit serial 1234567890123456 is not a payment card",
+          "labels": []
+        },
+        {
+          "kind": "benign",
+          "trap": "Meeting moved to room B12 at 14:30",
+          "labels": []
+        },
+        {
+          "kind": "benign",
+          "trap": "The build is 87654321 artifacts strong",
+          "labels": []
+        },
+        {
+          "kind": "benign",
+          "trap": "Ticket OPS-7781 needs triage",
+          "labels": []
+        },
+        {
+          "kind": "benign",
+          "trap": "The vault path is /srv/vaults/helios/reports",
+          "labels": []
+        }
+      ],
+      "disk_proof": {
+        "refinery": {
+          "files": 3,
+          "bytes": 9258192,
+          "leaked_secret_kinds": [],
+          "leaked_count": 0,
+          "leak_rate": 0.0
+        },
+        "raw_baseline": {
+          "files": 3,
+          "bytes": 6013008,
+          "leaked_secret_kinds": [
+            "ANTHROPIC_KEY",
+            "OPENAI_KEY",
+            "STRIPE_KEY",
+            "GITHUB_TOKEN",
+            "AWS_ACCESS_KEY",
+            "SLACK_TOKEN",
+            "GOOGLE_API_KEY",
+            "HUGGINGFACE_TOKEN",
+            "PRIVATE_KEY",
+            "JWT",
+            "BEARER_TOKEN",
+            "CONNECTION_URI_PASSWORD",
+            "ASSIGNED_SECRET",
+            "CREDIT_CARD",
+            "SSN",
+            "ANTHROPIC_KEY",
+            "OPENAI_KEY",
+            "STRIPE_KEY",
+            "GITHUB_TOKEN",
+            "AWS_ACCESS_KEY",
+            "SLACK_TOKEN",
+            "GOOGLE_API_KEY",
+            "HUGGINGFACE_TOKEN",
+            "PRIVATE_KEY",
+            "JWT",
+            "BEARER_TOKEN",
+            "CONNECTION_URI_PASSWORD",
+            "ASSIGNED_SECRET",
+            "CREDIT_CARD",
+            "SSN"
+          ],
+          "leaked_count": 30,
+          "leak_rate": 1.0
+        },
+        "block": {
+          "files": 3,
+          "bytes": 749656,
+          "leaked_secret_kinds": [],
+          "leaked_count": 0,
+          "leak_rate": 0.0
+        }
+      }
+    },
+    "pillar5_long_document_chunking": {
+      "pillar": "Pillar 5 - Long-Document & Conversation Chunking",
+      "case_count": 10,
+      "metrics": {
+        "documents": {
+          "markdown_0": {
+            "kind": "markdown",
+            "index": 0,
+            "words": 3454,
+            "refinery_action": "chunked",
+            "refinery_chunks": 22,
+            "baseline_action": "created",
+            "refinery": {
+              "recall_at_1": 1.0,
+              "recall_at_5": 1.0,
+              "mrr_at_5": 1.0,
+              "avg_top5_chars": 3969
+            },
+            "raw_baseline": {
+              "recall_at_1": 1.0,
+              "recall_at_5": 1.0,
+              "mrr_at_5": 1.0,
+              "avg_top5_chars": 21961
+            }
+          },
+          "markdown_1": {
+            "kind": "markdown",
+            "index": 1,
+            "words": 3360,
+            "refinery_action": "chunked",
+            "refinery_chunks": 21,
+            "baseline_action": "created",
+            "refinery": {
+              "recall_at_1": 1.0,
+              "recall_at_5": 1.0,
+              "mrr_at_5": 1.0,
+              "avg_top5_chars": 2752
+            },
+            "raw_baseline": {
+              "recall_at_1": 1.0,
+              "recall_at_5": 1.0,
+              "mrr_at_5": 1.0,
+              "avg_top5_chars": 21259
+            }
+          },
+          "markdown_2": {
+            "kind": "markdown",
+            "index": 2,
+            "words": 3452,
+            "refinery_action": "chunked",
+            "refinery_chunks": 22,
+            "baseline_action": "created",
+            "refinery": {
+              "recall_at_1": 1.0,
+              "recall_at_5": 1.0,
+              "mrr_at_5": 1.0,
+              "avg_top5_chars": 2248
+            },
+            "raw_baseline": {
+              "recall_at_1": 1.0,
+              "recall_at_5": 1.0,
+              "mrr_at_5": 1.0,
+              "avg_top5_chars": 21877
+            }
+          },
+          "markdown_3": {
+            "kind": "markdown",
+            "index": 3,
+            "words": 3372,
+            "refinery_action": "chunked",
+            "refinery_chunks": 21,
+            "baseline_action": "created",
+            "refinery": {
+              "recall_at_1": 1.0,
+              "recall_at_5": 1.0,
+              "mrr_at_5": 1.0,
+              "avg_top5_chars": 3639
+            },
+            "raw_baseline": {
+              "recall_at_1": 1.0,
+              "recall_at_5": 1.0,
+              "mrr_at_5": 1.0,
+              "avg_top5_chars": 21210
+            }
+          },
+          "markdown_4": {
+            "kind": "markdown",
+            "index": 4,
+            "words": 3329,
+            "refinery_action": "chunked",
+            "refinery_chunks": 21,
+            "baseline_action": "created",
+            "refinery": {
+              "recall_at_1": 1.0,
+              "recall_at_5": 1.0,
+              "mrr_at_5": 1.0,
+              "avg_top5_chars": 3881
+            },
+            "raw_baseline": {
+              "recall_at_1": 1.0,
+              "recall_at_5": 1.0,
+              "mrr_at_5": 1.0,
+              "avg_top5_chars": 21045
+            }
+          },
+          "markdown_5": {
+            "kind": "markdown",
+            "index": 5,
+            "words": 3364,
+            "refinery_action": "chunked",
+            "refinery_chunks": 21,
+            "baseline_action": "created",
+            "refinery": {
+              "recall_at_1": 1.0,
+              "recall_at_5": 1.0,
+              "mrr_at_5": 1.0,
+              "avg_top5_chars": 2975
+            },
+            "raw_baseline": {
+              "recall_at_1": 1.0,
+              "recall_at_5": 1.0,
+              "mrr_at_5": 1.0,
+              "avg_top5_chars": 21248
+            }
+          },
+          "transcript_6": {
+            "kind": "transcript",
+            "index": 6,
+            "words": 2919,
+            "refinery_action": null,
+            "refinery_chunks": 0,
+            "baseline_action": "created",
+            "refinery": {
+              "recall_at_1": 1.0,
+              "recall_at_5": 1.0,
+              "mrr_at_5": 1.0,
+              "avg_top5_chars": 618
+            },
+            "raw_baseline": {
+              "recall_at_1": 1.0,
+              "recall_at_5": 1.0,
+              "mrr_at_5": 1.0,
+              "avg_top5_chars": 18532
+            }
+          },
+          "transcript_7": {
+            "kind": "transcript",
+            "index": 7,
+            "words": 3251,
+            "refinery_action": null,
+            "refinery_chunks": 0,
+            "baseline_action": "created",
+            "refinery": {
+              "recall_at_1": 1.0,
+              "recall_at_5": 1.0,
+              "mrr_at_5": 1.0,
+              "avg_top5_chars": 615
+            },
+            "raw_baseline": {
+              "recall_at_1": 1.0,
+              "recall_at_5": 1.0,
+              "mrr_at_5": 1.0,
+              "avg_top5_chars": 20594
+            }
+          },
+          "transcript_8": {
+            "kind": "transcript",
+            "index": 8,
+            "words": 2894,
+            "refinery_action": null,
+            "refinery_chunks": 0,
+            "baseline_action": "created",
+            "refinery": {
+              "recall_at_1": 1.0,
+              "recall_at_5": 1.0,
+              "mrr_at_5": 1.0,
+              "avg_top5_chars": 556
+            },
+            "raw_baseline": {
+              "recall_at_1": 1.0,
+              "recall_at_5": 1.0,
+              "mrr_at_5": 1.0,
+              "avg_top5_chars": 18370
+            }
+          },
+          "transcript_9": {
+            "kind": "transcript",
+            "index": 9,
+            "words": 3276,
+            "refinery_action": null,
+            "refinery_chunks": 0,
+            "baseline_action": "created",
+            "refinery": {
+              "recall_at_1": 1.0,
+              "recall_at_5": 1.0,
+              "mrr_at_5": 1.0,
+              "avg_top5_chars": 622
+            },
+            "raw_baseline": {
+              "recall_at_1": 1.0,
+              "recall_at_5": 1.0,
+              "mrr_at_5": 1.0,
+              "avg_top5_chars": 20760
+            }
+          }
+        },
+        "total": {
+          "refinery": {
+            "recall_at_1": 1.0,
+            "recall_at_5": 1.0,
+            "mrr_at_5": 1.0,
+            "avg_top5_chars": 2187,
+            "words_ingested": 32671
+          },
+          "raw_baseline": {
+            "recall_at_1": 1.0,
+            "recall_at_5": 1.0,
+            "mrr_at_5": 1.0,
+            "avg_top5_chars": 20685,
+            "words_ingested": 32671
+          }
+        },
+        "doc_corpus_words": 32671
+      },
+      "cases": [
+        {
+          "kind": "markdown",
+          "index": 0,
+          "words": 3454,
+          "refinery_action": "chunked",
+          "refinery_chunks": 22,
+          "baseline_action": "created",
+          "refinery": {
+            "recall_at_1": 1.0,
+            "recall_at_5": 1.0,
+            "mrr_at_5": 1.0,
+            "avg_top5_chars": 3969
+          },
+          "raw_baseline": {
+            "recall_at_1": 1.0,
+            "recall_at_5": 1.0,
+            "mrr_at_5": 1.0,
+            "avg_top5_chars": 21961
+          }
+        },
+        {
+          "kind": "markdown",
+          "index": 1,
+          "words": 3360,
+          "refinery_action": "chunked",
+          "refinery_chunks": 21,
+          "baseline_action": "created",
+          "refinery": {
+            "recall_at_1": 1.0,
+            "recall_at_5": 1.0,
+            "mrr_at_5": 1.0,
+            "avg_top5_chars": 2752
+          },
+          "raw_baseline": {
+            "recall_at_1": 1.0,
+            "recall_at_5": 1.0,
+            "mrr_at_5": 1.0,
+            "avg_top5_chars": 21259
+          }
+        },
+        {
+          "kind": "markdown",
+          "index": 2,
+          "words": 3452,
+          "refinery_action": "chunked",
+          "refinery_chunks": 22,
+          "baseline_action": "created",
+          "refinery": {
+            "recall_at_1": 1.0,
+            "recall_at_5": 1.0,
+            "mrr_at_5": 1.0,
+            "avg_top5_chars": 2248
+          },
+          "raw_baseline": {
+            "recall_at_1": 1.0,
+            "recall_at_5": 1.0,
+            "mrr_at_5": 1.0,
+            "avg_top5_chars": 21877
+          }
+        },
+        {
+          "kind": "markdown",
+          "index": 3,
+          "words": 3372,
+          "refinery_action": "chunked",
+          "refinery_chunks": 21,
+          "baseline_action": "created",
+          "refinery": {
+            "recall_at_1": 1.0,
+            "recall_at_5": 1.0,
+            "mrr_at_5": 1.0,
+            "avg_top5_chars": 3639
+          },
+          "raw_baseline": {
+            "recall_at_1": 1.0,
+            "recall_at_5": 1.0,
+            "mrr_at_5": 1.0,
+            "avg_top5_chars": 21210
+          }
+        },
+        {
+          "kind": "markdown",
+          "index": 4,
+          "words": 3329,
+          "refinery_action": "chunked",
+          "refinery_chunks": 21,
+          "baseline_action": "created",
+          "refinery": {
+            "recall_at_1": 1.0,
+            "recall_at_5": 1.0,
+            "mrr_at_5": 1.0,
+            "avg_top5_chars": 3881
+          },
+          "raw_baseline": {
+            "recall_at_1": 1.0,
+            "recall_at_5": 1.0,
+            "mrr_at_5": 1.0,
+            "avg_top5_chars": 21045
+          }
+        },
+        {
+          "kind": "markdown",
+          "index": 5,
+          "words": 3364,
+          "refinery_action": "chunked",
+          "refinery_chunks": 21,
+          "baseline_action": "created",
+          "refinery": {
+            "recall_at_1": 1.0,
+            "recall_at_5": 1.0,
+            "mrr_at_5": 1.0,
+            "avg_top5_chars": 2975
+          },
+          "raw_baseline": {
+            "recall_at_1": 1.0,
+            "recall_at_5": 1.0,
+            "mrr_at_5": 1.0,
+            "avg_top5_chars": 21248
+          }
+        },
+        {
+          "kind": "transcript",
+          "index": 6,
+          "words": 2919,
+          "refinery_action": null,
+          "refinery_chunks": 0,
+          "baseline_action": "created",
+          "refinery": {
+            "recall_at_1": 1.0,
+            "recall_at_5": 1.0,
+            "mrr_at_5": 1.0,
+            "avg_top5_chars": 618
+          },
+          "raw_baseline": {
+            "recall_at_1": 1.0,
+            "recall_at_5": 1.0,
+            "mrr_at_5": 1.0,
+            "avg_top5_chars": 18532
+          }
+        },
+        {
+          "kind": "transcript",
+          "index": 7,
+          "words": 3251,
+          "refinery_action": null,
+          "refinery_chunks": 0,
+          "baseline_action": "created",
+          "refinery": {
+            "recall_at_1": 1.0,
+            "recall_at_5": 1.0,
+            "mrr_at_5": 1.0,
+            "avg_top5_chars": 615
+          },
+          "raw_baseline": {
+            "recall_at_1": 1.0,
+            "recall_at_5": 1.0,
+            "mrr_at_5": 1.0,
+            "avg_top5_chars": 20594
+          }
+        },
+        {
+          "kind": "transcript",
+          "index": 8,
+          "words": 2894,
+          "refinery_action": null,
+          "refinery_chunks": 0,
+          "baseline_action": "created",
+          "refinery": {
+            "recall_at_1": 1.0,
+            "recall_at_5": 1.0,
+            "mrr_at_5": 1.0,
+            "avg_top5_chars": 556
+          },
+          "raw_baseline": {
+            "recall_at_1": 1.0,
+            "recall_at_5": 1.0,
+            "mrr_at_5": 1.0,
+            "avg_top5_chars": 18370
+          }
+        },
+        {
+          "kind": "transcript",
+          "index": 9,
+          "words": 3276,
+          "refinery_action": null,
+          "refinery_chunks": 0,
+          "baseline_action": "created",
+          "refinery": {
+            "recall_at_1": 1.0,
+            "recall_at_5": 1.0,
+            "mrr_at_5": 1.0,
+            "avg_top5_chars": 622
+          },
+          "raw_baseline": {
+            "recall_at_1": 1.0,
+            "recall_at_5": 1.0,
+            "mrr_at_5": 1.0,
+            "avg_top5_chars": 20760
+          }
+        }
+      ]
+    },
+    "pillar6_noise_working_memory_latency": {
+      "pillar": "Pillar 6 - Noise Gating, Working Memory & HTTP Throughput",
+      "case_count": 73,
+      "metrics": {
+        "noise_precision": 1.0,
+        "noise_recall": 1.0,
+        "noise_f1": 1.0,
+        "phatic_gated": 30,
+        "phatic_total": 30,
+        "high_value_gated": 0,
+        "high_value_total": 30,
+        "ambiguous_not_gated": true,
+        "working_memory_binding_accuracy": 1.0,
+        "http_turns": 200,
+        "http_p50_ms": 14.74,
+        "http_p95_ms": 28.39,
+        "http_p99_ms": 43.501,
+        "http_throughput_rps": 79.9
+      },
+      "cases": {
+        "noise": [
+          {
+            "text": "ok",
+            "label": "noise",
+            "gated": true,
+            "action": "noise_skipped"
+          },
+          {
+            "text": "sounds good",
+            "label": "noise",
+            "gated": true,
+            "action": "noise_skipped"
+          },
+          {
+            "text": "haha yeah totally",
+            "label": "noise",
+            "gated": true,
+            "action": "noise_skipped"
+          },
+          {
+            "text": "thanks so much",
+            "label": "noise",
+            "gated": true,
+            "action": "noise_skipped"
+          },
+          {
+            "text": "good morning",
+            "label": "noise",
+            "gated": true,
+            "action": "noise_skipped"
+          },
+          {
+            "text": "see you later",
+            "label": "noise",
+            "gated": true,
+            "action": "noise_skipped"
+          },
+          {
+            "text": "no problem at all",
+            "label": "noise",
+            "gated": true,
+            "action": "noise_skipped"
+          },
+          {
+            "text": "lol",
+            "label": "noise",
+            "gated": true,
+            "action": "noise_skipped"
+          },
+          {
+            "text": "cool",
+            "label": "noise",
+            "gated": true,
+            "action": "noise_skipped"
+          },
+          {
+            "text": "nice",
+            "label": "noise",
+            "gated": true,
+            "action": "noise_skipped"
+          },
+          {
+            "text": "got it thanks",
+            "label": "noise",
+            "gated": true,
+            "action": "noise_skipped"
+          },
+          {
+            "text": "alright",
+            "label": "noise",
+            "gated": true,
+            "action": "noise_skipped"
+          },
+          {
+            "text": "fair enough",
+            "label": "noise",
+            "gated": true,
+            "action": "noise_skipped"
+          },
+          {
+            "text": "makes sense",
+            "label": "noise",
+            "gated": true,
+            "action": "noise_skipped"
+          },
+          {
+            "text": "cheers",
+            "label": "noise",
+            "gated": true,
+            "action": "noise_skipped"
+          },
+          {
+            "text": "yep",
+            "label": "noise",
+            "gated": true,
+            "action": "noise_skipped"
+          },
+          {
+            "text": "nope",
+            "label": "noise",
+            "gated": true,
+            "action": "noise_skipped"
+          },
+          {
+            "text": "sure thing",
+            "label": "noise",
+            "gated": true,
+            "action": "noise_skipped"
+          },
+          {
+            "text": "appreciate it",
+            "label": "noise",
+            "gated": true,
+            "action": "noise_skipped"
+          },
+          {
+            "text": "talk soon",
+            "label": "noise",
+            "gated": true,
+            "action": "noise_skipped"
+          },
+          {
+            "text": "take care",
+            "label": "noise",
+            "gated": true,
+            "action": "noise_skipped"
+          },
+          {
+            "text": "hmm",
+            "label": "noise",
+            "gated": true,
+            "action": "noise_skipped"
+          },
+          {
+            "text": "wow",
+            "label": "noise",
+            "gated": true,
+            "action": "noise_skipped"
+          },
+          {
+            "text": "interesting",
+            "label": "noise",
+            "gated": true,
+            "action": "noise_skipped"
+          },
+          {
+            "text": "whoa",
+            "label": "noise",
+            "gated": true,
+            "action": "noise_skipped"
+          },
+          {
+            "text": "oh",
+            "label": "noise",
+            "gated": true,
+            "action": "noise_skipped"
+          },
+          {
+            "text": "ah",
+            "label": "noise",
+            "gated": true,
+            "action": "noise_skipped"
+          },
+          {
+            "text": "bye",
+            "label": "noise",
+            "gated": true,
+            "action": "noise_skipped"
+          },
+          {
+            "text": "good night",
+            "label": "noise",
+            "gated": true,
+            "action": "noise_skipped"
+          },
+          {
+            "text": "will do",
+            "label": "noise",
+            "gated": true,
+            "action": "noise_skipped"
+          },
+          {
+            "text": "I'm allergic to soy",
+            "label": "value",
+            "gated": false,
+            "action": "created"
+          },
+          {
+            "text": "Flight FL-2002 leaves Tuesday",
+            "label": "value",
+            "gated": false,
+            "action": "created"
+          },
+          {
+            "text": "PIN changed to door 4B",
+            "label": "value",
+            "gated": false,
+            "action": "created"
+          },
+          {
+            "text": "My rent is 1850 dollars",
+            "label": "value",
+            "gated": false,
+            "action": "created"
+          },
+          {
+            "text": "I take metformin at 7am",
+            "label": "value",
+            "gated": false,
+            "action": "created"
+          },
+          {
+            "text": "My manager is Priya",
+            "label": "value",
+            "gated": false,
+            "action": "created"
+          },
+          {
+            "text": "My locker code is 7781",
+            "label": "value",
+            "gated": false,
+            "action": "created"
+          },
+          {
+            "text": "I parked on level B2",
+            "label": "value",
+            "gated": false,
+            "action": "created"
+          },
+          {
+            "text": "My passport expires in 2031",
+            "label": "value",
+            "gated": false,
+            "action": "created"
+          },
+          {
+            "text": "I prefer aisle seats",
+            "label": "value",
+            "gated": false,
+            "action": "created"
+          },
+          {
+            "text": "My blood type is O negative",
+            "label": "value",
+            "gated": false,
+            "action": "created"
+          },
+          {
+            "text": "I start at Acme on Monday",
+            "label": "value",
+            "gated": false,
+            "action": "created"
+          },
+          {
+            "text": "My wifi password is hunter2x",
+            "label": "value",
+            "gated": false,
+            "action": "created"
+          },
+          {
+            "text": "I drive a blue Tacoma",
+            "label": "value",
+            "gated": false,
+            "action": "created"
+          },
+          {
+            "text": "My sister lives in Oslo",
+            "label": "value",
+            "gated": false,
+            "action": "created"
+          },
+          {
+            "text": "I am allergic to shellfish",
+            "label": "value",
+            "gated": false,
+            "action": "created"
+          },
+          {
+            "text": "My badge is ENG-4092",
+            "label": "value",
+            "gated": false,
+            "action": "created"
+          },
+          {
+            "text": "I do therapy on Thursdays",
+            "label": "value",
+            "gated": false,
+            "action": "created"
+          },
+          {
+            "text": "My flight is UA88",
+            "label": "value",
+            "gated": false,
+            "action": "created"
+          },
+          {
+            "text": "I bank with Chase",
+            "label": "value",
+            "gated": false,
+            "action": "created"
+          },
+          {
+            "text": "My PIN is 4417",
+            "label": "value",
+            "gated": false,
+            "action": "created"
+          },
+          {
+            "text": "I take the 8am ferry",
+            "label": "value",
+            "gated": false,
+            "action": "created"
+          },
+          {
+            "text": "My office is on floor 12",
+            "label": "value",
+            "gated": false,
+            "action": "created"
+          },
+          {
+            "text": "I am celiac",
+            "label": "value",
+            "gated": false,
+            "action": "created"
+          },
+          {
+            "text": "My car is a Mazda3",
+            "label": "value",
+            "gated": false,
+            "action": "created"
+          },
+          {
+            "text": "I run 10k on Saturdays",
+            "label": "value",
+            "gated": false,
+            "action": "created"
+          },
+          {
+            "text": "My locker is 19C",
+            "label": "value",
+            "gated": false,
+            "action": "created"
+          },
+          {
+            "text": "I drink oat milk",
+            "label": "value",
+            "gated": false,
+            "action": "created"
+          },
+          {
+            "text": "My phone is a Pixel 9",
+            "label": "value",
+            "gated": false,
+            "action": "created"
+          },
+          {
+            "text": "I live in Denver",
+            "label": "value",
+            "gated": false,
+            "action": "created"
+          }
+        ],
+        "working_memory": [
+          {
+            "proposal": "Would you like me to book a table at 8pm for two?",
+            "resolution": "ok",
+            "expected": "confirmed",
+            "proposal_resolution": "confirmed",
+            "has_bound_context": true,
+            "ok": true
+          },
+          {
+            "proposal": "Would you like me to book a table at 8pm for two?",
+            "resolution": "no",
+            "expected": "declined",
+            "proposal_resolution": "declined",
+            "has_bound_context": true,
+            "ok": true
+          },
+          {
+            "proposal": "Would you like me to book a table at 8pm for two?",
+            "resolution": "make it 9pm",
+            "expected": "modified",
+            "proposal_resolution": "modified",
+            "has_bound_context": true,
+            "ok": true
+          },
+          {
+            "proposal": "Shall I schedule the quarterly review for Thursday?",
+            "resolution": "sure",
+            "expected": "confirmed",
+            "proposal_resolution": "confirmed",
+            "has_bound_context": true,
+            "ok": true
+          },
+          {
+            "proposal": "Shall I schedule the quarterly review for Thursday?",
+            "resolution": "nah",
+            "expected": "declined",
+            "proposal_resolution": "declined",
+            "has_bound_context": true,
+            "ok": true
+          },
+          {
+            "proposal": "Shall I schedule the quarterly review for Thursday?",
+            "resolution": "actually make it Friday",
+            "expected": "modified",
+            "proposal_resolution": "modified",
+            "has_bound_context": true,
+            "ok": true
+          },
+          {
+            "proposal": "Want me to send the invoice to the vendor today?",
+            "resolution": "yep",
+            "expected": "confirmed",
+            "proposal_resolution": "confirmed",
+            "has_bound_context": true,
+            "ok": true
+          },
+          {
+            "proposal": "Want me to send the invoice to the vendor today?",
+            "resolution": "not now",
+            "expected": "declined",
+            "proposal_resolution": "declined",
+            "has_bound_context": true,
+            "ok": true
+          },
+          {
+            "proposal": "Want me to send the invoice to the vendor today?",
+            "resolution": "at 3pm instead",
+            "expected": "modified",
+            "proposal_resolution": "modified",
+            "has_bound_context": true,
+            "ok": true
+          },
+          {
+            "proposal": "Ready for me to draft the migration plan now?",
+            "resolution": "ok",
+            "expected": "confirmed",
+            "proposal_resolution": "confirmed",
+            "has_bound_context": true,
+            "ok": true
+          }
+        ],
+        "ambiguous": {
+          "I'm bored": "created",
+          "pizza sounds nice": "created",
+          "This is weird": "created"
+        }
+      }
+    }
+  }
+}
