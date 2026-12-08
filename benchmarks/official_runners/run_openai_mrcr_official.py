@@ -23,6 +23,7 @@ from __future__ import annotations
 
 import argparse
 import difflib
+import gc
 import hashlib
 import io
 import json
@@ -83,6 +84,32 @@ def pct(values, p):
 # -------------------------------------------------------------------------------
 # Data
 # -------------------------------------------------------------------------------
+
+
+def select_shard_indices(needle: int, per_shard: int):
+    """Read only ``n_chars`` from a shard and pick ``per_shard`` deterministic row indices."""
+    import pyarrow.parquet as pq
+
+    path = MRCR_DIR / f'{needle}needle_0.parquet'
+    tbl = pq.read_table(path, columns=['n_chars'])
+    n_chars_col = tbl['n_chars'].to_pylist()
+    del tbl
+    total_rows = len(n_chars_col)
+
+    ordered = sorted(range(total_rows), key=lambda idx: (n_chars_col[idx], idx))
+    del n_chars_col
+    if per_shard >= len(ordered):
+        picked = ordered
+    else:
+        picked = []
+        seen = set()
+        for i in range(per_shard):
+            idx = round(i * (len(ordered) - 1) / (per_shard - 1)) if per_shard > 1 else 0
+            while idx in seen and idx + 1 < len(ordered):
+                idx += 1
+            seen.add(idx)
+            picked.append(ordered[idx])
+    return path, total_rows, picked
 
 
 def load_shard(needle: int):
@@ -214,9 +241,25 @@ class ArchRanker:
                 continue
             pending.append((ci, text))
 
-        batch_size = 100
-        for start in range(0, len(pending), batch_size):
-            batch = pending[start:start + batch_size]
+        max_batch_chunks = 64
+        max_batch_bytes = 4_000_000
+        batches = []
+        cur_batch = []
+        cur_bytes = 0
+        for ci, text in pending:
+            b_len = len(text.encode('utf-8'))
+            if cur_batch and (
+                len(cur_batch) >= max_batch_chunks or cur_bytes + b_len > max_batch_bytes
+            ):
+                batches.append(cur_batch)
+                cur_batch = []
+                cur_bytes = 0
+            cur_batch.append((ci, text))
+            cur_bytes += b_len
+        if cur_batch:
+            batches.append(cur_batch)
+
+        for batch in batches:
             turns = [
                 {'text': text, 'role': 'user', 'speaker': 'user',
                  'session_id': f'c{ci}', 'namespace': self.namespace}
@@ -404,7 +447,11 @@ def make_token_counter():
 
 def run_row(row, idx, arch_base_url, limit, token_count, server=None):
     msgs = row['prompt_messages']
+    full_prompt_text = '\n'.join(m['content'] for m in msgs)
+    prompt_tokens = token_count(full_prompt_text)
+    del full_prompt_text
     chunks, msg_to_chunk, query_msg = build_turn_pair_chunks(msgs)
+    del msgs
     corpus = [c['text'] for c in chunks]
 
     needle_msg = row['desired_msg_index'] + 1
@@ -421,13 +468,14 @@ def run_row(row, idx, arch_base_url, limit, token_count, server=None):
         'needle_shard': row['needle_shard'],
         'n_needles': int(row['n_needles']),
         'n_chars': int(row['n_chars']),
-        'n_messages': len(msgs),
+        'n_messages': int(row['total_messages']),
         'n_chunks': len(chunks),
         'desired_msg_index': int(row['desired_msg_index']),
         'target_chunk_index': target_chunk,
         'question': question,
         'random_string_to_prepend': prefix,
         'answer_chars': len(answer),
+        'prompt_tokens': prompt_tokens,
         'systems': {},
     }
 
@@ -501,7 +549,18 @@ def run_row(row, idx, arch_base_url, limit, token_count, server=None):
     return rec
 
 
+def cleanup_sqlite(work: Path) -> None:
+    for pattern in ('*.sqlite', '*.sqlite-wal', '*.sqlite-shm'):
+        for p in work.glob(pattern):
+            try:
+                p.unlink()
+            except OSError:
+                pass
+
+
 def main(argv=None):
+    import pyarrow.parquet as pq
+
     ap = argparse.ArgumentParser(description='OpenAI MRCR official head-to-head')
     ap.add_argument('--per-shard', type=int, default=50)
     ap.add_argument('--shards', default='2,4,8', help='comma separated needle counts')
@@ -511,6 +570,10 @@ def main(argv=None):
     ap.add_argument('--out-json', default=str(ROOT / 'artifacts' / 'official_openai_mrcr_results.json'))
     ap.add_argument('--pab-out-json', default=str(ROOT / 'artifacts' / 'official_meta_muse_reference.json'))
     ap.add_argument('--work-dir', default=str(ROOT / 'artifacts' / 'mrcr_work'))
+    ap.add_argument('--rotate-every', type=int, default=50,
+                    help='Rotate a fresh SQLite DB every N rows (0 disables rotation)')
+    ap.add_argument('--checkpoint-jsonl', default=None,
+                    help='Optional JSONL path to checkpoint completed rows and resume')
     args = ap.parse_args(argv)
 
     if MemoryArchClient is None:
@@ -518,43 +581,132 @@ def main(argv=None):
 
     token_count, token_src = make_token_counter()
     shard_meta = {}
-    slice_rows = []
+    work_items = []
+    shard_paths = {}
     shard_list = [int(x) for x in args.shards.split(',') if x.strip()]
     for needle in shard_list:
-        path, rows = load_shard(needle)
+        path, total_rows, picked = select_shard_indices(needle, args.per_shard)
+        shard_paths[needle] = path
         shard_meta[f'{needle}needle'] = {
             'path': str(path),
             'size_bytes': path.stat().st_size,
             'sha256': sha256_of(path),
-            'rows': len(rows),
+            'rows': total_rows,
         }
-        picked = deterministic_slice(rows, args.per_shard)
-        eprint(f'{needle}needle: {len(rows)} rows -> picked {len(picked)}')
-        for i, (orig_idx, r) in enumerate(picked):
-            slice_rows.append(((needle, orig_idx), r))
+        eprint(f'{needle}needle: {total_rows} rows -> picked {len(picked)}')
+        for orig_idx in picked:
+            work_items.append((needle, orig_idx))
 
     if args.max_rows:
-        slice_rows = slice_rows[: args.max_rows]
+        work_items = work_items[: args.max_rows]
 
     work = Path(args.work_dir)
     work.mkdir(parents=True, exist_ok=True)
-    for p in work.glob('*.sqlite'):
-        p.unlink()
+    cleanup_sqlite(work)
     binary = resolve_binary(args.binary)
     eprint(f'binary: {binary}')
 
-    recs = []
+    results_by_key = {}
+    ckpt_path = Path(args.checkpoint_jsonl) if args.checkpoint_jsonl else None
+    if ckpt_path is not None:
+        ckpt_path.parent.mkdir(parents=True, exist_ok=True)
+        if ckpt_path.is_file():
+            with ckpt_path.open('r', encoding='utf-8') as fh:
+                for line in fh:
+                    line = line.strip()
+                    if not line:
+                        continue
+                    try:
+                        rec = json.loads(line)
+                    except json.JSONDecodeError:
+                        continue
+                    key = (int(rec['source_shard']), int(rec['source_row']))
+                    if 'prompt_tokens' in rec:
+                        results_by_key[key] = rec
+            if results_by_key:
+                eprint(f'resumed {len(results_by_key)} completed rows from {ckpt_path}')
+
+    ordered_keys = []
+    by_shard_pending = {n: [] for n in shard_list}
+    for slice_idx, (needle, orig_idx) in enumerate(work_items):
+        key = (needle, orig_idx)
+        ordered_keys.append((slice_idx, key))
+        if key not in results_by_key:
+            by_shard_pending[needle].append((slice_idx, orig_idx))
+
+    total_rows = len(work_items)
+    total_pending = sum(len(v) for v in by_shard_pending.values())
+    eprint(f'total selected: {total_rows} rows ({total_pending} pending, rotate_every={args.rotate_every})')
+
+    cols = [
+        'prompt', 'answer', 'random_string_to_prepend', 'n_needles',
+        'desired_msg_index', 'total_messages', 'n_chars',
+    ]
     t_start = time.time()
-    with ArchServer(binary, work / 'mrcr.sqlite') as srv:
-        for i, ((needle, orig), row) in enumerate(slice_rows, 1):
-            rec = run_row(row, i - 1, srv.base_url, args.limit, token_count, server=srv)
-            rec['source_shard'] = needle
-            rec['source_row'] = orig
-            recs.append(rec)
-            eprint(f'  [{i}/{len(slice_rows)}] {needle}needle chars={row["n_chars"]} '
-                   f'chunks={rec["n_chunks"]} tgt={rec["target_chunk_index"]} '
-                   f'bm25_r1={rec["systems"]["flat-bm25"]["recall_at_1"]} '
-                   f'arch_r1={rec["systems"]["memory-arch-v5"]["recall_at_1"]}')
+    ran_cnt = 0
+    server = None
+    rows_since_rotate = 0
+    db_seq = 0
+    ckpt_fh = ckpt_path.open('a', encoding='utf-8') if ckpt_path is not None else None
+    try:
+        for needle in shard_list:
+            pending_items = by_shard_pending.get(needle) or []
+            if not pending_items:
+                continue
+            eprint(f'loading {len(pending_items)} rows from {shard_paths[needle].name}...')
+            tbl = pq.read_table(shard_paths[needle], columns=cols)
+            col_names = tbl.column_names
+            for slice_idx, orig_idx in pending_items:
+                if server is None or (args.rotate_every > 0 and rows_since_rotate >= args.rotate_every):
+                    if server is not None:
+                        server.__exit__(None, None, None)
+                        server = None
+                        cleanup_sqlite(work)
+                    db_seq += 1
+                    cleanup_sqlite(work)
+                    server = ArchServer(binary, work / f'mrcr_b{db_seq}.sqlite')
+                    server.__enter__()
+                    rows_since_rotate = 0
+
+                row = {c: tbl[c][orig_idx].as_py() for c in col_names}
+                row['needle_shard'] = needle
+                row['prompt_messages'] = json.loads(row.pop('prompt'))
+
+                rec = run_row(row, slice_idx, server.base_url, args.limit, token_count, server=server)
+                rec['source_shard'] = needle
+                rec['source_row'] = orig_idx
+                results_by_key[(needle, orig_idx)] = rec
+                del row
+
+                if ckpt_fh is not None:
+                    ckpt_fh.write(json.dumps(rec, default=json_default) + '\n')
+                    ckpt_fh.flush()
+
+                ran_cnt += 1
+                rows_since_rotate += 1
+                if ran_cnt % 20 == 0:
+                    gc.collect()
+
+                elapsed = time.time() - t_start
+                rate = ran_cnt / max(elapsed, 1e-6)
+                eta_s = (total_pending - ran_cnt) / max(rate, 1e-6)
+                eprint(
+                    f'  [{len(results_by_key)}/{total_rows}] {needle}needle chars={rec["n_chars"]} '
+                    f'chunks={rec["n_chunks"]} tgt={rec["target_chunk_index"]} '
+                    f'bm25_r1={rec["systems"]["flat-bm25"]["recall_at_1"]} '
+                    f'arch_r1={rec["systems"]["memory-arch-v5"]["recall_at_1"]} '
+                    f'elapsed={elapsed:.0f}s eta={eta_s:.0f}s'
+                )
+            del tbl
+            gc.collect()
+    finally:
+        if ckpt_fh is not None:
+            ckpt_fh.close()
+        if server is not None:
+            server.__exit__(None, None, None)
+        cleanup_sqlite(work)
+
+    recs = [results_by_key[key] for _, key in ordered_keys]
     wall = time.time() - t_start
 
     prior_out = Path(args.out_json)
@@ -621,13 +773,11 @@ def main(argv=None):
     }
 
     # context compression ratio: retrieved top-1 chunk tokens / full prompt tokens
-    prompt_tokens = []
-    retrieved_tokens = {n: [] for n in systems}
-    for r, ((needle, orig), row) in zip(recs, slice_rows):
-        full = '\n'.join(m['content'] for m in row['prompt_messages'])
-        prompt_tokens.append(token_count(full))
-        for n in systems:
-            retrieved_tokens[n].append(r['systems'][n]['retrieved_tokens_top1'])
+    prompt_tokens = [r['prompt_tokens'] for r in recs]
+    retrieved_tokens = {
+        n: [r['systems'][n]['retrieved_tokens_top1'] for r in recs]
+        for n in systems
+    }
     compression = {
         n: round(statistics.mean(retrieved_tokens[n][i] / max(1, prompt_tokens[i])
                                  for i in range(len(recs))), 8)
