@@ -4,12 +4,12 @@
     .mono { font-family: 'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, monospace; }
   </style>
   <rect x="0" y="0" width="1040" height="410" rx="14" fill="#0f172a" stroke="#233252" stroke-width="1.5"/>
-  <text x="28" y="34" fill="#f8fafc" font-size="18" font-weight="700" class="sans">6-Stage Write Refinery Quality vs Raw Append Baseline (255 Cases, $0 Offline)</text>
+  <text x="28" y="34" fill="#f8fafc" font-size="18" font-weight="700" class="sans">Write Refinery Quality vs Raw Append (255 Cases, $0 Offline)</text>
   <text x="28" y="54" fill="#94a3b8" font-size="12" class="sans">Measured across 6 safety, deduplication, contradiction, coreference, chunking, and latency pillars (artifacts/ingress_v5_1_results.json)</text>
-  <rect x="650" y="22" width="11" height="11" rx="2.5" fill="#10b981"/>
-  <text x="666" y="32" fill="#cbd5e1" font-size="11.5" class="sans">Refinery (Enabled)</text>
-  <rect x="815" y="22" width="11" height="11" rx="2.5" fill="#64748b"/>
-  <text x="831" y="32" fill="#cbd5e1" font-size="11.5" class="sans">Raw Append Baseline</text>
+  <rect x="700" y="22" width="11" height="11" rx="2.5" fill="#10b981"/>
+  <text x="716" y="32" fill="#cbd5e1" font-size="11.5" class="sans">Refinery (Enabled)</text>
+  <rect x="850" y="22" width="11" height="11" rx="2.5" fill="#64748b"/>
+  <text x="866" y="32" fill="#cbd5e1" font-size="11.5" class="sans">Raw Append Baseline</text>
   <rect x="24" y="72" width="992" height="314" rx="10" fill="#111c33" stroke="#233252" stroke-width="1"/>
   <text x="40" y="98" fill="#f8fafc" font-size="14" font-weight="700" class="sans">Quality &amp; Safety Rates Across 255 Controlled Cases (Higher is Better)</text>
   <text x="40" y="116" fill="#94a3b8" font-size="11.5" class="sans">HTTP throughput: P50 1.41 ms, P95 5.38 ms (428.5 rps) | Secret disk leaks: 0 vs 30 raw</text>

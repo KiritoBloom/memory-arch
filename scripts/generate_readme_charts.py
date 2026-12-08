@@ -154,14 +154,14 @@ def build_retrieval_svg() -> str:
     for name, ndcg, r1, p95, col, bold in lme_rows:
         draw_hbar(
             parts,
-            p1x + 150,
+            p1x + 142,
             row_y,
-            205,
+            148,
             16,
             ndcg,
             col,
             name,
-            f"NDCG {ndcg:.3f} | R@1 {r1:.3f} ({p95:.1f}ms)",
+            f"NDCG {ndcg:.3f} | R@1 {r1:.3f}",
             bold=bold,
         )
         row_y += 32
@@ -188,9 +188,9 @@ def build_retrieval_svg() -> str:
     for name, r10, r5, col, bold in loco_rows:
         draw_hbar(
             parts,
-            p2x + 145,
+            p2x + 142,
             row_y,
-            210,
+            156,
             15,
             r10,
             col,
@@ -224,14 +224,14 @@ def build_retrieval_svg() -> str:
     for name, r1, r5, sim, p50, col, bold in mrcr_rows:
         draw_hbar(
             parts,
-            p3x + 215,
+            p3x + 204,
             row_y,
-            515,
+            410,
             18,
             r1,
             col,
             name,
-            f"R@1 {r1:.3f} | R@5 {r5:.3f} | Sim {sim:.3f} | P50 {p50:.1f}ms",
+            f"R@1 {r1:.3f} | R@5 {r5:.3f} | Sim {sim:.3f} | {p50:.1f}ms",
             bold=bold,
         )
         row_y += 35
@@ -254,16 +254,16 @@ def build_ingress_svg() -> str:
     w, h = 1040, 410
     parts = svg_header(w, h, "Hippocampal Write Refinery Quality Benchmark")
     parts.append(
-        f'  <text x="28" y="34" fill="{TEXT}" font-size="18" font-weight="700" class="sans">6-Stage Write Refinery Quality vs Raw Append Baseline ({total_cases} Cases, $0 Offline)</text>'
+        f'  <text x="28" y="34" fill="{TEXT}" font-size="18" font-weight="700" class="sans">Write Refinery Quality vs Raw Append ({total_cases} Cases, $0 Offline)</text>'
     )
     parts.append(
         f'  <text x="28" y="54" fill="{SUBTEXT}" font-size="12" class="sans">Measured across 6 safety, deduplication, contradiction, coreference, chunking, and latency pillars (artifacts/ingress_v5_1_results.json)</text>'
     )
 
-    parts.append(f'  <rect x="650" y="22" width="11" height="11" rx="2.5" fill="{GREEN}"/>')
-    parts.append(f'  <text x="666" y="32" fill="{MUTED}" font-size="11.5" class="sans">Refinery (Enabled)</text>')
-    parts.append(f'  <rect x="815" y="22" width="11" height="11" rx="2.5" fill="{SLATE}"/>')
-    parts.append(f'  <text x="831" y="32" fill="{MUTED}" font-size="11.5" class="sans">Raw Append Baseline</text>')
+    parts.append(f'  <rect x="700" y="22" width="11" height="11" rx="2.5" fill="{GREEN}"/>')
+    parts.append(f'  <text x="716" y="32" fill="{MUTED}" font-size="11.5" class="sans">Refinery (Enabled)</text>')
+    parts.append(f'  <rect x="850" y="22" width="11" height="11" rx="2.5" fill="{SLATE}"/>')
+    parts.append(f'  <text x="866" y="32" fill="{MUTED}" font-size="11.5" class="sans">Raw Append Baseline</text>')
 
     px, py, pw, ph = 24, 72, 992, 314
     draw_panel(

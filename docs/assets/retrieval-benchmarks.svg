@@ -15,57 +15,57 @@
   <rect x="24" y="72" width="488" height="210" rx="10" fill="#111c33" stroke="#233252" stroke-width="1"/>
   <text x="40" y="98" fill="#f8fafc" font-size="14" font-weight="700" class="sans">LongMemEval-S (428 evaluable / 500 QAs)</text>
   <text x="40" y="116" fill="#94a3b8" font-size="11.5" class="sans">NDCG@10 and Recall_Any@1 vs latency P95 (all 500 questions)</text>
-  <text x="164" y="152" text-anchor="end" fill="#f8fafc" font-size="11.5" font-weight="700" class="sans">v5 Hybrid (RRF+Dense)</text>
-  <rect x="174" y="140" width="205" height="16" rx="4" fill="#1e293b"/>
-  <rect x="174" y="140" width="190.0" height="16" rx="4" fill="#10b981"/>
-  <text x="387" y="152" fill="#f8fafc" font-size="11.5" font-weight="700" class="mono">NDCG 0.927 | R@1 0.886 (22.8ms)</text>
-  <text x="164" y="184" text-anchor="end" fill="#f8fafc" font-size="11.5" font-weight="700" class="sans">v5 Pure Rust ($0)</text>
-  <rect x="174" y="172" width="205" height="16" rx="4" fill="#1e293b"/>
-  <rect x="174" y="172" width="187.5" height="16" rx="4" fill="#38bdf8"/>
-  <text x="387" y="184" fill="#f8fafc" font-size="11.5" font-weight="700" class="mono">NDCG 0.915 | R@1 0.876 (12.2ms)</text>
-  <text x="164" y="216" text-anchor="end" fill="#cbd5e1" font-size="11.5" font-weight="500" class="sans">Flat Dense (MiniLM)</text>
-  <rect x="174" y="204" width="205" height="16" rx="4" fill="#1e293b"/>
-  <rect x="174" y="204" width="174.4" height="16" rx="4" fill="#64748b"/>
-  <text x="387" y="216" fill="#94a3b8" font-size="11.5" font-weight="500" class="mono">NDCG 0.851 | R@1 0.780 (395.5ms)</text>
-  <text x="164" y="248" text-anchor="end" fill="#cbd5e1" font-size="11.5" font-weight="500" class="sans">Flat BM25</text>
-  <rect x="174" y="236" width="205" height="16" rx="4" fill="#1e293b"/>
-  <rect x="174" y="236" width="163.2" height="16" rx="4" fill="#64748b"/>
-  <text x="387" y="248" fill="#94a3b8" font-size="11.5" font-weight="500" class="mono">NDCG 0.796 | R@1 0.706 (10.5ms)</text>
+  <text x="156" y="152" text-anchor="end" fill="#f8fafc" font-size="11.5" font-weight="700" class="sans">v5 Hybrid (RRF+Dense)</text>
+  <rect x="166" y="140" width="148" height="16" rx="4" fill="#1e293b"/>
+  <rect x="166" y="140" width="137.2" height="16" rx="4" fill="#10b981"/>
+  <text x="322" y="152" fill="#f8fafc" font-size="11.5" font-weight="700" class="mono">NDCG 0.927 | R@1 0.886</text>
+  <text x="156" y="184" text-anchor="end" fill="#f8fafc" font-size="11.5" font-weight="700" class="sans">v5 Pure Rust ($0)</text>
+  <rect x="166" y="172" width="148" height="16" rx="4" fill="#1e293b"/>
+  <rect x="166" y="172" width="135.4" height="16" rx="4" fill="#38bdf8"/>
+  <text x="322" y="184" fill="#f8fafc" font-size="11.5" font-weight="700" class="mono">NDCG 0.915 | R@1 0.876</text>
+  <text x="156" y="216" text-anchor="end" fill="#cbd5e1" font-size="11.5" font-weight="500" class="sans">Flat Dense (MiniLM)</text>
+  <rect x="166" y="204" width="148" height="16" rx="4" fill="#1e293b"/>
+  <rect x="166" y="204" width="125.9" height="16" rx="4" fill="#64748b"/>
+  <text x="322" y="216" fill="#94a3b8" font-size="11.5" font-weight="500" class="mono">NDCG 0.851 | R@1 0.780</text>
+  <text x="156" y="248" text-anchor="end" fill="#cbd5e1" font-size="11.5" font-weight="500" class="sans">Flat BM25</text>
+  <rect x="166" y="236" width="148" height="16" rx="4" fill="#1e293b"/>
+  <rect x="166" y="236" width="117.8" height="16" rx="4" fill="#64748b"/>
+  <text x="322" y="248" fill="#94a3b8" font-size="11.5" font-weight="500" class="mono">NDCG 0.796 | R@1 0.706</text>
   <rect x="528" y="72" width="488" height="210" rx="10" fill="#111c33" stroke="#233252" stroke-width="1"/>
   <text x="544" y="98" fill="#f8fafc" font-size="14" font-weight="700" class="sans">LoCoMo-10 (1540 / 1540 Answerable QAs)</text>
   <text x="544" y="116" fill="#94a3b8" font-size="11.5" class="sans">Recall@10 and Recall@5 (10 full conversations, identical text)</text>
-  <text x="663" y="147" text-anchor="end" fill="#f8fafc" font-size="11.5" font-weight="700" class="sans">v5 Hybrid Dense</text>
-  <rect x="673" y="136" width="210" height="15" rx="4" fill="#1e293b"/>
-  <rect x="673" y="136" width="154.8" height="15" rx="4" fill="#10b981"/>
-  <text x="891" y="147" fill="#f8fafc" font-size="11.5" font-weight="700" class="mono">R@10 0.737 | R@5 0.660</text>
-  <text x="663" y="175" text-anchor="end" fill="#f8fafc" font-size="11.5" font-weight="700" class="sans">v5 Pure Rust ($0)</text>
-  <rect x="673" y="164" width="210" height="15" rx="4" fill="#1e293b"/>
-  <rect x="673" y="164" width="152.6" height="15" rx="4" fill="#38bdf8"/>
-  <text x="891" y="175" fill="#f8fafc" font-size="11.5" font-weight="700" class="mono">R@10 0.727 | R@5 0.652</text>
-  <text x="663" y="203" text-anchor="end" fill="#cbd5e1" font-size="11.5" font-weight="500" class="sans">OpenClaw Keyword</text>
-  <rect x="673" y="192" width="210" height="15" rx="4" fill="#1e293b"/>
-  <rect x="673" y="192" width="133.6" height="15" rx="4" fill="#64748b"/>
-  <text x="891" y="203" fill="#94a3b8" font-size="11.5" font-weight="500" class="mono">R@10 0.636 | R@5 0.555</text>
-  <text x="663" y="231" text-anchor="end" fill="#cbd5e1" font-size="11.5" font-weight="500" class="sans">Dense + CrossEncoder</text>
-  <rect x="673" y="220" width="210" height="15" rx="4" fill="#1e293b"/>
-  <rect x="673" y="220" width="124.5" height="15" rx="4" fill="#64748b"/>
-  <text x="891" y="231" fill="#94a3b8" font-size="11.5" font-weight="500" class="mono">R@10 0.593 | R@5 0.559</text>
-  <text x="663" y="259" text-anchor="end" fill="#cbd5e1" font-size="11.5" font-weight="500" class="sans">Dense Vector RAG</text>
-  <rect x="673" y="248" width="210" height="15" rx="4" fill="#1e293b"/>
-  <rect x="673" y="248" width="106.9" height="15" rx="4" fill="#64748b"/>
-  <text x="891" y="259" fill="#94a3b8" font-size="11.5" font-weight="500" class="mono">R@10 0.509 | R@5 0.418</text>
+  <text x="660" y="147" text-anchor="end" fill="#f8fafc" font-size="11.5" font-weight="700" class="sans">v5 Hybrid Dense</text>
+  <rect x="670" y="136" width="156" height="15" rx="4" fill="#1e293b"/>
+  <rect x="670" y="136" width="115.0" height="15" rx="4" fill="#10b981"/>
+  <text x="834" y="147" fill="#f8fafc" font-size="11.5" font-weight="700" class="mono">R@10 0.737 | R@5 0.660</text>
+  <text x="660" y="175" text-anchor="end" fill="#f8fafc" font-size="11.5" font-weight="700" class="sans">v5 Pure Rust ($0)</text>
+  <rect x="670" y="164" width="156" height="15" rx="4" fill="#1e293b"/>
+  <rect x="670" y="164" width="113.4" height="15" rx="4" fill="#38bdf8"/>
+  <text x="834" y="175" fill="#f8fafc" font-size="11.5" font-weight="700" class="mono">R@10 0.727 | R@5 0.652</text>
+  <text x="660" y="203" text-anchor="end" fill="#cbd5e1" font-size="11.5" font-weight="500" class="sans">OpenClaw Keyword</text>
+  <rect x="670" y="192" width="156" height="15" rx="4" fill="#1e293b"/>
+  <rect x="670" y="192" width="99.3" height="15" rx="4" fill="#64748b"/>
+  <text x="834" y="203" fill="#94a3b8" font-size="11.5" font-weight="500" class="mono">R@10 0.636 | R@5 0.555</text>
+  <text x="660" y="231" text-anchor="end" fill="#cbd5e1" font-size="11.5" font-weight="500" class="sans">Dense + CrossEncoder</text>
+  <rect x="670" y="220" width="156" height="15" rx="4" fill="#1e293b"/>
+  <rect x="670" y="220" width="92.5" height="15" rx="4" fill="#64748b"/>
+  <text x="834" y="231" fill="#94a3b8" font-size="11.5" font-weight="500" class="mono">R@10 0.593 | R@5 0.559</text>
+  <text x="660" y="259" text-anchor="end" fill="#cbd5e1" font-size="11.5" font-weight="500" class="sans">Dense Vector RAG</text>
+  <rect x="670" y="248" width="156" height="15" rx="4" fill="#1e293b"/>
+  <rect x="670" y="248" width="79.4" height="15" rx="4" fill="#64748b"/>
+  <text x="834" y="259" fill="#94a3b8" font-size="11.5" font-weight="500" class="mono">R@10 0.509 | R@5 0.418</text>
   <rect x="24" y="298" width="992" height="192" rx="10" fill="#111c33" stroke="#233252" stroke-width="1"/>
   <text x="40" y="324" fill="#f8fafc" font-size="14" font-weight="700" class="sans">OpenAI MRCR Needle Retrieval (1200 / 1200 rows across 2/4/8-needle shards)</text>
   <text x="40" y="342" fill="#94a3b8" font-size="11.5" class="sans">Recall@1 reported BOTH raw and excluding the ~15K-char few-shot preamble (Channel 10 ordinal selector) | Token compression: 142.6x (384 vs 164,242 tok)</text>
-  <text x="229" y="384" text-anchor="end" fill="#f8fafc" font-size="11.5" font-weight="700" class="sans">Memory Arch v5 (Pure Rust)</text>
-  <rect x="239" y="370" width="515" height="18" rx="4" fill="#1e293b"/>
-  <rect x="239" y="370" width="515.0" height="18" rx="4" fill="#38bdf8"/>
-  <text x="762" y="384" fill="#f8fafc" font-size="11.5" font-weight="700" class="mono">R@1 1.000 | R@5 1.000 | Sim 0.929 | P50 17.6ms</text>
-  <text x="229" y="419" text-anchor="end" fill="#cbd5e1" font-size="11.5" font-weight="500" class="sans">Flat BM25 (excl. preamble)</text>
-  <rect x="239" y="405" width="515" height="18" rx="4" fill="#1e293b"/>
-  <rect x="239" y="405" width="51.5" height="18" rx="4" fill="#f59e0b"/>
-  <text x="762" y="419" fill="#94a3b8" font-size="11.5" font-weight="500" class="mono">R@1 0.100 | R@5 0.281 | Sim 0.278 | P50 46.0ms</text>
-  <text x="229" y="454" text-anchor="end" fill="#cbd5e1" font-size="11.5" font-weight="500" class="sans">Flat BM25 (raw w/ preamble)</text>
-  <rect x="239" y="440" width="515" height="18" rx="4" fill="#1e293b"/>
-  <text x="762" y="454" fill="#94a3b8" font-size="11.5" font-weight="500" class="mono">R@1 0.000 | R@5 0.242 | Sim 0.009 | P50 46.0ms</text>
+  <text x="218" y="384" text-anchor="end" fill="#f8fafc" font-size="11.5" font-weight="700" class="sans">Memory Arch v5 (Pure Rust)</text>
+  <rect x="228" y="370" width="410" height="18" rx="4" fill="#1e293b"/>
+  <rect x="228" y="370" width="410.0" height="18" rx="4" fill="#38bdf8"/>
+  <text x="646" y="384" fill="#f8fafc" font-size="11.5" font-weight="700" class="mono">R@1 1.000 | R@5 1.000 | Sim 0.929 | 17.6ms</text>
+  <text x="218" y="419" text-anchor="end" fill="#cbd5e1" font-size="11.5" font-weight="500" class="sans">Flat BM25 (excl. preamble)</text>
+  <rect x="228" y="405" width="410" height="18" rx="4" fill="#1e293b"/>
+  <rect x="228" y="405" width="41.0" height="18" rx="4" fill="#f59e0b"/>
+  <text x="646" y="419" fill="#94a3b8" font-size="11.5" font-weight="500" class="mono">R@1 0.100 | R@5 0.281 | Sim 0.278 | 46.0ms</text>
+  <text x="218" y="454" text-anchor="end" fill="#cbd5e1" font-size="11.5" font-weight="500" class="sans">Flat BM25 (raw w/ preamble)</text>
+  <rect x="228" y="440" width="410" height="18" rx="4" fill="#1e293b"/>
+  <text x="646" y="454" fill="#94a3b8" font-size="11.5" font-weight="500" class="mono">R@1 0.000 | R@5 0.242 | Sim 0.009 | 46.0ms</text>
 </svg>
