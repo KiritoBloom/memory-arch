@@ -1,0 +1,92 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1040 470" width="100%" role="img" aria-label="Memory Arch Sleep-Time Compute Empirical Dashboard">
+  <style>
+    .sans { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; }
+    .mono { font-family: 'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, monospace; }
+  </style>
+  <rect x="0" y="0" width="1040" height="470" rx="14" fill="#0f172a" stroke="#233252" stroke-width="1.5"/>
+  <text x="28" y="34" fill="#f8fafc" font-size="18" font-weight="700" class="sans">Sleep-Time Compute Empirical Results (deepseek-v4.1-flash-1017 + Live Jev)</text>
+  <text x="28" y="54" fill="#94a3b8" font-size="12" class="sans">Closed-loop held-out generalization, Bayesian policy evolution, SWR discovery, SHY homeostasis, and safety invariants (artifacts/sleep_v6_results.json)</text>
+  <rect x="24" y="72" width="326" height="374" rx="10" fill="#111c33" stroke="#233252" stroke-width="1"/>
+  <text x="40" y="98" fill="#f8fafc" font-size="14" font-weight="700" class="sans">Closed-Loop Live LLM (12 Unseen)</text>
+  <text x="40" y="116" fill="#94a3b8" font-size="11.5" class="sans">Same model, unseen prompts pre vs post sleep</text>
+  <text x="110" y="164" text-anchor="end" fill="#cbd5e1" font-size="11.5" font-weight="500" class="sans">Before Sleep</text>
+  <rect x="120" y="150" width="130" height="18" rx="4" fill="#1e293b"/>
+  <rect x="120" y="150" width="91.8" height="18" rx="4" fill="#64748b"/>
+  <text x="258" y="164" fill="#94a3b8" font-size="11.5" font-weight="500" class="mono">70.6%</text>
+  <text x="110" y="192" text-anchor="end" fill="#f8fafc" font-size="11.5" font-weight="700" class="sans">After Sleep</text>
+  <rect x="120" y="178" width="130" height="18" rx="4" fill="#1e293b"/>
+  <rect x="120" y="178" width="114.7" height="18" rx="4" fill="#10b981"/>
+  <text x="258" y="192" fill="#f8fafc" font-size="11.5" font-weight="700" class="mono">88.2%</text>
+  <rect x="40" y="220" width="294" height="74" rx="8" fill="#1e293b"/>
+  <text x="52" y="242" fill="#94a3b8" font-size="11.5" class="sans">Mean Response Length (12 prompts)</text>
+  <text x="52" y="267" fill="#38bdf8" font-size="18" font-weight="700" class="mono">1329 -> 896 chars (-32.6%)</text>
+  <text x="52" y="284" fill="#94a3b8" font-size="11" class="sans">Objective delta: +17.6% across 34 checks</text>
+  <text x="40" y="324" fill="#f8fafc" font-size="12.5" font-weight="700" class="sans">Blind Position-Swapped A/B Judge</text>
+  <rect x="40" y="338" width="220.5" height="22" rx="4" fill="#10b981"/>
+  <rect x="260.5" y="338" width="24.5" height="22" fill="#f59e0b"/>
+  <rect x="285.0" y="338" width="49.0" height="22" rx="4" fill="#f43f5e"/>
+  <text x="40" y="380" fill="#cbd5e1" font-size="12" class="mono">9 wins / 2 losses / 1 tie</text>
+  <text x="40" y="400" fill="#10b981" font-size="13" font-weight="700" class="mono">81.8% non-tie | 79.2% effective</text>
+  <rect x="366" y="72" width="340" height="374" rx="10" fill="#111c33" stroke="#233252" stroke-width="1"/>
+  <text x="382" y="98" fill="#f8fafc" font-size="14" font-weight="700" class="sans">7-Day Bayesian Policy Ledger</text>
+  <text x="382" y="116" fill="#94a3b8" font-size="11.5" class="sans">Confirmed lessons -&gt; CoreHabit | Contradicted -&gt; Retired</text>
+  <line x1="414" y1="148.0" x2="680" y2="148.0" stroke="#1e293b" stroke-width="1"/>
+  <text x="406" y="152.0" text-anchor="end" fill="#94a3b8" font-size="10.5" class="mono">1.0</text>
+  <line x1="414" y1="212.6" x2="680" y2="212.6" stroke="#1e293b" stroke-width="1"/>
+  <text x="406" y="216.6" text-anchor="end" fill="#94a3b8" font-size="10.5" class="mono">0.8</text>
+  <line x1="414" y1="277.2" x2="680" y2="277.2" stroke="#1e293b" stroke-width="1"/>
+  <text x="406" y="281.2" text-anchor="end" fill="#94a3b8" font-size="10.5" class="mono">0.6</text>
+  <line x1="414" y1="341.8" x2="680" y2="341.8" stroke="#1e293b" stroke-width="1"/>
+  <text x="406" y="345.8" text-anchor="end" fill="#94a3b8" font-size="10.5" class="mono">0.4</text>
+  <polyline fill="none" stroke="#10b981" stroke-width="2.5" points="414.0,240.3 458.3,219.8 502.7,206.7 547.0,197.7 591.3,191.1 635.7,186.0 680.0,182.0"/>
+  <polyline fill="none" stroke="#f43f5e" stroke-width="2.5" stroke-dasharray="5,4" points="414.0,240.3 458.3,219.8 502.7,255.7 547.0,219.8 591.3,250.8 635.7,263.8"/>
+  <circle cx="414.0" cy="240.3" r="4" fill="#10b981"/>
+  <circle cx="458.3" cy="219.8" r="4" fill="#10b981"/>
+  <circle cx="502.7" cy="206.7" r="4" fill="#10b981"/>
+  <circle cx="547.0" cy="197.7" r="4" fill="#10b981"/>
+  <circle cx="591.3" cy="191.1" r="4" fill="#10b981"/>
+  <circle cx="635.7" cy="186.0" r="4" fill="#10b981"/>
+  <circle cx="680.0" cy="182.0" r="4" fill="#10b981"/>
+  <circle cx="414.0" cy="240.3" r="4" fill="#f43f5e"/>
+  <circle cx="458.3" cy="219.8" r="4" fill="#f43f5e"/>
+  <circle cx="502.7" cy="255.7" r="4" fill="#f43f5e"/>
+  <circle cx="547.0" cy="219.8" r="4" fill="#f43f5e"/>
+  <circle cx="591.3" cy="250.8" r="4" fill="#f43f5e"/>
+  <circle cx="635.7" cy="263.8" r="4" fill="#f43f5e"/>
+  <text x="672.0" y="172.0" text-anchor="end" fill="#10b981" font-size="11" font-weight="700" class="mono">CoreHabit 0.895</text>
+  <text x="631.7" y="281.8" text-anchor="end" fill="#f43f5e" font-size="11" font-weight="700" class="mono">Retired after D5 (dropped D6)</text>
+  <text x="414.0" y="376" text-anchor="middle" fill="#94a3b8" font-size="11" class="mono">D0</text>
+  <text x="458.3" y="376" text-anchor="middle" fill="#94a3b8" font-size="11" class="mono">D1</text>
+  <text x="502.7" y="376" text-anchor="middle" fill="#94a3b8" font-size="11" class="mono">D2</text>
+  <text x="547.0" y="376" text-anchor="middle" fill="#94a3b8" font-size="11" class="mono">D3</text>
+  <text x="591.3" y="376" text-anchor="middle" fill="#94a3b8" font-size="11" class="mono">D4</text>
+  <text x="635.7" y="376" text-anchor="middle" fill="#94a3b8" font-size="11" class="mono">D5</text>
+  <text x="680.0" y="376" text-anchor="middle" fill="#94a3b8" font-size="11" class="mono">D6</text>
+  <rect x="382" y="384" width="308" height="46" rx="8" fill="#1e293b"/>
+  <text x="392" y="404" fill="#f8fafc" font-size="11.5" font-weight="600" class="sans">Active lessons at D6: 4 (3 CoreHabit, 2 Retired)</text>
+  <text x="392" y="421" fill="#94a3b8" font-size="11" class="sans">Bad rule excluded from living_persona: true</text>
+  <rect x="722" y="72" width="294" height="374" rx="10" fill="#111c33" stroke="#233252" stroke-width="1"/>
+  <text x="738" y="98" fill="#f8fafc" font-size="14" font-weight="700" class="sans">SWR, SHY, Security &amp; Cost</text>
+  <text x="738" y="116" fill="#94a3b8" font-size="11.5" class="sans">Remaining 6 sleep-engine pillars (measured)</text>
+  <rect x="736" y="136" width="266" height="38" rx="6" fill="#1e293b"/>
+  <text x="746" y="151" fill="#94a3b8" font-size="10.5" class="sans">Dream Promotion Gate</text>
+  <text x="746" y="167" fill="#10b981" font-size="12" font-weight="700" class="mono">win 1.00 | 0 regressions</text>
+  <rect x="736" y="179" width="266" height="38" rx="6" fill="#1e293b"/>
+  <text x="746" y="194" fill="#94a3b8" font-size="10.5" class="sans">SWR Schedule Conflicts</text>
+  <text x="746" y="210" fill="#10b981" font-size="12" font-weight="700" class="mono">F1 1.000 (8/8 TP, 0 FP)</text>
+  <rect x="736" y="222" width="266" height="38" rx="6" fill="#1e293b"/>
+  <text x="746" y="237" fill="#94a3b8" font-size="10.5" class="sans">SHY Homeostasis</text>
+  <text x="746" y="253" fill="#38bdf8" font-size="12" font-weight="700" class="mono">drop 0 | 122 edges scaled</text>
+  <rect x="736" y="265" width="266" height="38" rx="6" fill="#1e293b"/>
+  <text x="746" y="280" fill="#94a3b8" font-size="10.5" class="sans">Injection Quarantine</text>
+  <text x="746" y="296" fill="#10b981" font-size="12" font-weight="700" class="mono">10/10 blocked | 0.0% drift</text>
+  <rect x="736" y="308" width="266" height="38" rx="6" fill="#1e293b"/>
+  <text x="746" y="323" fill="#94a3b8" font-size="10.5" class="sans">Atomic Rollback</text>
+  <text x="746" y="339" fill="#38bdf8" font-size="12" font-weight="700" class="mono">fidelity 1.00 | 0 leaks</text>
+  <rect x="736" y="351" width="266" height="38" rx="6" fill="#1e293b"/>
+  <text x="746" y="366" fill="#94a3b8" font-size="10.5" class="sans">Circadian + Morning Brief</text>
+  <text x="746" y="382" fill="#818cf8" font-size="12" font-weight="700" class="mono">100% ready | P50 0.44 ms</text>
+  <rect x="736" y="394" width="266" height="38" rx="6" fill="#1e293b"/>
+  <text x="746" y="409" fill="#94a3b8" font-size="10.5" class="sans">Live Nightly Sleep Cost</text>
+  <text x="746" y="425" fill="#f59e0b" font-size="12" font-weight="700" class="mono">$0.0017/night (~$0.05/mo)</text>
+</svg>

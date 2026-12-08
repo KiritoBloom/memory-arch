@@ -683,6 +683,13 @@ fn run(cli: Cli) -> memory_arch::Result<()> {
                 sleep_poll_secs,
                 ..Default::default()
             };
+            if config.api_key.is_some()
+                && !matches!(host.as_str(), "127.0.0.1" | "::1" | "localhost")
+            {
+                eprintln!(
+                    "warning: --api-key is configured over plain HTTP on non-loopback host {bind_addr}; terminate TLS in front of memory-arch (e.g., Caddy or Nginx) so Bearer tokens are not sent in cleartext."
+                );
+            }
             eprintln!("memory-arch HTTP server listening on http://{bind_addr}");
             serve_blocking_with_config(arch, &bind_addr, config)
         }

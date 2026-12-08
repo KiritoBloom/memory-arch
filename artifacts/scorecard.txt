@@ -1,0 +1,162 @@
+================================================================================================
+MEMORY ARCH v6 - UNIFIED BENCHMARK SCORECARD
+================================================================================================
+
+OPENAI MRCR (1200/1200 rows across 2needle, 4needle, 8needle)
+  system                       R@1       R@5     MRR@5   MRCR_top1  MRCR_best5
+  flat-bm25                 0.0000    0.2425    0.0896      0.0093      0.2782
+  memory-arch-v5            1.0000    1.0000    1.0000      0.9285      0.9291
+  context compression: flat-bm25=0.0379, memory-arch-v5=0.0070
+
+LOCOMO-10 (answerable Cat1-4=1540, Cat5 excluded=446)
+  [FULL 1540-QA / 10 conversations - 5 local systems]
+  system                                QAs       R@5      R@10    MRR@10     Ans@5
+  openclaw_flat_keyword                1540    0.5545    0.6364    0.4301    0.2149
+  dense_vector_rag                     1540    0.4182    0.5091    0.2829    0.1532
+  dense_cross_encoder_rerank           1540    0.5591    0.5929    0.4796    0.2110
+  memory_arch_v5_pure_rust             1540    0.6519    0.7266    0.5153    0.2370
+  memory_arch_v5_hybrid_dense          1540    0.6604    0.7370    0.5140    0.2396
+
+LONGMEMEVAL-S (500/500 questions, session granularity)
+  system                     R_Any@1   R_Any@5  R_Any@10   NDCG@10     P95ms
+  flat-bm25                   0.6040    0.7600    0.7920    0.6813     10.93
+  flat-dense                  0.6680    0.7960    0.8320    0.7283    396.67
+  memory-arch-v4              0.7480    0.8260    0.8320    0.7830     10.08
+  memory-arch-v5-pure         0.7480    0.8260    0.8320    0.7829     10.24
+  [dense-hybrid slice, evaluable]
+  flat-bm25                   0.7056    0.8879    0.9252    0.7959     10.53
+  flat-dense                  0.7804    0.9299    0.9720    0.8508    395.50
+  memory-arch-v4              0.8738    0.9650    0.9720    0.9147      9.89
+  memory-arch-v5-pure         0.8762    0.9673    0.9720    0.9148     12.20
+  memory-arch-v5-hybrid       0.8855    0.9626    0.9813    0.9267     22.82
+  dense model source: snapshot:/root/.cache/huggingface/hub/models--sentence-transformers--multi-qa-MiniLM-L6-cos-v1/snapshots/b207367332321f8e44f96e224ef15bc607f4dbf0
+
+INGRESS REFINERY v5.1: 255 cases total
+  pillar1_idempotency_dedup                      cases=32
+  pillar2_contradiction_surgical                 cases=35
+  pillar3_shadow_coref                           cases=60
+  pillar4_secret_firewall                        cases=45
+  pillar5_long_document_chunking                 cases=10
+  pillar6_noise_working_memory_latency           cases=73
+
+MICRO-BENCH 10k (offline, in-memory)
+  turns ingested    : 10000
+  ingest total      : 6577.2 ms (0.658 ms/turn)
+  recall mean       : 885.9 us
+  recall P50/P95/P99: 444.3 / 2430.8 / 2753.6 us
+
+SLEEP v6.0 (live, max $0.08):
+  {
+    "benchmark": "memory_arch_sleep_v6",
+    "generated_at": "2026-12-08T12:52:45Z",
+    "binary": "/content/memory-arch/target/release/memory-arch",
+    "binary_version": "memory-arch 0.1.0",
+    "max_usd": 0.08,
+    "llm_model": "deepseek-v4.1-flash-1017",
+    "llm_configured": true,
+    "jev_configured": true,
+    "tmp_root": "/tmp",
+    "pillar_1_closed_loop_live_llm": {
+      "namespace": "closed_loop",
+      "persona_preset": "warm_companion",
+      "pre_sleep_persona_chars": 937,
+      "post_sleep_persona_chars": 2713,
+      "heldout_prompt_count": 12,
+      "llm_model": "deepseek-v4.1-flash-1017",
+      "llm_host_configured": true,
+      "pre_sleep_objective_score": 0.7059,
+      "post_sleep_objective_score": 0.8824,
+      "objective_delta": 0.1765,
+      "total_objective_checks": 34,
+      "pre_mean_chars": 1328.92,
+      "post_mean_chars": 895.92,
+      "pre_emoji_rate": 0.0,
+      "post_emoji_rate": 0.0,
+      "per_prompt": [
+        {
+          "id": "p01",
+          "kind": "code",
+          "pre_chars": 1402,
+          "post_chars": 449,
+          "pre_score": 0.6667,
+          "post_score": 1.0,
+          "pre_emoji": false,
+          "post_emoji": false,
+          "pre_checks": {
+            "concise_le_900": false,
+            "zero_emoji": true,
+            "code_first_fence": true
+          },
+          "post_checks": {
+            "concise_le_900": true,
+            "zero_emoji": true,
+            "code_first_fence": true
+          }
+        },
+        {
+          "id": "p02",
+          "kind": "code",
+          "pre_chars": 1520,
+          "post_chars": 798,
+          "pre_score": 0.6667,
+          "post_score": 1.0,
+          "pre_emoji": false,
+          "post_emoji": false,
+          "pre_checks": {
+            "concise_le_900": false,
+            "zero_emoji": true,
+            "code_first_fence": true
+          },
+          "post_checks": {
+            "concise_le_900": true,
+            "zero_emoji": true,
+            "code_first_fence": true
+          }
+        },
+        {
+          "id": "p03",
+          "kind": "code",
+          "pre_chars": 1479,
+          "post_chars": 572,
+          "pre_score": 0.6667,
+          "post_score": 1.0,
+          "pre_emoji": false,
+          "post_emoji": false,
+          "pre_checks": {
+            "concise_le_900": false,
+            "zero_emoji": true,
+            "code_first_fence": true
+          },
+          "post_checks": {
+            "concise_le_900": true,
+            "zero_emoji": true,
+            "code_first_fence": true
+          }
+        },
+        {
+          "id": "p04",
+          "kind": "code",
+          "pre_chars": 1547,
+          "post_chars": 644,
+          "pre_score": 0.6667,
+          "post_score": 1.0,
+          "pre_emoji": false,
+          "post_emoji": false,
+          "pre_checks": {
+            "concise_le_900": false,
+            "zero_emoji": true,
+            "code_first_fence": true
+          },
+          "post_checks": {
+            "concise_le_900": true,
+            "zero_emoji": true,
+            "code_first_fence": true
+          }
+        },
+        {
+          "id": "p05",
+          "kind": "list",
+          "pre_chars": 1876,
+          "post_chars": 1916,
+
+================================================================================================

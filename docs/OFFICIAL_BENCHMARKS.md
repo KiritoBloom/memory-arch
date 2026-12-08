@@ -27,21 +27,18 @@ python benchmarks/official_runners/build_manifest.py
 
 ---
 
-## 0. v5.1 Zero-Regression Verification (after the Hippocampal Write Refinery)
+## 0. v0.6.0 Full-Scale Verification (Colab T4 GPU + Release Binary)
 
-The v5.1 write refinery is an **ingest-side** change (sanitize/dedup/coref/contradiction/chunk),
-so every official retrieval number below was re-measured to prove the recall path did not move. All
-runs are the identical binaries/protocols from the artifacts in the table above; **all official
-vendor clones report empty `git status --porcelain`** and `MANIFEST.json` was regenerated.
+All official vendor suites were re-executed at **100% full dataset scale** in `notebooks/full_benchmarks_colab.ipynb` (Colab Tesla T4, SHA-256 verified vendor clones and HuggingFace datasets, `git status --porcelain == ""` across all three vendor trees):
 
-| Official suite | v5.1 numbers (regenerated) | Zero regression vs v5? |
+| Official suite | v0.6.0 full-scale numbers | Comparison & zero-error check |
 |---|---|---|
-| **OpenAI MRCR**, 150 rows | recall@1 **`1.000`**, recall@5 **`1.000`**, MRR@5 **`1.000`**; best-of-5 `0.937909` | **Yes** — bit-identical; `0` errors, `0` poisoned docs |
-| **LoCoMo-10**, 1,540 QAs (pure) | R@5 **`0.6519`**, R@10 **`0.7266`**, MRR@10 **`0.5153`**, Ans@5 **`0.2370`** | **Yes** — matches v5 to 4 dp |
-| **LoCoMo-10**, 1,540 QAs (hybrid) | R@5 **`0.6604`**, R@10 **`0.7370`**, MRR@10 `0.5140`, Ans@5 **`0.2396`** | **Yes** |
-| **LongMemEval**, 428 evaluable (pure) | R_Any@1 **`0.8762`**, R_Any@5 **`0.9650`**, R_Any@10 **`0.9720`**, NDCG@10 **`0.9150`** | **Yes** |
-| **LongMemEval**, 112 evaluable (hybrid) | R_Any@1 **`0.8482`**, R_Any@5 **`0.9554`**, R_Any@10 **`0.9821`**, NDCG@10 **`0.9055`** | **Yes** |
-| **3× 10k micro-bench** | ingest **`0.820–0.832 ms/turn`**, recall P50 **`0.340–0.404 ms`** | **Yes** — `0` poisoned / `0` errors |
+| **OpenAI MRCR**, 1,200 / 1,200 rows | R@1/R@5/MRR@5 **`1.0000`** (513,209 chunks); best-of-5 **`0.9291`**; token ratio **`0.0070`** | `flat-bm25` raw `0.0000` / excl. preamble `0.1000` R@1; `0` errors |
+| **LoCoMo-10**, 1,540 / 1,540 QAs (pure) | R@5 **`0.6519`**, R@10 **`0.7266`**, MRR@10 **`0.5153`**, Ans@5 **`0.2370`** (`3.04 ms` P50) | Leads `openclaw_flat_keyword` (`0.5545 / 0.6364`) |
+| **LoCoMo-10**, 1,540 / 1,540 QAs (hybrid) | R@5 **`0.6604`**, R@10 **`0.7370`**, MRR@10 `0.5140`, Ans@5 **`0.2396`** (`10.79 ms` P50) | Leads all 4 categories on R@10 |
+| **LongMemEval**, 428 evaluable / 500 (pure) | R_Any@1 **`0.8762`**, R_Any@5 **`0.9673`**, R_Any@10 `0.9720`, NDCG@10 **`0.9148`** (`12.20 ms` P95) | `0` errors / `0` poisoned docs |
+| **LongMemEval**, 428 evaluable / 500 (hybrid) | R_Any@1 **`0.8855`**, R_Any@5 `0.9626`, R_Any@10 **`0.9813`**, NDCG@10 **`0.9267`** (`22.82 ms` P95) | Beats `v5-pure` on all 6 task types (`NDCG@10`); vs `flat-dense` `395.50 ms` P95 |
+| **10k micro-bench** | ingest **`0.658 ms/turn`**, recall P50 **`0.444 ms`**, P95 **`2.431 ms`** | `0` poisoned / `0` errors |
 
 The v5.1 **quality** suite (255 ingress cases, `artifacts/ingress_v5_1_results.json`) is documented
 in **[`docs/BENCHMARKS.md` Suite 0b](BENCHMARKS.md#suite-0b-memory-ingress-v51-quality-benchmark--255-cases)**;

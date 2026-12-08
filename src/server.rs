@@ -17,7 +17,7 @@ use crate::prospective::{new_intention, IntentionStatus, IntentionUrgency};
 const MAX_HEADER_BYTES: usize = 64 * 1024;
 const RATE_WINDOW: Duration = Duration::from_secs(60);
 
-/// Enterprise configuration for the HTTP/JSON daemon.
+/// Configuration for the loopback-first HTTP/JSON daemon (terminate TLS via a reverse proxy such as Caddy or Nginx before exposing non-loopback interfaces).
 #[derive(Debug, Clone)]
 pub struct ServerConfig {
     /// Optional Bearer token. When `Some(_)`, every endpoint except `GET /health` requires

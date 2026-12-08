@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1040 410" width="100%" role="img" aria-label="Hippocampal Write Refinery Quality Benchmark">
+  <style>
+    .sans { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; }
+    .mono { font-family: 'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, monospace; }
+  </style>
+  <rect x="0" y="0" width="1040" height="410" rx="14" fill="#0f172a" stroke="#233252" stroke-width="1.5"/>
+  <text x="28" y="34" fill="#f8fafc" font-size="18" font-weight="700" class="sans">6-Stage Write Refinery Quality vs Raw Append Baseline (255 Cases, $0 Offline)</text>
+  <text x="28" y="54" fill="#94a3b8" font-size="12" class="sans">Measured across 6 safety, deduplication, contradiction, coreference, chunking, and latency pillars (artifacts/ingress_v5_1_results.json)</text>
+  <rect x="650" y="22" width="11" height="11" rx="2.5" fill="#10b981"/>
+  <text x="666" y="32" fill="#cbd5e1" font-size="11.5" class="sans">Refinery (Enabled)</text>
+  <rect x="815" y="22" width="11" height="11" rx="2.5" fill="#64748b"/>
+  <text x="831" y="32" fill="#cbd5e1" font-size="11.5" class="sans">Raw Append Baseline</text>
+  <rect x="24" y="72" width="992" height="314" rx="10" fill="#111c33" stroke="#233252" stroke-width="1"/>
+  <text x="40" y="98" fill="#f8fafc" font-size="14" font-weight="700" class="sans">Quality &amp; Safety Rates Across 255 Controlled Cases (Higher is Better)</text>
+  <text x="40" y="116" fill="#94a3b8" font-size="11.5" class="sans">HTTP throughput: P50 1.41 ms, P95 5.38 ms (428.5 rps) | Secret disk leaks: 0 vs 30 raw</text>
+  <text x="252" y="159" text-anchor="end" fill="#f8fafc" font-size="12" font-weight="600" class="sans">Paraphrase Dedup Rate</text>
+  <rect x="264" y="144" width="530" height="10" rx="3" fill="#1e293b"/>
+  <rect x="264" y="144" width="530.0" height="10" rx="3" fill="#10b981"/>
+  <rect x="264" y="157" width="530" height="8" rx="3" fill="#1e293b"/>
+  <text x="806" y="159" fill="#cbd5e1" font-size="11.5" class="mono">100% vs 0%</text>
+  <text x="252" y="197" text-anchor="end" fill="#f8fafc" font-size="12" font-weight="600" class="sans">Stale Fact Blocked (Bitemporal)</text>
+  <rect x="264" y="182" width="530" height="10" rx="3" fill="#1e293b"/>
+  <rect x="264" y="182" width="530.0" height="10" rx="3" fill="#10b981"/>
+  <rect x="264" y="195" width="530" height="8" rx="3" fill="#1e293b"/>
+  <text x="806" y="197" fill="#cbd5e1" font-size="11.5" class="mono">100% vs 0%</text>
+  <text x="252" y="235" text-anchor="end" fill="#f8fafc" font-size="12" font-weight="600" class="sans">Shadow Coreference R@1</text>
+  <rect x="264" y="220" width="530" height="10" rx="3" fill="#1e293b"/>
+  <rect x="264" y="220" width="508.8" height="10" rx="3" fill="#10b981"/>
+  <rect x="264" y="233" width="530" height="8" rx="3" fill="#1e293b"/>
+  <rect x="264" y="233" width="402.8" height="8" rx="3" fill="#64748b"/>
+  <text x="806" y="235" fill="#cbd5e1" font-size="11.5" class="mono">96% vs 76% (+20%)</text>
+  <text x="252" y="273" text-anchor="end" fill="#f8fafc" font-size="12" font-weight="600" class="sans">Zero Secret Leaks on Disk (15 kinds)</text>
+  <rect x="264" y="258" width="530" height="10" rx="3" fill="#1e293b"/>
+  <rect x="264" y="258" width="530.0" height="10" rx="3" fill="#10b981"/>
+  <rect x="264" y="271" width="530" height="8" rx="3" fill="#1e293b"/>
+  <text x="806" y="273" fill="#cbd5e1" font-size="11.5" class="mono">0 leaks vs 30 leaked</text>
+  <text x="252" y="311" text-anchor="end" fill="#f8fafc" font-size="12" font-weight="600" class="sans">Noise Gating F1 (Phatic Filter)</text>
+  <rect x="264" y="296" width="530" height="10" rx="3" fill="#1e293b"/>
+  <rect x="264" y="296" width="530.0" height="10" rx="3" fill="#10b981"/>
+  <rect x="264" y="309" width="530" height="8" rx="3" fill="#1e293b"/>
+  <text x="806" y="311" fill="#cbd5e1" font-size="11.5" class="mono">F1 1.000 (30/30)</text>
+  <text x="252" y="349" text-anchor="end" fill="#f8fafc" font-size="12" font-weight="600" class="sans">Doc Chunk Context Reduction</text>
+  <rect x="264" y="334" width="530" height="10" rx="3" fill="#1e293b"/>
+  <rect x="264" y="334" width="474.0" height="10" rx="3" fill="#10b981"/>
+  <rect x="264" y="347" width="530" height="8" rx="3" fill="#1e293b"/>
+  <text x="806" y="349" fill="#cbd5e1" font-size="11.5" class="mono">2187 vs 20685 chars (9.5x)</text>
+</svg>

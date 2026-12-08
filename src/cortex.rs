@@ -83,7 +83,7 @@ pub struct CortexHit {
     pub dense_sim: f64,
 }
 
-/// Zero-SQLite-roundtrip 8-channel in-memory fusion index (including HippoRAG 2 PPR).
+/// Zero-SQLite-roundtrip 10-channel in-memory fusion index (including HippoRAG 2 PPR).
 #[derive(Debug, Default)]
 pub struct CortexIndex {
     postings: HashMap<String, Vec<(i64, u32)>>,
@@ -609,7 +609,7 @@ impl CortexIndex {
         all
     }
 
-    /// Execute 7-channel pure-RAM fusion search over the indexed documents.
+    /// Execute 10-channel pure-RAM fusion search over the indexed documents.
     pub fn search(
         &self,
         query: &str,
@@ -630,7 +630,7 @@ impl CortexIndex {
         )
     }
 
-    /// Execute 7-channel pure-RAM fusion search (including HippoRAG 2 PPR) scoped to an optional namespace.
+    /// Execute 10-channel pure-RAM fusion search (including HippoRAG 2 PPR) scoped to an optional namespace.
     pub fn search_with_namespace(
         &self,
         query: &str,

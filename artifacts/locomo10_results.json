@@ -1,6 +1,6 @@
 {
-  "dataset": "D:\\dev\\Memory_Arch\\research\\locomo10.json",
-  "binary": "D:\\dev\\Memory_Arch\\memory-arch-rs\\target\\release\\memory-arch.exe",
+  "dataset": "/content/memory-arch/benchmarks/official_vendors/locomo/data/locomo10.json",
+  "binary": "/content/memory-arch/target/release/memory-arch",
   "mode": "full_offline_pure_rust",
   "counts": {
     "conversations": 10,
@@ -52,9 +52,9 @@
               "answer_at_5": 0.3376932223543401
             }
           },
-          "ingest_ms_per_turn": 0.022508704522370783,
-          "query_p50_ms": 4.613499999322812,
-          "query_p95_ms": 6.640300000071875,
+          "ingest_ms_per_turn": 0.025024359571879918,
+          "query_p50_ms": 3.021325999725377,
+          "query_p95_ms": 5.76824099971418,
           "api_cost_usd": 0.0
         },
         "dense_vector_rag": {
@@ -94,9 +94,9 @@
               "answer_at_5": 0.23305588585017836
             }
           },
-          "ingest_ms_per_turn": 9.591181332879984,
-          "query_p50_ms": 13.289900000017951,
-          "query_p95_ms": 20.31410000017786,
+          "ingest_ms_per_turn": 0.8456600192113056,
+          "query_p50_ms": 6.406483000318985,
+          "query_p95_ms": 9.836133999669983,
           "api_cost_usd": 0.0
         },
         "dense_cross_encoder_rerank": {
@@ -136,9 +136,9 @@
               "answer_at_5": 0.31747919143876335
             }
           },
-          "ingest_ms_per_turn": 9.591181332879984,
-          "query_p50_ms": 336.23309999893536,
-          "query_p95_ms": 466.33920000022044,
+          "ingest_ms_per_turn": 0.8456600192113056,
+          "query_p50_ms": 29.230764000203635,
+          "query_p95_ms": 39.778179999302665,
           "api_cost_usd": 0.0
         },
         "memory_arch_v5_pure_rust": {
@@ -178,9 +178,9 @@
               "answer_at_5": 0.3864447086801427
             }
           },
-          "ingest_ms_per_turn": 4.404043318600017,
-          "query_p50_ms": 3.824900000836351,
-          "query_p95_ms": 7.860499999878812,
+          "ingest_ms_per_turn": 2.637955018191263,
+          "query_p50_ms": 3.035687999727088,
+          "query_p95_ms": 6.669927999610081,
           "api_cost_usd": 0.0,
           "jev_live_calls": 0,
           "jev_cost_usd": 0.0,
@@ -223,9 +223,9 @@
               "answer_at_5": 0.3876337693222354
             }
           },
-          "ingest_ms_per_turn": 14.187820418223799,
-          "query_p50_ms": 17.43949999945471,
-          "query_p95_ms": 29.661900000064634,
+          "ingest_ms_per_turn": 3.4043656120375165,
+          "query_p50_ms": 10.7880710002064,
+          "query_p95_ms": 16.603707000285794,
           "api_cost_usd": 0.0,
           "jev_live_calls": 0,
           "jev_cost_usd": 0.0,
@@ -236,10 +236,10 @@
     }
   },
   "artifacts": {
-    "pure_sqlite": "D:\\dev\\Memory_Arch\\memory-arch-rs\\artifacts\\locomo10_work\\pure.sqlite",
+    "pure_sqlite": "/content/memory-arch/artifacts/locomo10_work/pure.sqlite",
     "live_sqlite": null
   },
-  "out_path": "D:\\dev\\Memory_Arch\\memory-arch-rs\\artifacts\\locomo10_results.json",
+  "out_path": "/content/memory-arch/artifacts/locomo10_results.json",
   "systems": {
     "openclaw_flat_keyword": {
       "status": "ok",
@@ -278,9 +278,9 @@
           "answer_at_5": 0.3376932223543401
         }
       },
-      "ingest_ms_per_turn": 0.022508704522370783,
-      "query_p50_ms": 4.613499999322812,
-      "query_p95_ms": 6.640300000071875,
+      "ingest_ms_per_turn": 0.025024359571879918,
+      "query_p50_ms": 3.021325999725377,
+      "query_p95_ms": 5.76824099971418,
       "api_cost_usd": 0.0
     },
     "dense_vector_rag": {
@@ -320,9 +320,9 @@
           "answer_at_5": 0.23305588585017836
         }
       },
-      "ingest_ms_per_turn": 9.591181332879984,
-      "query_p50_ms": 13.289900000017951,
-      "query_p95_ms": 20.31410000017786,
+      "ingest_ms_per_turn": 0.8456600192113056,
+      "query_p50_ms": 6.406483000318985,
+      "query_p95_ms": 9.836133999669983,
       "api_cost_usd": 0.0
     },
     "dense_cross_encoder_rerank": {
@@ -362,9 +362,9 @@
           "answer_at_5": 0.31747919143876335
         }
       },
-      "ingest_ms_per_turn": 9.591181332879984,
-      "query_p50_ms": 336.23309999893536,
-      "query_p95_ms": 466.33920000022044,
+      "ingest_ms_per_turn": 0.8456600192113056,
+      "query_p50_ms": 29.230764000203635,
+      "query_p95_ms": 39.778179999302665,
       "api_cost_usd": 0.0
     },
     "memory_arch_v5_pure_rust": {
@@ -404,9 +404,9 @@
           "answer_at_5": 0.3864447086801427
         }
       },
-      "ingest_ms_per_turn": 4.404043318600017,
-      "query_p50_ms": 3.824900000836351,
-      "query_p95_ms": 7.860499999878812,
+      "ingest_ms_per_turn": 2.637955018191263,
+      "query_p50_ms": 3.035687999727088,
+      "query_p95_ms": 6.669927999610081,
       "api_cost_usd": 0.0,
       "jev_live_calls": 0,
       "jev_cost_usd": 0.0,
@@ -449,9 +449,9 @@
           "answer_at_5": 0.3876337693222354
         }
       },
-      "ingest_ms_per_turn": 14.187820418223799,
-      "query_p50_ms": 17.43949999945471,
-      "query_p95_ms": 29.661900000064634,
+      "ingest_ms_per_turn": 3.4043656120375165,
+      "query_p50_ms": 10.7880710002064,
+      "query_p95_ms": 16.603707000285794,
       "api_cost_usd": 0.0,
       "jev_live_calls": 0,
       "jev_cost_usd": 0.0,

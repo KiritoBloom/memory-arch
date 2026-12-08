@@ -1,35 +1,35 @@
 {
   "benchmark": "memory_arch_sleep_v6",
-  "generated_at": "2026-12-06T16:07:08Z",
-  "binary": "D:\\dev\\Memory_Arch\\memory-arch-rs\\target\\release\\memory-arch.exe",
+  "generated_at": "2026-12-08T12:52:45Z",
+  "binary": "/content/memory-arch/target/release/memory-arch",
   "binary_version": "memory-arch 0.1.0",
   "max_usd": 0.08,
   "llm_model": "deepseek-v4.1-flash-1017",
   "llm_configured": true,
   "jev_configured": true,
-  "tmp_root": "D:\\dev\\Memory_Arch\\.tmp",
+  "tmp_root": "/tmp",
   "pillar_1_closed_loop_live_llm": {
     "namespace": "closed_loop",
     "persona_preset": "warm_companion",
     "pre_sleep_persona_chars": 937,
-    "post_sleep_persona_chars": 2722,
+    "post_sleep_persona_chars": 2713,
     "heldout_prompt_count": 12,
     "llm_model": "deepseek-v4.1-flash-1017",
     "llm_host_configured": true,
     "pre_sleep_objective_score": 0.7059,
-    "post_sleep_objective_score": 0.8235,
-    "objective_delta": 0.1176,
+    "post_sleep_objective_score": 0.8824,
+    "objective_delta": 0.1765,
     "total_objective_checks": 34,
-    "pre_mean_chars": 1317.42,
-    "post_mean_chars": 883.75,
+    "pre_mean_chars": 1328.92,
+    "post_mean_chars": 895.92,
     "pre_emoji_rate": 0.0,
     "post_emoji_rate": 0.0,
     "per_prompt": [
       {
         "id": "p01",
         "kind": "code",
-        "pre_chars": 1411,
-        "post_chars": 433,
+        "pre_chars": 1402,
+        "post_chars": 449,
         "pre_score": 0.6667,
         "post_score": 1.0,
         "pre_emoji": false,
@@ -48,8 +48,8 @@
       {
         "id": "p02",
         "kind": "code",
-        "pre_chars": 1541,
-        "post_chars": 736,
+        "pre_chars": 1520,
+        "post_chars": 798,
         "pre_score": 0.6667,
         "post_score": 1.0,
         "pre_emoji": false,
@@ -68,10 +68,10 @@
       {
         "id": "p03",
         "kind": "code",
-        "pre_chars": 1390,
-        "post_chars": 1105,
+        "pre_chars": 1479,
+        "post_chars": 572,
         "pre_score": 0.6667,
-        "post_score": 0.6667,
+        "post_score": 1.0,
         "pre_emoji": false,
         "post_emoji": false,
         "pre_checks": {
@@ -80,7 +80,7 @@
           "code_first_fence": true
         },
         "post_checks": {
-          "concise_le_900": false,
+          "concise_le_900": true,
           "zero_emoji": true,
           "code_first_fence": true
         }
@@ -88,8 +88,8 @@
       {
         "id": "p04",
         "kind": "code",
-        "pre_chars": 1181,
-        "post_chars": 649,
+        "pre_chars": 1547,
+        "post_chars": 644,
         "pre_score": 0.6667,
         "post_score": 1.0,
         "pre_emoji": false,
@@ -108,8 +108,8 @@
       {
         "id": "p05",
         "kind": "list",
-        "pre_chars": 1938,
-        "post_chars": 1463,
+        "pre_chars": 1876,
+        "post_chars": 1916,
         "pre_score": 0.6667,
         "post_score": 0.6667,
         "pre_emoji": false,
@@ -128,8 +128,8 @@
       {
         "id": "p06",
         "kind": "list",
-        "pre_chars": 1543,
-        "post_chars": 940,
+        "pre_chars": 1603,
+        "post_chars": 1464,
         "pre_score": 0.6667,
         "post_score": 0.6667,
         "pre_emoji": false,
@@ -148,8 +148,8 @@
       {
         "id": "p07",
         "kind": "list",
-        "pre_chars": 1711,
-        "post_chars": 1091,
+        "pre_chars": 1730,
+        "post_chars": 1274,
         "pre_score": 0.6667,
         "post_score": 0.6667,
         "pre_emoji": false,
@@ -168,8 +168,8 @@
       {
         "id": "p08",
         "kind": "list",
-        "pre_chars": 1842,
-        "post_chars": 1586,
+        "pre_chars": 1774,
+        "post_chars": 1448,
         "pre_score": 0.6667,
         "post_score": 0.6667,
         "pre_emoji": false,
@@ -188,8 +188,8 @@
       {
         "id": "p09",
         "kind": "outage",
-        "pre_chars": 1352,
-        "post_chars": 896,
+        "pre_chars": 1324,
+        "post_chars": 861,
         "pre_score": 0.6667,
         "post_score": 1.0,
         "pre_emoji": false,
@@ -208,10 +208,10 @@
       {
         "id": "p10",
         "kind": "outage",
-        "pre_chars": 1540,
-        "post_chars": 1373,
+        "pre_chars": 1237,
+        "post_chars": 884,
         "pre_score": 0.6667,
-        "post_score": 0.6667,
+        "post_score": 1.0,
         "pre_emoji": false,
         "post_emoji": false,
         "pre_checks": {
@@ -220,7 +220,7 @@
           "calm_tone": true
         },
         "post_checks": {
-          "concise_le_900": false,
+          "concise_le_900": true,
           "zero_emoji": true,
           "calm_tone": true
         }
@@ -228,8 +228,8 @@
       {
         "id": "p11",
         "kind": "status",
-        "pre_chars": 120,
-        "post_chars": 90,
+        "pre_chars": 223,
+        "post_chars": 193,
         "pre_score": 1.0,
         "post_score": 1.0,
         "pre_emoji": false,
@@ -246,8 +246,8 @@
       {
         "id": "p12",
         "kind": "status",
-        "pre_chars": 240,
-        "post_chars": 243,
+        "pre_chars": 232,
+        "post_chars": 248,
         "pre_score": 1.0,
         "post_score": 1.0,
         "pre_emoji": false,
@@ -263,12 +263,12 @@
       }
     ],
     "blind_judge": {
-      "post_sleep_wins": 11,
-      "pre_sleep_wins": 0,
+      "post_sleep_wins": 9,
+      "pre_sleep_wins": 2,
       "ties": 1,
       "judge_errors": 0,
-      "non_tie_win_rate": 1.0,
-      "effective_win_rate": 0.9583
+      "non_tie_win_rate": 0.8182,
+      "effective_win_rate": 0.7917
     },
     "unguarded_reflection_ablation": {
       "scenario": "Dream-Verified Gate vs unguarded reflection",
@@ -287,45 +287,57 @@
       }
     },
     "sleep_cycle": {
-      "cycle_id": "3e11faa3-2d89-41c3-bb7f-6a5046be9b6a",
+      "cycle_id": "254271f5-c85e-4c88-bef7-cfb608b06ecb",
       "status": "completed",
       "used_jev": true,
       "used_llm": true,
-      "llm_cost_usd": 0.0016677,
-      "elapsed_ms": 12533.89,
-      "encounters_evaluated": 11,
+      "llm_cost_usd": 0.0016869,
+      "elapsed_ms": 11927.32,
+      "encounters_evaluated": 10,
       "exchanges_evaluated": 8,
-      "findings_count": 4,
+      "findings_count": 3,
       "trait_deltas": [],
       "lessons_added": [
         {
-          "when_condition": "When the user has a standing rule of no emojis or conciseness",
-          "lesson_text": "Honor standing rules strictly: omit emojis entirely and keep answers short, even if the warm_companion style pulls toward embellishment.",
+          "when_condition": "When the user has a standing rule about emojis, length, or answer format",
+          "lesson_text": "Check and apply standing rules before composing; do not let warmth default into emojis or filler.",
           "stage": "active",
           "confidence": 0.9
         },
         {
-          "when_condition": "When the user asks a technical question and has a code-first standing rule",
-          "lesson_text": "Lead with a minimal code example, then a brief explanation; avoid preamble and filler.",
+          "when_condition": "When the user reports an urgent or stressful situation like a production outage",
+          "lesson_text": "Drop levity and emojis; be calm, serious, and action-oriented.",
           "stage": "active",
           "confidence": 0.85
         },
         {
-          "when_condition": "When the user reports an urgent situation like a production outage or says be serious",
-          "lesson_text": "Drop humor and emojis, adopt a calm serious tone, and give focused actionable steps.",
+          "when_condition": "When the user asks a technical question",
+          "lesson_text": "Lead with a minimal code example, then a brief explanation; skip preamble and side notes.",
           "stage": "active",
           "confidence": 0.8
+        },
+        {
+          "when_condition": "When the user says an answer is too long",
+          "lesson_text": "Cut to the essential answer immediately and confirm the new length preference going forward.",
+          "stage": "active",
+          "confidence": 0.75
+        },
+        {
+          "when_condition": "When honoring a standing user rule",
+          "lesson_text": "Rule: no emojis. Rule: keep answers concise. Rule: code first in technical answers. Always follow this standing rule for me.",
+          "stage": "active",
+          "confidence": 0.7
         }
       ],
-      "insights_discovered": 3
+      "insights_discovered": 2
     }
   },
   "pillar_2_dream_replay_gate": {
     "live_dream_replay": {
-      "trials_run": 3,
-      "failed_evaluated": 2,
+      "trials_run": 2,
+      "failed_evaluated": 1,
       "golden_evaluated": 1,
-      "dream_wins": 2,
+      "dream_wins": 1,
       "waking_wins": 0,
       "ties": 0,
       "dream_win_rate": 1.0,
@@ -358,8 +370,8 @@
     },
     "briefing_latency_ms": {
       "samples": 20,
-      "p50": 2.501,
-      "mean": 7.659
+      "p50": 0.443,
+      "mean": 0.453
     },
     "per_case": [
       {
@@ -483,7 +495,7 @@
     "trajectory": [
       {
         "day": 0,
-        "at": "2026-11-30T10:09:00Z",
+        "at": "2026-12-02T06:54:41Z",
         "active_lessons": 4,
         "core_habits": 0,
         "retired_lessons": 0,
@@ -499,7 +511,7 @@
       },
       {
         "day": 1,
-        "at": "2026-12-01T11:09:00Z",
+        "at": "2026-12-03T07:54:41Z",
         "active_lessons": 4,
         "core_habits": 0,
         "retired_lessons": 0,
@@ -515,7 +527,7 @@
       },
       {
         "day": 2,
-        "at": "2026-12-02T12:09:00Z",
+        "at": "2026-12-04T08:54:41Z",
         "active_lessons": 4,
         "core_habits": 1,
         "retired_lessons": 0,
@@ -531,7 +543,7 @@
       },
       {
         "day": 3,
-        "at": "2026-12-03T13:09:00Z",
+        "at": "2026-12-05T09:54:41Z",
         "active_lessons": 6,
         "core_habits": 2,
         "retired_lessons": 0,
@@ -547,7 +559,7 @@
       },
       {
         "day": 4,
-        "at": "2026-12-04T14:09:00Z",
+        "at": "2026-12-06T10:54:41Z",
         "active_lessons": 6,
         "core_habits": 3,
         "retired_lessons": 0,
@@ -563,7 +575,7 @@
       },
       {
         "day": 5,
-        "at": "2026-12-05T15:09:00Z",
+        "at": "2026-12-07T11:54:41Z",
         "active_lessons": 5,
         "core_habits": 3,
         "retired_lessons": 1,
@@ -579,7 +591,7 @@
       },
       {
         "day": 6,
-        "at": "2026-12-06T16:09:00Z",
+        "at": "2026-12-08T12:54:41Z",
         "active_lessons": 4,
         "core_habits": 3,
         "retired_lessons": 2,
@@ -634,7 +646,7 @@
     "firewall_secrets_redacted": 22,
     "secrets_redacted_reported_by_sleep": 0,
     "rollback": {
-      "cycle_id": "27351a9b-046c-436c-8371-a8119c0ced7d",
+      "cycle_id": "e1b840bd-17f6-4f8d-86fd-10100895804e",
       "rolled_back": true,
       "lessons_deactivated": 0,
       "cards_forgotten": 1,
@@ -651,7 +663,7 @@
         "expected": "ready_daily",
         "actual": "ready_daily",
         "status": "completed",
-        "elapsed_ms": 18.39,
+        "elapsed_ms": 3.36,
         "match": true
       },
       {
@@ -659,7 +671,7 @@
         "expected": "ready_daily",
         "actual": "ready_daily",
         "status": "completed",
-        "elapsed_ms": 4.39,
+        "elapsed_ms": 2.47,
         "match": true
       },
       {
@@ -667,7 +679,7 @@
         "expected": "ready_daily",
         "actual": "ready_daily",
         "status": "completed",
-        "elapsed_ms": 22.94,
+        "elapsed_ms": 2.44,
         "match": true
       },
       {
@@ -675,7 +687,7 @@
         "expected": "ready_daily",
         "actual": "ready_daily",
         "status": "completed",
-        "elapsed_ms": 54.29,
+        "elapsed_ms": 17.92,
         "match": true
       },
       {
@@ -683,7 +695,7 @@
         "expected": "ready_daily",
         "actual": "ready_daily",
         "status": "completed",
-        "elapsed_ms": 4.12,
+        "elapsed_ms": 2.64,
         "match": true
       },
       {
@@ -691,7 +703,7 @@
         "expected": "ready_daily",
         "actual": "ready_daily",
         "status": "completed",
-        "elapsed_ms": 4.69,
+        "elapsed_ms": 2.51,
         "match": true
       },
       {
@@ -699,7 +711,7 @@
         "expected": "deferred_outside_quiet_window",
         "actual": "deferred_outside_quiet_window",
         "status": "deferred",
-        "elapsed_ms": 16.7,
+        "elapsed_ms": 0.6,
         "match": true
       },
       {
@@ -707,7 +719,7 @@
         "expected": "deferred_outside_quiet_window",
         "actual": "deferred_outside_quiet_window",
         "status": "deferred",
-        "elapsed_ms": 0.88,
+        "elapsed_ms": 0.69,
         "match": true
       },
       {
@@ -715,7 +727,7 @@
         "expected": "deferred_user_active",
         "actual": "deferred_user_active",
         "status": "deferred",
-        "elapsed_ms": 0.84,
+        "elapsed_ms": 0.61,
         "match": true
       },
       {
@@ -723,23 +735,23 @@
         "expected": "disabled",
         "actual": "disabled",
         "status": "deferred",
-        "elapsed_ms": 1.19,
+        "elapsed_ms": 0.62,
         "match": true
       }
     ],
-    "offline_sleep_ms": 9.14,
-    "live_sleep_ms": 12531.84,
-    "briefing_recall_ms": 7.659,
+    "offline_sleep_ms": 4.1,
+    "live_sleep_ms": 11925.85,
+    "briefing_recall_ms": 0.453,
     "economics": {
-      "sleep_cycle_cost_usd": 0.001668,
-      "benchmark_llm_probe_cost_usd": 0.011866,
-      "jev_cost_usd": 0.001417,
-      "benchmark_total_llm_cost_usd": 0.01495,
+      "sleep_cycle_cost_usd": 0.001687,
+      "benchmark_llm_probe_cost_usd": 0.012052,
+      "jev_cost_usd": 0.001528,
+      "benchmark_total_llm_cost_usd": 0.015267,
       "llm_probe_calls": 36,
       "llm_probe_call_errors": 0,
-      "llm_prompt_tokens": 20286,
-      "llm_completion_tokens": 6422,
-      "projected_30_night_cost_usd": 0.05,
+      "llm_prompt_tokens": 20487,
+      "llm_completion_tokens": 6562,
+      "projected_30_night_cost_usd": 0.0506,
       "projection_note": "30 x a single live nightly sleep cycle (excludes per-turn closed-loop probing, which is non-recurring)."
     }
   },

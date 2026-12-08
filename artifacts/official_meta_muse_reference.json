@@ -2,12 +2,12 @@
   "source": "personalagentbench/personal-agent-bench",
   "files": {
     "results.csv": {
-      "path": "D:\\dev\\Memory_Arch\\memory-arch-rs\\benchmarks\\official_vendors\\datasets\\personal_agent_bench\\results.csv",
+      "path": "/content/memory-arch/benchmarks/official_vendors/datasets/personal_agent_bench/results.csv",
       "size_bytes": 4308,
       "sha256": "fc80b2efe542141a57e8486ea63ac451fcafd5461068a2fb0df00a24569be67f"
     },
     "scorecard.json": {
-      "path": "D:\\dev\\Memory_Arch\\memory-arch-rs\\benchmarks\\official_vendors\\datasets\\personal_agent_bench\\scorecard.json",
+      "path": "/content/memory-arch/benchmarks/official_vendors/datasets/personal_agent_bench/scorecard.json",
       "size_bytes": 9787,
       "sha256": "1d0c4a4870dd43563e856f12d4809a8ae4a22272683e2a1724909b78f664cb97"
     }

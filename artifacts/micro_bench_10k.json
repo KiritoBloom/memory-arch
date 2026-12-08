@@ -1,0 +1,14 @@
+{
+  "command": "memory-arch --offline bench --count 10000",
+  "exit_code": 0,
+  "raw_stdout": "Ingested 10000 turns in 6577.2ms (0.658ms/turn) | 60 Cortex recalls -> mean=885.9us (0.886ms) | P50=444.3us (0.444ms) | P95=2430.8us (2.431ms) | P99=2753.6us (2.754ms)",
+  "raw_stderr": "",
+  "turns_ingested": 10000,
+  "ingest_ms_total": 6577.2,
+  "ingest_ms_per_turn": 0.658,
+  "recall_calls": 60,
+  "recall_mean_us": 885.9,
+  "recall_p50_us": 444.3,
+  "recall_p95_us": 2430.8,
+  "recall_p99_us": 2753.6
+}

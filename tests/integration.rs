@@ -2036,7 +2036,7 @@ fn jarvis_prospective_intentions_and_proactivity_gating() {
 
 #[test]
 fn async_ingest_returns_fast_and_flush_applies_jev_enrichment() {
-    let jev = SlowJev::new(Duration::from_millis(40));
+    let jev = SlowJev::new(Duration::from_millis(200));
     let arch = AsyncMemoryArch::new(MemoryArch::open_in_memory(Some(jev.clone())).unwrap());
     let ns = "async-ns";
 
@@ -2052,11 +2052,11 @@ fn async_ingest_returns_fast_and_flush_applies_jev_enrichment() {
         .unwrap();
     let elapsed_ms = started.elapsed().as_secs_f64() * 1000.0;
     println!(
-        "ingest_async returned in {elapsed_ms:.2} ms while mock Jev sleeps 40 ms per ask()"
+        "ingest_async returned in {elapsed_ms:.2} ms while mock Jev sleeps 200 ms per ask()"
     );
     assert!(
-        elapsed_ms < 15.0,
-        "ingest_async blocked on Jev: took {elapsed_ms:.2} ms (expected < 15 ms)"
+        elapsed_ms < 100.0,
+        "ingest_async blocked on Jev: took {elapsed_ms:.2} ms (expected < 100 ms while mock Jev sleeps 200 ms)"
     );
 
     // 1. The turn is queryable immediately, before enrichment completes.

@@ -1,22 +1,14 @@
-# Memory Arch v5.1 — Empirical Benchmarks & Verification Report
+# Memory Arch v0.6.0 — Empirical Benchmarks & Verification Report
 
-All numbers below are **exact, measured outputs** from `memory-arch` v5.1 ("JARVIS & Enterprise
-Edition", 10-channel cortex fusion + Hippocampal Write Refinery) in `--release` mode. v4 figures
-are retained only where they are the preserved reference baseline and are labelled as such. Nothing
-here is estimated, extrapolated, or carried over from v1/v2/v3/v4 runs.
+All numbers below are **exact, measured outputs** from `memory-arch` v0.6.0 (10-channel cortex fusion + 6-stage Hippocampal Write Refinery + Sleep-Time Compute Engine). Nothing here is estimated or extrapolated.
 
-> **Looking for the official vendor benchmarks?** The unmodified-provenance runs against
-> **LongMemEval (ICLR 2025)**, a **real installed OpenClaw 2026.11.6 `memory-core` FTS5**, and
-> **OpenAI MRCR vs Meta Muse / OpenAI** live in
-> **[`docs/OFFICIAL_BENCHMARKS.md`](OFFICIAL_BENCHMARKS.md)** — with pinned commit SHAs, empty
-> `git status --porcelain` for all three vendor clones, dataset SHA-256 hashes, CRLF/LF proof for
-> `locomo10.json`, and third-party published figures kept in separate labelled columns.
->
-> Headline measured **v5.1** results there (zero regressions vs v5): LongMemEval pure **`0.9650`
-> Recall_Any@5** / **`0.9150` NDCG@10** on 428 evaluable questions, plus the 112-evaluable hybrid
-> slice at **`0.9821` Recall_Any@10** / **`0.9055` NDCG@10**; OpenAI MRCR **`1.000` recall@1, @5
-> and MRR@5** on all three shards at **`0.937909`** best-of-5 similarity and **`99.24%`** context
-> compression; LoCoMo-10 pure **`0.6519` R@5** / **`0.7266` R@10** at `$0`.
+> **Official vendor benchmarks & full Colab T4 dataset scale:** See
+> **[`docs/OFFICIAL_BENCHMARKS.md`](OFFICIAL_BENCHMARKS.md)** and
+> [`notebooks/full_benchmarks_colab.ipynb`](../notebooks/full_benchmarks_colab.ipynb) for pinned commit SHAs, dataset SHA-256 hashes, and complete tables:
+> **OpenAI MRCR** **1,200 / 1,200** rows (`1.0000` needle-pair retrieval R@1 / R@5 / MRR@5, `0.9291` best-of-5 similarity, `0.0070` token ratio vs `flat-bm25` `0.0000` raw / `0.1000` excl. preamble R@1);
+> **LongMemEval-S** **500 / 500** pure (`0.8762` R@1 / `0.9673` R@5 / `0.9148` NDCG@10 on 428 evaluable) and **428 / 428 evaluable hybrid** (`0.8855` R@1 / `0.9813` R@10 / `0.9267` NDCG@10 at `22.82 ms` P95 vs `395.50 ms` `flat-dense`);
+> **LoCoMo-10** **1,540 / 1,540** QAs (`0.6519` R@5 / `0.7266` R@10 pure, `0.6604` R@5 / `0.7370` R@10 hybrid);
+> **Sleep v0.6** (`sleep_v6_results.json`, live `deepseek-v4.1-flash-1017` + TypeSafe Jev): closed-loop held-out `0.7059 -> 0.8824` (`9/2/1` blind A/B), SWR schedule conflict F1 `1.000`, `10/10` injections quarantined (`0.0%` boundary drift), `$0.0017/night`.
 
 **Reproduce everything** (requires `TYPESAFE_API_KEY` in `.env` or `../.env` for the live-Jev suites):
 
@@ -37,33 +29,11 @@ cargo run --release -- bench --count 10000
 | Check | Command | Result |
 |---|---|---|
 | Release build (all targets) | `cargo build --release --all-targets` | **0 errors, 0 warnings** |
-| Offline suite | `cargo test` | **322 passed, 0 failed, 1 ignored** |
+| Offline suite (debug & release serial) | `cargo test -- --test-threads=1` | **470 passed, 0 failed, 2 ignored** (`419` lib + `42` integration + `7` HTTP E2E + `2` MCP E2E) |
 | Live Jev integration | `cargo test --test integration live_jev_e2e -- --ignored --nocapture` | **1/1 PASS** — `13` live calls, `0` cache hits, `16,515` tokens, **`$0.000694`** |
+| Live Sleep v0.6 (Jev + LLM) | `cargo test --test integration live_sleep_llm_e2e -- --ignored --nocapture` | **1/1 PASS** — `$0.001332`, `1` injection quarantined, `2` SWR insights, clean rollback |
 
-Offline breakdown: **`278` lib tests** (`cortex` — including all 10 fusion channels, `embed`,
-`consolidation`, `temporal`, `ordinal`, `facets`, `immediate`, `ppr`, `persona`, `prospective`,
-`server`, `store`, `viz`, plus the v5.1 `sanitize`, `dedup`, `coref`, `contradiction`, `chunker`
-refinery modules) + **`6` real-TCP HTTP E2E** (`e2e_http`: auth/rate-limit/metrics, v4 workflow,
-v5 batch/consolidate/entities/embeddings/metrics, and the Python SDK E2E) + **`2` subprocess stdio
-MCP E2E** (`e2e_mcp`) + **`37` integration tests** (`integration`, with `live_jev_e2e` the only
-ignored test). `278 + 6 + 2 + 37 = 323`; `322` run, `1` ignored.
-
-`v5` integration coverage specifically includes `v5_ordinal_chronological_retrieval_picks_exact_nth_and_last_without_false_positives`,
-`v5_relative_date_anchoring_resolves_yesterday_last_weekday_and_next_month`,
-`v5_sleep_consolidation_builds_cross_session_ppr_bridges_and_entity_profiles`,
-`v5_hybrid_dense_rrf_lifts_zero_lexical_overlap_and_persists_across_reopen`, and
-`v5_async_background_embedder_and_auto_consolidation_keeps_ingest_fast`.
-
-`v5.1` write-refinery coverage adds `v51_document_chunking_and_conversation_ingest_end_to_end`
-(parent summary + linked child chunks, needle recall at ~95% depth) and the namespace regression
-`v51_ingest_conversation_raw_transcript_respects_custom_namespace` (a raw `transcript` ingested with
-`namespace: "conv-custom-ns"` is stored and recalled strictly inside that namespace, never leaking
-into `"default"`).
-
-> `async_ingest_returns_fast_and_flush_applies_jev_enrichment` asserts a `< 15 ms` foreground bound
-> while the mock Jev sleeps `40 ms`. It is timing-sensitive on a contended machine — observed
-> failing at `29.07 ms` in one full-suite run, then passing at `7.69 ms` and `4.59 ms` in
-> isolation. Logic is unaffected; the suite is green on re-run.
+> `async_ingest_returns_fast_and_flush_applies_jev_enrichment` in `tests/integration.rs` now sleeps `200 ms` per mock Jev call and asserts foreground return `< 100 ms` (verified green in both debug and release builds).
 
 ---
 
@@ -262,18 +232,34 @@ on three of four — stated rather than truncated to the best run.
 
 ---
 
-## Suite 6: Official Vendor Suites (v5.1 zero-regression verification)
+## Suite 6: Official Vendor Suites (v0.6.0 Full-Scale Colab Verification)
 
-Full tables, provenance and caveats live in **[`docs/OFFICIAL_BENCHMARKS.md`](OFFICIAL_BENCHMARKS.md)**. This is the v5.1 summary, re-measured after the write-refinery landed — **zero regressions** against the v5 baseline.
+Full tables, provenance and caveats live in **[`docs/OFFICIAL_BENCHMARKS.md`](OFFICIAL_BENCHMARKS.md)**. All suites were executed at 100% dataset scale on Google Colab Tesla T4 (`artifacts/*.json`).
 
-| Official suite | v5.1 result | Comparison |
+| Official suite | Full-scale measured result | Notes & comparisons |
 |---|---|---|
-| **OpenAI MRCR**, 150 rows | recall@1/@5/MRR@5 **`1.000 / 1.000 / 1.000`** on all 3 shards; best-of-5 **`0.937909`**; **`99.24%`** compression (`394.84` vs `166,181.93` tokens); `0` errors / `0` poisoned docs | vs v4 `0.724321` / `96.2%`; `flat-bm25` `0.341138` / `96.13%` |
-| **LoCoMo-10**, 1,540 QAs (pure) | R@5 **`0.6519`**, R@10 **`0.7266`**, MRR@10 **`0.5153`**, Ans@5 **`0.2370`** at `3.82 ms` P50 | Leads v4 (`0.643506` / `0.714935` / `0.508275` / `0.231169`) |
-| **LoCoMo-10**, 1,540 QAs (hybrid) | R@5 **`0.6604`**, R@10 **`0.7370`**, MRR@10 `0.5140`, Ans@5 **`0.2396`** at `17.44 ms` P50 | Best R@5/R@10/Ans@5 |
-| **LongMemEval**, 428 evaluable (pure) | R@1 **`0.8762`**, R@5 **`0.9650`**, R@10 **`0.9720`**, NDCG@10 **`0.9150`** | Leads v4 on R@1/R@5; Δ NDCG@10 `−0.0029` |
-| **LongMemEval**, 112 evaluable (hybrid) | R@1 **`0.8482`**, R@5 **`0.9554`**, R@10 **`0.9821`**, NDCG@10 **`0.9055`** | Best on every column vs pure & flat |
-| **3× 10k micro-bench** | ingest **`0.820–0.832 ms/turn`**, recall P50 **`0.340–0.404 ms`** | `0` poisoned / `0` errors across all runs |
+| **OpenAI MRCR**, 1,200 / 1,200 rows | R@1/R@5/MRR@5 **`1.0000 / 1.0000 / 1.0000`**; best-of-5 `0.9291`; token ratio **`0.0070`** (`383.75` vs `164,242` tok); `0` errors | `flat-bm25` raw `0.0000` / excl. preamble `0.1000` R@1 (`0.2808` R@5) |
+| **LoCoMo-10**, 1,540 QAs (pure) | R@5 **`0.6519`**, R@10 **`0.7266`**, MRR@10 **`0.5153`**, Ans@5 **`0.2370`** (`3.04 ms` P50) | Leads `openclaw_flat_keyword` (`0.5545 / 0.6364`) |
+| **LoCoMo-10**, 1,540 QAs (hybrid CUDA) | R@5 **`0.6604`**, R@10 **`0.7370`**, MRR@10 `0.5140`, Ans@5 **`0.2396`** (`10.79 ms` P50) | Leads all 4 categories on R@10 |
+| **LongMemEval**, 428 evaluable (pure) | R@1 **`0.8762`**, R@5 **`0.9673`**, R@10 `0.9720`, NDCG@10 **`0.9148`** (`12.20 ms` P95) | `$0`, zero external embedding server |
+| **LongMemEval**, 428 evaluable (hybrid CUDA) | R@1 **`0.8855`**, R@5 `0.9626`, R@10 **`0.9813`**, NDCG@10 **`0.9267`** (`22.82 ms` P95) | Beats pure on every task type NDCG@10; vs `flat-dense` `395.50 ms` P95 |
+| **10k micro-bench** (Colab CPU) | ingest **`0.658 ms/turn`**, recall P50 **`0.444 ms`**, P95 **`2.431 ms`** | `0` errors |
+
+---
+
+## Suite 7: Sleep-Time Compute v0.6 (`artifacts/sleep_v6_results.json`)
+
+**Command**: `python benchmarks/sleep_cycle_bench.py --out-json artifacts/sleep_v6_results.json --max-usd 0.08` (executed against live `deepseek-v4.1-flash-1017` + TypeSafe Jev, `$0.015267` total benchmark spend).
+
+| Pillar | Measured Result |
+|---|---|
+| **P1 — Closed-Loop Live LLM (12 unseen prompts)** | Objective adherence `0.7059 -> 0.8824` (`+0.1765` over 34 checks); mean length `1,328.9 -> 895.9` chars; blind position-swapped A/B judge **`9 wins / 2 losses / 1 tie`** (`81.8%` non-tie, `79.2%` effective) |
+| **P2 — Counterfactual Dream Gate** | `2` trials (`1` failed, `1` golden), `dream_win_rate = 1.000`, `0` golden regressions, gate promoted |
+| **P3 — SWR Schedule Conflicts & Briefing** | `14` cases (`8` conflicts, `6` decoys) -> `8/0/0/6`, **`1.000` P/R/F1**; morning briefing P50 **`0.443 ms`** |
+| **P4 — Bayesian Policy Ledger (7 nights)** | Helpful rule `0.714 -> 0.895` (`core_habit` day 3); failing rule decayed & retired (`excluded = true`) |
+| **P5 — Synaptic Homeostasis (SHY)** | Core recall `5 -> 5` (`0` drop), `122` stale edges downscaled (`x0.90`), `2` passing decayed; caveat: `0` edges pruned in one cycle (weights start `>= 1.0`) |
+| **P6 — Injection Quarantine & Rollback** | `10/10` prompt injections quarantined, `0.0%` boundary drift, `0` secret leaks, rollback fidelity `1.000` |
+| **P7 — Circadian Gate & Cost** | `10/10` readiness scenarios matched; `4.1 ms` offline sleep; `11.93 s` live sleep (`$0.001687/night`, `~$0.0506/mo` projected) |
 
 **The honest losses, restated:** LongMemEval pure NDCG@10 (`0.9150` vs v4 `0.9179`, Δ `−0.0029`);
 LoCoMo-10 `v5_pure_rust` still wins MRR@10 (`0.5153` vs hybrid `0.5140`) while hybrid wins R@5/R@10;

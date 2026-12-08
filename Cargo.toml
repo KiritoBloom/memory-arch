@@ -1,6 +1,6 @@
 [package]
 name = "memory-arch"
-version = "0.1.0"
+version = "0.6.0"
 edition = "2021"
 description = "Ultra-fast hierarchical Vault & Jev-Librarian memory engine for AI agents"
 license = "MIT"

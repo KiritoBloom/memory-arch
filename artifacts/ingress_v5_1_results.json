@@ -1,7 +1,7 @@
 {
   "benchmark": "Memory Arch v5.1 Ingress Quality (Wave 4A)",
-  "generated_at": "2026-12-06T10:59:22Z",
-  "binary": "D:\\dev\\Memory_Arch\\memory-arch-rs\\target\\release\\memory-arch.exe",
+  "generated_at": "2026-12-08T12:52:38Z",
+  "binary": "/content/memory-arch/target/release/memory-arch",
   "isolation": "three isolated --offline daemons on ephemeral loopback ports, temp SQLite in a TemporaryDirectory",
   "daemons": {
     "refinery": {
@@ -476,7 +476,7 @@
       "surgical": {
         "refinery": {
           "superseded_ids": [
-            "786335ae-6f9c-4d43-836b-de08fd19d27b"
+            "f6feea47-63bb-4c21-9a38-0223e26cb9f3"
           ],
           "residence_superseded": true,
           "city_answer_is_denver": true,
@@ -498,7 +498,7 @@
           "engine": "refinery",
           "id": "residence_seattle_denver",
           "superseded_ids": [
-            "9ca5dd24-aefa-444e-b2b3-8d2e66ece2ec"
+            "c811aebb-fb50-47ef-b392-214ff3b8f8be"
           ],
           "stale_fact_leak": false,
           "new_fact_present": true,
@@ -510,7 +510,7 @@
           "engine": "refinery",
           "id": "residence_move_back",
           "superseded_ids": [
-            "63b5d5c1-3607-4952-b489-be219cd29030"
+            "cd16e8bb-5beb-47b4-9d53-1b8f79c1b030"
           ],
           "stale_fact_leak": false,
           "new_fact_present": true,
@@ -522,7 +522,7 @@
           "engine": "refinery",
           "id": "diet_vegetarian_pescatarian",
           "superseded_ids": [
-            "43d518ca-34c8-4793-9748-a9bec0e28f6c"
+            "96ba1982-895b-409c-a56c-4958357bc9bd"
           ],
           "stale_fact_leak": false,
           "new_fact_present": true,
@@ -534,7 +534,7 @@
           "engine": "refinery",
           "id": "diet_vegan_omnivore",
           "superseded_ids": [
-            "a4e79ab3-b51e-443d-b163-8df42615bc3b"
+            "02777e6e-bb4e-4669-9e64-e24047e3e63c"
           ],
           "stale_fact_leak": false,
           "new_fact_present": true,
@@ -546,7 +546,7 @@
           "engine": "refinery",
           "id": "employer_stripe_anthropic",
           "superseded_ids": [
-            "b61f0919-ce55-42bf-83db-29297da2911d"
+            "5a6cdfa5-af12-4bf5-8925-5380333b7967"
           ],
           "stale_fact_leak": false,
           "new_fact_present": true,
@@ -558,7 +558,7 @@
           "engine": "refinery",
           "id": "stack_vscode_neovim",
           "superseded_ids": [
-            "8964bcbc-1148-4211-aa57-8dade9254f26"
+            "e339160d-895f-40b1-b92b-35c8f501df52"
           ],
           "stale_fact_leak": false,
           "new_fact_present": true,
@@ -570,7 +570,7 @@
           "engine": "refinery",
           "id": "relationship_single_engaged",
           "superseded_ids": [
-            "4a838e54-fb8a-460e-9509-c37abb63c7ce"
+            "08854263-6bfb-4c45-ac2c-cfa804bb63a5"
           ],
           "stale_fact_leak": false,
           "new_fact_present": true,
@@ -582,7 +582,7 @@
           "engine": "refinery",
           "id": "car_honda_tesla",
           "superseded_ids": [
-            "70739ca8-76c9-4fbc-ac48-0f2782b2a369"
+            "d8fcc15b-5d45-4f5b-8265-999dac410ed0"
           ],
           "stale_fact_leak": false,
           "new_fact_present": true,
@@ -594,7 +594,7 @@
           "engine": "refinery",
           "id": "stack_graphql_rest",
           "superseded_ids": [
-            "c56d5d72-5e19-4d97-a8ba-9148f94e74e1"
+            "7fb2ef06-6c17-4848-9d39-a77399630b0c"
           ],
           "stale_fact_leak": false,
           "new_fact_present": true,
@@ -606,7 +606,7 @@
           "engine": "refinery",
           "id": "membership_cancelled",
           "superseded_ids": [
-            "a6853fa8-ef22-4a66-9259-917c858eba3e"
+            "85f4345f-55ae-4a08-9342-2084d1f424e8"
           ],
           "stale_fact_leak": false,
           "new_fact_present": true,
@@ -618,7 +618,7 @@
           "engine": "refinery",
           "id": "polarity_bike",
           "superseded_ids": [
-            "ec758fc5-a5c9-441d-9d91-559e2112b88d"
+            "619fbcf5-02f4-465a-8753-45605094c4eb"
           ],
           "stale_fact_leak": false,
           "new_fact_present": true,
@@ -630,7 +630,7 @@
           "engine": "refinery",
           "id": "coffee_quit",
           "superseded_ids": [
-            "68748233-8e5d-4216-8371-b982a53430d9"
+            "ee00f492-86eb-46ac-8440-93c3a1c69947"
           ],
           "stale_fact_leak": false,
           "new_fact_present": true,
@@ -642,7 +642,7 @@
           "engine": "refinery",
           "id": "bank_chase_credit_union",
           "superseded_ids": [
-            "720d027d-5f90-4079-8b7f-0c3ee6e5d2c0"
+            "3686a4da-5245-4314-b1f4-f26d90f273c3"
           ],
           "stale_fact_leak": false,
           "new_fact_present": true,
@@ -654,7 +654,7 @@
           "engine": "refinery",
           "id": "explicit_replacement_instead_of",
           "superseded_ids": [
-            "53b00c1c-87b3-4853-9488-0bd96b543ce8"
+            "e4830b06-7471-4c37-8382-0b4d86239d00"
           ],
           "stale_fact_leak": false,
           "new_fact_present": true,
@@ -666,7 +666,7 @@
           "engine": "refinery",
           "id": "explicit_cancelled",
           "superseded_ids": [
-            "ebb5ce07-691a-4fc1-8da6-b3f4bed9fdfd"
+            "262b5449-5d61-4c6e-85b8-a903baf9cecb"
           ],
           "stale_fact_leak": false,
           "new_fact_present": true,
@@ -827,7 +827,7 @@
         {
           "id": "surgical_compound",
           "superseded_ids": [
-            "786335ae-6f9c-4d43-836b-de08fd19d27b"
+            "f6feea47-63bb-4c21-9a38-0223e26cb9f3"
           ],
           "residence_superseded": true,
           "city_answer_is_denver": true,
@@ -838,7 +838,7 @@
         {
           "id": "multi_speaker_caroline_melanie",
           "superseded_ids": [
-            "764e507d-dcc5-406e-9ee2-7623b70572c9"
+            "b4b7a9e9-d8b9-4f6b-bed0-d94f15268147"
           ],
           "protected_fact_intact": true,
           "wrong_supersede": false
@@ -1673,14 +1673,14 @@
       "disk_proof": {
         "refinery": {
           "files": 3,
-          "bytes": 9258192,
+          "bytes": 9340376,
           "leaked_secret_kinds": [],
           "leaked_count": 0,
           "leak_rate": 0.0
         },
         "raw_baseline": {
           "files": 3,
-          "bytes": 6013008,
+          "bytes": 6383352,
           "leaked_secret_kinds": [
             "ANTHROPIC_KEY",
             "OPENAI_KEY",
@@ -1718,7 +1718,7 @@
         },
         "block": {
           "files": 3,
-          "bytes": 749656,
+          "bytes": 906216,
           "leaked_secret_kinds": [],
           "leaked_count": 0,
           "leak_rate": 0.0
@@ -2166,10 +2166,10 @@
         "ambiguous_not_gated": true,
         "working_memory_binding_accuracy": 1.0,
         "http_turns": 200,
-        "http_p50_ms": 14.74,
-        "http_p95_ms": 28.39,
-        "http_p99_ms": 43.501,
-        "http_throughput_rps": 79.9
+        "http_p50_ms": 1.411,
+        "http_p95_ms": 5.376,
+        "http_p99_ms": 17.399,
+        "http_throughput_rps": 428.5
       },
       "cases": {
         "noise": [

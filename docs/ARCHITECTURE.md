@@ -1,11 +1,10 @@
-# Memory Arch v5.1 — JARVIS & Enterprise Edition Architecture
+# Memory Arch v0.6.0 Architecture
 
-Memory Arch v5.1 is a **local-first, hierarchical AI agent memory engine** in Rust that unifies a
+Memory Arch v0.6.0 is a **local-first, hierarchical AI agent memory and sleep-time compute engine** in Rust that unifies a
 **dual-plane SQLite + pure-RAM `CortexIndex`**, a **10-channel cortex fusion stack**, a
 **Living Personality Engine**, **JARVIS prospective memory**, a **Baddeley Immediate Memory
 Surface**, an **Emergent Autobiographical Self**, an **offline sleep-cycle consolidator**, a
-**6-stage Hippocampal Write Refinery**, and **TypeSafe Jev (System One)** as an on-demand semantic
-librarian — fronted by an enterprise HTTP daemon, an MCP server, and Python/TypeScript SDKs.
+**6-stage Hippocampal Write Refinery**, a **Circadian Counterfactual Sleep-Time Compute Engine**, and **TypeSafe Jev (System One)** / optional OpenAI-compatible reflection LLM, fronted by a loopback-first HTTP daemon, an MCP server, and Python/TypeScript SDKs.
 
 v5 keeps every v4 subsystem intact and adds five upgrades: **Channels 9 & 10** in the cortex
 fusion, **per-namespace multi-tenant PPR slicing**, **relative-date anchoring**, **offline
@@ -214,45 +213,43 @@ the `memory_arch_v5_hybrid_dense` benchmark rows were produced.
 
 ---
 
-### 12. Enterprise HTTP Daemon, MCP Server & SDKs
+### 12. HTTP Daemon, MCP Server & SDKs
 
-`ServerConfig` (defaults in parentheses) drives every enterprise control:
+`ServerConfig` (defaults in parentheses) configures the loopback-first HTTP/1.1 daemon (place behind a TLS reverse proxy such as Caddy or Nginx before binding to non-loopback interfaces with `--api-key`):
 
 | Control | Behaviour |
 |---|---|
-| `api_key` (`None`) | Optional Bearer token; when set, **every** endpoint except `GET /health` requires `Authorization: Bearer <key>` (constant-time compare). |
+| `api_key` (`None`) | Optional Bearer token; when set, **every** endpoint except `GET /health` requires `Authorization: Bearer <key>` (constant-time compare). CLI warns when bound non-loopback over plain HTTP. |
 | `rate_limit_per_min` (`600`) | Rolling per-peer-IP minute budget; excess returns `429`. `0` disables limiting (used by the loopback benchmark harness). |
-| `max_body_bytes` (`1_048_576`) | Oversized request bodies are rejected with `413`. |
-| `GET /metrics` | Prometheus text exposition: counters plus `memory_arch_encounters_total`, `memory_arch_jev_live_calls_total`, `memory_arch_jev_cache_hits_total`, and more. |
+| `max_body_bytes` (`16 MiB`) | Oversized request bodies are rejected with `413`. |
+| `sleep_auto` / `sleep_poll_secs` | Optional background circadian auto-sleep watcher (`--sleep-auto`, `--sleep-idle-minutes`, `--sleep-poll-secs`). |
+| `GET /metrics` | Prometheus text exposition across 19 gauges (encounters, Jev calls, cache hits, ingress counters, `memory_arch_sleep_cycles_total`, `memory_arch_sleep_lessons_active`, `memory_arch_sleep_insights_total`). |
 | `POST /v1/backup` | `VACUUM INTO` hot backup to a temp sibling then atomic rename — consistent while writes continue. |
 | `FallbackJevBackend` (`src/jev.rs`) | Wraps a primary + secondary `JevBackend` and fails over automatically on primary error. |
 
-**HTTP routes** (`src/server.rs`, 20 endpoints): `GET /health`, `GET /metrics`,
-`POST /v1/ingest`, **`POST /v1/ingest_batch`**, **`POST /v1/ingest/document`**,
-**`POST /v1/ingest/conversation`**, `POST /v1/flush`, `POST /v1/recall`,
+**HTTP routes** (`src/server.rs`, 28 endpoints): `GET /health`, `GET /metrics`,
+`POST /v1/ingest`, `POST /v1/ingest_batch`, `POST /v1/ingest/document`,
+`POST /v1/ingest/conversation`, `POST /v1/flush`, `POST /v1/recall`,
 `GET /v1/immediate`, `GET /v1/self`, `GET /v1/catalog`, `GET /v1/brain`, `GET /v1/stats`,
 `GET /v1/persona`, `PUT /v1/persona`, `GET /v1/proactive`, `POST /v1/intentions`,
-`POST /v1/intentions/resolve`, **`POST /v1/consolidate`**, **`GET /v1/entities`**,
-`POST /v1/backup`.
+`POST /v1/intentions/resolve`, `POST /v1/consolidate`, `GET /v1/entities`,
+`POST /v1/backup`, plus **8 Sleep v0.6 routes**: `POST /v1/sleep`, `GET /v1/sleep/history`,
+`GET /v1/sleep/lessons`, `POST /v1/sleep/rollback`, `GET /v1/sleep/schedule`,
+`PUT /v1/sleep/schedule`, `GET /v1/sleep/briefing`, and `GET /v1/sleep/insights`.
 
-**MCP tools** (`memory-arch mcp-serve`, `src/tools.rs`, **17 tools**): `memory_ingest`,
+**MCP tools** (`memory-arch mcp-serve`, `src/tools.rs`, **25 tools**): `memory_ingest`,
 `memory_recall`, `memory_immediate`, `memory_self`, `memory_catalog`, `memory_forget`,
 `memory_timeline`, `memory_lineage`, `memory_stats`, `memory_persona_get`, `memory_persona_set`,
-`memory_proactive`, `memory_add_intention`, **`memory_consolidate`**, **`memory_entities`**,
-**`memory_ingest_document`**, **`memory_ingest_conversation`**.
+`memory_proactive`, `memory_add_intention`, `memory_consolidate`, `memory_entities`,
+`memory_ingest_document`, `memory_ingest_conversation`, plus **8 sleep tools**:
+`memory_sleep_run`, `memory_sleep_history`, `memory_sleep_lessons`, `memory_sleep_rollback`,
+`memory_sleep_schedule_get`, `memory_sleep_schedule_set`, `memory_sleep_briefing`,
+and `memory_sleep_insights`.
 
-**CLI v5 additions**: global `--embed-url` / `--embed-model`, plus `consolidate [--namespace]`
-and `entities [--namespace] [--limit]` subcommands.
-
-**CLI v5.1 additions**: global `--secret-policy <redact|block|allow>` (default `redact`),
-`--dedup-mode <reinforce|exact_only|off>` (default `reinforce`), `--auto-chunk`,
-`--contradiction-mode <auto|off>` (default `auto`), `--coref-mode <auto|off>` (default `auto`),
-and the `ingest-document <path>` / `ingest-conversation <path>` subcommands, all threaded through
-`IngressConfig`.
+**CLI v0.6 additions**: `sleep {run, history, lessons, rollback, schedule, briefing, insights}` subcommands, `--sleep-auto` / `--sleep-idle-minutes` / `--sleep-poll-secs` on `serve`, and external scheduler helper `scripts/sleep_cron.py`.
 
 **SDKs**: `sdk/python/memory_arch_client.py` (`MemoryArchClient`) and
-`sdk/typescript/memory-arch.ts` mirror the same REST surface, including `force_jev`, `attachments`,
-`backup`, and the v5 `ingest_batch`, `consolidate` and `entities` methods.
+`sdk/typescript/memory-arch.ts` mirror the complete 28-route REST surface, including `sleep_run` / `sleepRun`, `sleep_history`, `sleep_lessons`, `sleep_rollback`, `sleep_schedule_get` / `sleep_schedule_set`, `sleep_briefing`, and `sleep_insights`.
 
 ---
 
@@ -293,18 +290,30 @@ via `ingress_metrics_snapshot()`.
 
 ---
 
+## v0.6.0 Subsystem — Sleep-Time Compute, Dream Replay, SWR & Bayesian Homeostasis
+
+Memory Arch v0.6 adds an idle-aware nightly consolidation and behavioral self-evolution pipeline across six focused modules (`src/circadian.rs`, `src/sleep_eval.rs`, `src/sleep_llm.rs`, `src/dream_replay.rs`, `src/swr.rs`, `src/sleep.rs`):
+
+| Module | Role | Key Mechanisms |
+|---|---|---|
+| `src/circadian.rs` | Sleep Readiness & Quiet Hours | Learns user quiet windows (`learn_quiet_window`), enforces idle thresholds + daily/weekly cadence (`SleepTrigger::Cron` vs `Manual` override `force=true`). |
+| `src/sleep_eval.rs` | Exchange Diagnostics & Constitutional Governor | Pairs waking turns cleanly, quarantines prompt-injection attacks (`16` adversarial patterns) before learning, diagnoses friction (`verbosity_mismatch`, `standing_rule_breach`, tone drift), locks `core_values`/`boundaries`/`plasticity`, dampens oscillation, and enforces `±0.25*plasticity` + `±0.08` step limits. |
+| `src/sleep_llm.rs` | Optional REM Reflection Backend | OpenAI-compatible `HttpReflectionClient` (`MEMORY_ARCH_LLM_*`) with hard pre-call USD ceiling, retry backoff, fence JSON extraction, and full `$0` offline deterministic synthesis fallback. |
+| `src/dream_replay.rs` | Counterfactual Dream Replay Gate | Re-simulates up to 4 failed + 2 golden waking turns under candidate lessons/traits, scores with objective rubric + position-swapped (`fnv1a_hash & 1`) blind A/B judging, and rejects promotion unless `dream_win_rate >= 0.65` and `golden_regressions == 0`. |
+| `src/swr.rs` | SWR Cross-Vault Discovery & Bayesian Policy Ledger | Detects cross-shelf exact calendar collisions (`High` urgency `ProspectiveIntention` alerts), recurring cross-domain invariants, rare-entity temporal bridges, and pre-computes `MorningBriefing` (`< 1 ms` recall). Updates lesson `Beta(alpha, beta)` posteriors across `Hypothesis -> Active -> CoreHabit -> Retired` and executes Synaptic Homeostasis (SHY) over `>14d` edges (`0.90x`, prune `<0.25`) and unaccessed `Passing` salience. |
+| `src/sleep.rs` | Orchestrator & Atomic Rollback | Sequences NREM consolidation, SHY homeostasis, SWR insights, diagnostics/REM completion, counterfactual Dream Gate, persistence, and `rollback_sleep_cycle` restoring pre-sleep traits/lessons/insights/briefings cleanly. |
+
+---
+
 ## SQLite Schema & Storage Layout
 
 `vaults`, `shelves`, `encounters` (`namespace`, `perspective`, `parent_encounter_id`,
 `bound_context`), `encounter_bodies`, `encounters_fts` (FTS5 `porter unicode61`),
 `encounter_shelves`, `encounter_facets`, `session_frames`, `encounter_entities`,
 `encounter_trigrams`, `synaptic_edges`, `jev_cache`, `causal_links`, `agent_personas`,
-`personality_state`, `prospective_intentions`, `encounter_attachments`, plus the two v5 tables
-**`consolidated_links`** (`namespace`, `from_seq`, `to_seq`, `weight`, `reason`, `updated_at`) and
-**`entity_profiles`** (`namespace`, `entity`, `mention_count`, `facts_json`,
-`encounter_ids_json`, `updated_at`), plus the v5.1 **`ingress_metrics`** table (`key`,
-`value`) that carries the write-refinery lifetime counters. Existing stores are forward-migrated
-in place (`ALTER TABLE encounters ADD COLUMN parent_encounter_id / bound_context`), so a database
-created by any earlier version opens and upgrades without a manual step.
+`personality_state`, `prospective_intentions`, `encounter_attachments`,
+`consolidated_links`, `entity_profiles`, `ingress_metrics`, plus the five **v0.6 sleep tables**
+(`sleep_cycles`, `sleep_lessons`, `sleep_schedules`, `sleep_insights`, `sleep_briefings`) and
+`self/lessons` + `self/reflections` shelves. Existing stores are forward-migrated automatically on open.
 
 Workspace attachments are first-class: `TurnInput.attachments` and `RecallCard.attachments` carry `AttachmentRef { uri, kind, summary }` (deserialised from `url`/`name`, `mime_type`, and `content` aliases and persisted in `encounter_attachments`), so a recalled card can point at the file, screenshot, or document that produced it without inlining bytes into SQLite.
